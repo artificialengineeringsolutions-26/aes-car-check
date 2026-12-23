@@ -1,0 +1,21 @@
+# Car price and safety check (website version)
+
+Static website, no build step. Host on Vercel (free Hobby plan).
+
+## What's in it
+- `index.html`: the whole app (English and Arabic), with 2,957 cars and the Marketplace guide built in.
+- `img/`: 23 real advert photos.
+- `icon-*.png`, `manifest.webmanifest`: home screen icon for iPhone and Android.
+
+## Differences from the Claude app version
+- **Not on the website:** Snap a car (reading photos) and the web price search. Both need an AI key, so they only work in the Claude app version.
+- **Saved checks:** kept in the phone's browser, on that phone only. They have no photos.
+- **Works the same:** the price check, the deal groups, the review list with its filters and price order, the search circle, the photos, the ad links, the official check links and the checklist.
+
+## Go live on Vercel
+1. Put these files in a GitHub repository, for example `aes-car-check`.
+2. On vercel.com, choose **Add New → Project** and import the repository. Framework preset: **Other**. No build command.
+3. Choose **Deploy**. The address will be `https://<project-name>.vercel.app`.
+
+## Update the car list
+Replace `index.html` in the repository. Vercel puts the new version live within a minute.
