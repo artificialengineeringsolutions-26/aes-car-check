@@ -1,10 +1,10 @@
 {
- "name": "Car price and safety check",
- "short_name": "Car check",
+ "name": "بلية Belya: car price and safety check",
+ "short_name": "بلية",
  "start_url": "./",
  "display": "standalone",
- "background_color": "#fff4e0",
- "theme_color": "#e0662a",
+ "background_color": "#ffd02e",
+ "theme_color": "#ff6f26",
  "icons": [
   {
    "src": "icon-192.png",

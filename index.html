@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Car price and safety check</title>
-<meta name="claude:search" content="An app that checks a used car's asking price against similar Australian listings by make, model, year and kilometres, gives the percentage above or below, links to the PPSR and Queensland rego checks, and keeps a buying checklist. Full-width orange, yellow and black sections with a drawn car, road markings and number-plate figures, a strip of great deals and a filterable car list. English and Arabic.">
+<title>Belya car check</title>
+<meta name="claude:search" content="Belya (بلية), an app that checks a used car's asking price against similar Australian listings by make, model, year and kilometres, gives the percentage above or below, links to the PPSR and Queensland rego checks, and keeps a buying checklist. A little mechanic mascot and full-width orange, yellow and black sections with a drawn car, road markings and number-plate figures, a strip of great deals and a filterable car list. English and Arabic.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,600..800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,600..800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=Lalezar&display=swap" rel="stylesheet">
 <style>
 /* v3 look: tangerine hero with a drawn car, asphalt road, number-plate figures, solid verdict colours */
 :root{color-scheme:light dark;
@@ -255,13 +255,20 @@ th{background:#17181c;color:#fff;border:0;padding:14px 10px}td{padding:12px 10px
  .foot{padding:52px 16px 110px}
  .tabbar{border-top:2px solid #3a3c44}
 }
+
+/* brand */
+.name{display:flex;align-items:center;gap:12px;color:#17181c;text-decoration:none}
+.bar0 .name img{width:64px;height:64px;border-radius:15px}
+.name b{font:400 50px/1 "Lalezar","IBM Plex Sans Arabic",sans-serif}
+.name span{font:800 20px/1 var(--display);font-stretch:118%;align-self:center;padding-inline-start:12px;border-inline-start:3px solid #17181c}
+@media (max-width:760px){.name{gap:9px}.bar0 .name img{width:52px;height:52px;border-radius:12px}.name b{font-size:38px}.name span{font-size:15px;padding-inline-start:9px}.bar0 .lang button{padding:0 11px}}
 </style>
-<link rel="icon" href="logo.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icon-180.png"><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#ff6f26"></head>
+<link rel="icon" href="logo.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icon-180.png"><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="بلية"><meta name="theme-color" content="#ff6f26"></head>
 <body>
 <nav class="tabbar" aria-label="Sections"><a href="#f"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l1.5-4.5A2 2 0 0 1 8.4 7h7.2a2 2 0 0 1 1.9 1.5L19 13M4 13h16v4H4zM7 17v2M17 17v2"/></svg><span data-t="tb1">Check</span></a><a href="#rBox"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span data-t="tb2">Deals</span></a><a href="#snapBox" class="tbsnap"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-2h6l2 2h3v11H4zM12 16a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/></svg><span data-t="tb3">Snap</span></a><a href="#sBox"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v16l-5-4-5 4z"/></svg><span data-t="tb4">Saved</span></a><a href="#top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg><span data-t="tb5">Top</span></a></nav>
 <div class="wrap" id="top">
 <header class="head">
- <div class="bar0"><img src="logo.svg" alt="" width="48" height="48"><div class="lang" role="group" aria-label="Language"><button type="button" id="lang-en" aria-pressed="true">English</button><button type="button" id="lang-ar" aria-pressed="false">العربية</button></div></div>
+ <div class="bar0"><a class="name" href="#top"><img src="logo.svg" alt="" width="56" height="56"><b lang="ar" dir="rtl">بلية</b><span lang="en">Belya</span></a><div class="lang" role="group" aria-label="Language"><button type="button" id="lang-en" aria-pressed="true">English</button><button type="button" id="lang-ar" aria-pressed="false">العربية</button></div></div>
  <div class="hero"><div class="ht"><h1 data-t="title">Car price and safety check</h1><p data-t="sub">Type in any used car.</p>
  <nav class="hnav"><a href="#f" data-t="hn1">Check a car</a><a href="#rBox" class="alt" data-t="hn2">Browse deals</a><a href="#snapBox" class="alt hnsnap" data-t="hn3">Snap a car</a></nav></div>
  <svg class="car" viewBox="0 0 640 330" aria-hidden="true"><defs><linearGradient id="gb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#e9e4de"/></linearGradient><linearGradient id="gw" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4a5665"/><stop offset="1" stop-color="#20252d"/></linearGradient><clipPath id="cb"><path id="bd" d="M50 250C42 214 46 184 70 166C96 154 124 152 146 146C186 98 230 76 304 74H346C402 74 440 106 480 146C536 152 580 166 596 196C604 214 602 236 596 250Z"/></clipPath></defs>
