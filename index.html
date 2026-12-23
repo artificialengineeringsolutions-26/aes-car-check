@@ -4,222 +4,229 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Car price and safety check</title>
-<meta name="claude:search" content="An app that checks a used car's asking price against similar Australian listings by make, model, year and kilometres, gives the percentage above or below, links to the PPSR and Queensland rego checks, and keeps a buying checklist. English and Arabic.">
+<meta name="claude:search" content="An app that checks a used car's asking price against similar Australian listings by make, model, year and kilometres, gives the percentage above or below, links to the PPSR and Queensland rego checks, and keeps a buying checklist. Bright orange header with a drawn car, a strip of great deals with photos, and a filterable car list. English and Arabic.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,600..800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-/* Layout idea: one form at the top, the verdict right under it, then the three steps (similar cars, official checks, checklist). */
-:root{--bg:#f2f4f3;--panel:#fff;--ink:#14201d;--mute:#5d6b67;--line:#d6dcd9;--accent:#0b6e63;--good:#1c7c45;--warn:#a86a12;--bad:#ad3527;
---display:"Archivo","IBM Plex Sans Arabic",system-ui,sans-serif;--body:"IBM Plex Sans","IBM Plex Sans Arabic",system-ui,sans-serif}
-@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#101615;--panel:#18211f;--ink:#e7eeeb;--mute:#9aa9a4;--line:#2b3835;--accent:#4fc3b3;--good:#5ecb8a;--warn:#e0a94e;--bad:#ef8272}}
-*{box-sizing:border-box}html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:400 15px/1.5 var(--body);-webkit-text-size-adjust:100%}
-h1,h2,h3{font-family:var(--display);margin:0;line-height:1.15;text-wrap:balance}
-.wrap{max-width:860px;margin:0 auto;padding:20px 16px 80px;display:flex;flex-direction:column;gap:20px}
-.num{font-variant-numeric:tabular-nums}
+/* v3 look: tangerine hero with a drawn car, asphalt road, number-plate figures, solid verdict colours */
+:root{color-scheme:light dark;
+--bg:light-dark(#fff,#121316);--panel:light-dark(#fff,#1c1e23);--soft:light-dark(#f4f4f2,#24262c);--ink:light-dark(#17181c,#f3f2ef);--mute:light-dark(#5a5c64,#aeb0b8);--line:light-dark(#dddcd8,#363942);
+--accent:light-dark(#c9400a,#ff8a4c);--accent2:#a83306;--btn:#c9400a;--hero:#ff6f26;--sun:#ff9148;--road:#1d1e23;--tag:#ffd02e;--peach:light-dark(#ffe6d6,#2b2019);
+--good:light-dark(#0c7043,#58d394);--warn:light-dark(#965400,#f5b955);--bad:light-dark(#b3261e,#ff8f84);
+--display:"Archivo","IBM Plex Sans Arabic",system-ui,sans-serif;--body:"IBM Plex Sans","IBM Plex Sans Arabic",system-ui,sans-serif;
+--gut:max(16px,calc((100vw - 1120px)/2))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html,body{margin:0}
+html{scroll-behavior:smooth;scroll-padding-top:16px}
+body{background:var(--bg);color:var(--ink);font:400 16px/1.5 var(--body);-webkit-text-size-adjust:100%;overflow-x:clip}
+h1,h2,h3{font-family:var(--display);margin:0;line-height:1.1;text-wrap:balance}
+.num{font-variant-numeric:tabular-nums}.hide{display:none!important}
 button,select,input{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 a{color:var(--accent)}
-.head{display:flex;gap:12px;justify-content:space-between;align-items:flex-start;flex-wrap:wrap}
-.head h1{font-size:26px}.head p{margin:6px 0 0;color:var(--mute);max-width:60ch}
-.lang{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--panel)}
-.lang button{border:0;background:none;padding:8px 14px;cursor:pointer;font-weight:600}
-.lang button[aria-pressed="true"]{background:var(--accent);color:var(--panel)}
-.box{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
-.box h2{font-size:19px;margin-bottom:4px}.box .lead{color:var(--mute);margin:0 0 12px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
-label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600;color:var(--mute)}
-input,select{border:1px solid var(--line);border-radius:8px;padding:10px;background:var(--bg);font-size:16px;font-weight:400;color:var(--ink);width:100%}
-.btn{border:0;border-radius:8px;padding:12px 16px;font-weight:600;cursor:pointer;background:var(--accent);color:var(--panel)}
-.btn.ghost{background:none;border:1px solid var(--line);color:var(--ink)}
-.btn:disabled{opacity:.5;cursor:default}
-.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px}
-.verdict{border-left:6px solid var(--mute)}
-.verdict.v-good{border-color:var(--good)}.verdict.v-warn{border-color:var(--warn)}.verdict.v-bad{border-color:var(--bad)}
-.big{font:700 44px/1 var(--display)}.big small{font-size:18px;font-weight:600;margin-inline-start:8px}
-.v-good .big{color:var(--good)}.v-warn .big{color:var(--warn)}.v-bad .big{color:var(--bad)}
-.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:14px 0 0}
-.facts div{border-top:1px solid var(--line);padding-top:8px}.facts dt{font-size:12px;color:var(--mute)}.facts dd{margin:0;font-weight:600}
-.bar,.barl{direction:ltr}
-.bar{position:relative;height:34px;margin:18px 6px 4px}
-.bar .track{position:absolute;top:14px;left:0;right:0;height:6px;border-radius:3px;background:var(--line)}
-.bar .iqr{position:absolute;top:10px;height:14px;border-radius:7px;background:color-mix(in srgb,var(--accent) 35%,transparent)}
-.bar .dot{position:absolute;top:5px;width:24px;height:24px;margin-left:-12px;border-radius:50%;background:var(--ink);border:3px solid var(--panel)}
-.bar .med{position:absolute;top:6px;width:2px;height:22px;background:var(--accent)}
-.barl{display:flex;justify-content:space-between;font-size:12px;color:var(--mute)}
-.tbl{overflow-x:auto;margin-top:8px}
-table{border-collapse:collapse;width:100%;font-size:14px}
-th,td{text-align:start;padding:8px 6px;border-bottom:1px solid var(--line);white-space:nowrap}
-th{font-size:12px;color:var(--mute);font-weight:600}
-.tag{display:inline-block;font-size:11px;padding:1px 7px;border-radius:9px;border:1px solid var(--line);color:var(--mute)}
-.flags{margin:12px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}
-.flags li{padding:10px 12px;border-radius:8px;background:color-mix(in srgb,var(--warn) 12%,transparent)}
-.flags li.bad{background:color-mix(in srgb,var(--bad) 13%,transparent)}
-.checks h3{font-size:15px;margin:16px 0 6px}
-.ck{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-bottom:1px solid var(--line);cursor:pointer;font-weight:400;font-size:15px;color:var(--ink);flex-direction:row}
-.ck input{width:20px;height:20px;flex:none;margin-top:2px;accent-color:var(--accent)}
-.prog{font-weight:600}
-.off{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
-.off a.btn{display:block;text-align:center;text-decoration:none}
-.note{font-size:13px;color:var(--mute)}
-.res{display:flex;gap:8px;flex-wrap:wrap}.res select{width:auto}
-.saved li{padding:8px 0;border-bottom:1px solid var(--line);cursor:pointer}
-.saved ul{list-style:none;margin:0;padding:0}
-.hide{display:none!important}
-#rTb tr{cursor:pointer}#rTb tr:hover{background:color-mix(in srgb,var(--accent) 8%,transparent)}.vs-g{color:var(--good);font-weight:600}.vs-w{color:var(--warn);font-weight:600}.vs-b{color:var(--bad);font-weight:600}
-.btn.ghost[aria-pressed="true"]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0}
-.chips button{border:1px solid var(--line);background:var(--panel);border-radius:18px;padding:7px 12px;font-size:14px;cursor:pointer;color:var(--ink)}
-.chips button[aria-pressed="true"]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
-.chips .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-inline-end:6px;vertical-align:0}
-.d-bid{background:#7a4fd6}.d-great{background:#1d6fd6}.d-sus{background:var(--bad)}.d-why{background:var(--warn)}.d-good,.d-fair{background:var(--good)}.d-high{background:var(--warn)}.d-over{background:var(--bad)}.d-none{background:var(--line)}
-.pic{width:64px;height:44px;border-radius:6px;overflow:hidden;background:var(--bg);display:flex;align-items:center;justify-content:center;flex:none}
-.pic img{width:100%;height:100%;object-fit:cover}.pic.none{color:var(--line)}.pic.none svg{width:46px}
-.pic.big{width:100%;height:auto;aspect-ratio:16/9;margin:12px 0 4px}.pic.big.none svg{width:30%}
-#rTb td:first-child{display:flex;gap:8px;align-items:center;min-width:180px}
-.thumbs{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-.thumbs img{width:76px;height:76px;object-fit:cover;border-radius:8px;border:1px solid var(--line)}
-.saved li{display:flex;gap:10px;align-items:center}
-.saved li img{width:56px;height:56px;object-fit:cover;border-radius:6px;flex:none}
-.seen{margin-top:10px}
-.src a{word-break:break-all}
-.site #snapBox,.site .hnsnap,.site #webBtn,.site #webMsg{display:none!important}.sitenote{display:none}.site .sitenote{display:block}.brand{display:flex;gap:12px;align-items:flex-start}.brand img{flex:none;border-radius:10px;margin-top:2px}
-/* v2 look: brand orange on deep navy, cream page */
-:root{--bg:#f7f3ec;--panel:#fff;--ink:#13213a;--mute:#5b6475;--line:#e4ded3;--accent:#e0662a;--accent2:#c4521b;--navy:#13213a;--navy2:#1d3157;--cream:#fff4e0;--good:#167a4a;--warn:#b26a0c;--bad:#b8322a;--shadow:0 1px 2px rgba(19,33,58,.06),0 6px 20px rgba(19,33,58,.06)}
-@media (prefers-color-scheme:dark){:root{--bg:#0d1526;--panel:#15213a;--ink:#eef1f6;--mute:#a3adbf;--line:#263553;--accent:#f07a3e;--accent2:#ff915a;--navy:#0a1222;--navy2:#13213a;--cream:#2a1e12;--good:#4fd08e;--warn:#f0b357;--bad:#f2847a;--shadow:none}}
-body{background:var(--bg)}
-.wrap{max-width:920px;gap:18px;padding-top:0}
-.head{background:var(--navy);color:#fff;margin:0 -16px;padding:22px 20px 26px;border-radius:0 0 22px 22px;position:relative;overflow:hidden;align-items:center}
-.head::after{content:"";position:absolute;inset:auto -60px -90px auto;width:260px;height:260px;border-radius:50%;background:radial-gradient(circle,rgba(224,102,42,.35),rgba(224,102,42,0) 70%);pointer-events:none}
-.head h1{font-size:30px;color:#fff;letter-spacing:-.01em}.head p{color:#c9d2e3}
-.brand img{width:56px;height:56px;border-radius:14px;box-shadow:0 4px 14px rgba(0,0,0,.25)}
-.lang{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.2);position:relative;z-index:1}
-.lang button{color:#fff}.lang button[aria-pressed="true"]{background:var(--accent);color:#fff}
-.hstats{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;width:100%;position:relative;z-index:1}
-.hstats div{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:8px 14px;min-width:110px}
-.hstats b{display:block;font:700 22px/1.1 var(--display);color:#fff}.hstats span{font-size:12px;color:#c9d2e3}
-.hnav{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;position:relative;z-index:1}
-.hnav a{background:var(--accent);color:#fff;text-decoration:none;font-weight:600;padding:10px 16px;border-radius:999px;font-size:14px}
-.hnav a.alt{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25)}
-.hnav a:hover{filter:brightness(1.08)}
-.box{border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:var(--shadow)}
-.box h2{font-size:20px;display:flex;align-items:center;gap:10px}
-.box h2::before{content:"";width:6px;height:22px;border-radius:3px;background:var(--accent);flex:none}
-#vBox h2::before{display:none}
-input,select{background:var(--panel);border-radius:10px;border-color:var(--line);transition:border-color .15s,box-shadow .15s}
-input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 20%,transparent);outline:none}
-.btn{border-radius:12px;background:var(--accent);color:#fff;box-shadow:0 2px 0 var(--accent2);transition:transform .08s,filter .15s}
-.btn:hover{filter:brightness(1.06)}.btn:active{transform:translateY(1px)}
-.btn.ghost{box-shadow:none;border-radius:12px;background:var(--panel)}
-.btn.ghost[aria-pressed="true"],.chips button[aria-pressed="true"]{background:var(--navy2);border-color:var(--navy2);color:#fff}
-.chips button{border-radius:999px;padding:8px 14px;font-weight:500;background:var(--panel)}
-.verdict{border-left:0;border-top:6px solid var(--mute);background:linear-gradient(180deg,color-mix(in srgb,var(--mute) 6%,var(--panel)),var(--panel) 120px)}
-.verdict.v-good{border-color:var(--good);background:linear-gradient(180deg,color-mix(in srgb,var(--good) 9%,var(--panel)),var(--panel) 140px)}
-.verdict.v-warn{border-color:var(--warn);background:linear-gradient(180deg,color-mix(in srgb,var(--warn) 9%,var(--panel)),var(--panel) 140px)}
-.verdict.v-bad{border-color:var(--bad);background:linear-gradient(180deg,color-mix(in srgb,var(--bad) 9%,var(--panel)),var(--panel) 140px)}
-.big{font-size:56px;letter-spacing:-.02em}
-.facts div{background:color-mix(in srgb,var(--ink) 3%,var(--panel));border:1px solid var(--line);border-radius:12px;padding:10px 12px}
-.facts dd{font-size:15px}
-.flags li{border-radius:12px;border-inline-start:4px solid var(--warn)}.flags li.bad{border-inline-start-color:var(--bad)}
-.tbl{border:1px solid var(--line);border-radius:14px;max-height:none}
-th{background:color-mix(in srgb,var(--ink) 4%,var(--panel));text-transform:uppercase;letter-spacing:.04em;font-size:11px;padding:10px 8px}
-td{padding:10px 8px}
-#rTb tr:nth-child(even){background:color-mix(in srgb,var(--ink) 2%,var(--panel))}
-#rTb tr:hover{background:color-mix(in srgb,var(--accent) 10%,var(--panel))}
-.pic{border-radius:10px;overflow:hidden}
-.snap{background:linear-gradient(135deg,var(--cream),var(--panel) 70%)}
-.bar .iqr{background:color-mix(in srgb,var(--accent) 30%,transparent)}.bar .med{background:var(--accent)}
-.d-great{background:#1d6fd6}
-footer,.foot{color:var(--mute)}
-@media (max-width:520px){.head h1{font-size:24px}.big{font-size:46px}.hstats div{min-width:0;flex:1 1 30%}}
-.site .sitenote{background:var(--cream);border-color:color-mix(in srgb,var(--accent) 35%,var(--line));color:var(--ink);box-shadow:none}
-.filt>summary{cursor:pointer;list-style:none;font-weight:600;padding:10px 14px;border:1px solid var(--line);border-radius:12px;margin:4px 0 12px;display:flex;align-items:center;gap:8px;background:color-mix(in srgb,var(--ink) 3%,var(--panel))}
-.filt>summary::-webkit-details-marker{display:none}.filt>summary::after{content:"\25BE";margin-inline-start:auto;color:var(--mute);transition:transform .2s}.filt[open]>summary::after{transform:rotate(180deg)}
-.fcount{color:var(--accent)}
-.tabbar{display:none}
-html{scroll-behavior:smooth;scroll-padding-top:12px}
-@media (max-width:640px){
- body{font-size:16px}
- .wrap{padding:0 12px 96px;gap:14px}
- .head{margin:0 -12px;padding:18px 16px 20px;border-radius:0 0 20px 20px}
- .head p{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:14px}
- .brand img{width:46px;height:46px}.head h1{font-size:22px}
- .hstats{gap:8px;margin-top:12px}.hstats div{padding:8px 10px}.hstats b{font-size:19px}
- .hnav{display:none}
- .lang{position:absolute;top:14px;inset-inline-end:14px}.lang button{padding:6px 10px;font-size:13px}
- .head .brand{padding-inline-end:120px}
- .box{padding:16px;border-radius:16px}
- .box h2{font-size:18px}
- .grid{grid-template-columns:1fr 1fr;gap:10px}
- .btn{padding:14px 16px;width:100%}
- .row .btn{flex:1 1 140px;width:auto}
- .chips{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
- .chips::-webkit-scrollbar{display:none}
- .chips button{flex:none}
- #rBox .tbl{border:0;overflow:visible}
- #rBox table,#rBox tbody{display:block}
- #rBox thead{display:none}
- #rTb tr{display:grid;grid-template-columns:1fr auto;gap:6px 10px;padding:12px;margin:0 0 10px;border:1px solid var(--line);border-radius:16px;background:var(--panel)!important;box-shadow:var(--shadow)}
- #rTb tr:active{transform:scale(.99)}
- #rTb td{border:0;padding:0;white-space:normal}
- #rTb td.c0{grid-column:1/-1;display:flex;gap:12px;align-items:center;font-weight:600;font-size:15px;line-height:1.3}
- #rTb td.c0 .pic{width:96px;height:68px;flex:none}
- #rTb td.c2{font:700 22px/1.1 var(--display);align-self:center}
- #rTb td.c3{align-self:center;justify-self:end;font-size:15px}
- #rTb td.c4{grid-column:1/-1;font-size:13px;font-weight:600}
- #rTb td.c1,#rTb td.c5,#rTb td.c6{font-size:13px;color:var(--mute)}
- #rTb td.c1::before,#rTb td.c5::before,#rTb td.c6::before{content:attr(data-l)": ";font-weight:600}
- #rTb td.c1{grid-column:1/-1}
- #rTb td.c5{grid-column:1}#rTb td.c6{grid-column:2;justify-self:end;text-align:end}
- #rTb td.c7{grid-column:1/-1;font-size:13px;color:var(--mute)}
- #rTb td.c8{grid-column:1/-1}
- #rTb td.c8 a{display:block;text-align:center;padding:10px;border-radius:12px;border:1px solid var(--line);text-decoration:none;font-weight:600}
- .facts{grid-template-columns:1fr 1fr}
- .big{font-size:44px}
- .tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:20;background:color-mix(in srgb,var(--panel) 92%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
- .tabbar a{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--mute);text-decoration:none;font-size:11px;font-weight:600;padding:4px 0}
- .tabbar a:active,.tabbar a:focus-visible{color:var(--accent)}
- .tabbar svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-}
-.site .tbsnap{display:none!important}
-@media (max-width:640px){
- #rTb td.c0{grid-row:1}#rTb td.c2{grid-row:2;grid-column:1}#rTb td.c3{grid-row:2;grid-column:2}
- #rTb td.c4{grid-row:3}#rTb td.c1{grid-row:4;grid-column:1}#rTb td.c6{grid-row:4;grid-column:2}
- #rTb td.c5{grid-row:5;grid-column:1/-1}#rTb td.c7{grid-row:6}#rTb td.c8{grid-row:7}
- .row:has(#rPa) .note{display:none}
- .row:has(#rPa) .btn{flex:1 1 0;padding:11px 8px;font-size:14px}
-}
+.wrap{display:flex;flex-direction:column;gap:40px;padding-bottom:72px}
+.wrap>.box,.wrap>.note,.wrap>.deals{margin-inline:var(--gut)}
 
+/* hero */
+.head{background:var(--hero);color:#17181c;position:relative;overflow:hidden;isolation:isolate}
+.bar0{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px var(--gut)}
+.bar0 img{width:48px;height:48px;border-radius:12px;display:block}
+.lang{display:flex;background:#17181c;border-radius:999px;padding:4px}
+.lang button{border:0;background:none;color:#fff;min-height:36px;padding:0 16px;border-radius:999px;cursor:pointer;font-weight:600;font-size:14px}
+.lang button[aria-pressed="true"]{background:#fff;color:#17181c}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:24px;align-items:end;padding:12px var(--gut) 0}
+.ht{padding-bottom:64px;align-self:center}
+.head h1{font-size:clamp(36px,5vw,60px);font-weight:800;font-stretch:118%;letter-spacing:-.025em;line-height:1}
+.head p{margin:16px 0 0;font-size:17px;max-width:46ch;font-weight:500}
+.hnav{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+.hnav a{background:#17181c;color:#fff;text-decoration:none;font-weight:600;padding:13px 22px;border-radius:999px}
+.hnav a.alt{background:#fff;color:#17181c}
+.hnav a:hover{transform:translateY(-1px)}
+.car{display:block;width:100%;height:auto;margin-bottom:-6%;position:relative;z-index:1}
+.road{background:var(--road);padding:44px var(--gut) 26px;position:relative}
+.road::before{content:"";position:absolute;inset:22px 0 auto;height:5px;background:repeating-linear-gradient(90deg,var(--tag) 0 46px,transparent 46px 84px)}
+.hstats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.hstats div{background:#fff;color:#17181c;border-radius:10px;padding:10px 12px 9px;text-align:center;box-shadow:inset 0 0 0 3px #fff,inset 0 0 0 5px #17181c}
+.hstats b{display:block;font:800 clamp(24px,4vw,42px)/1.05 var(--display);font-stretch:112%;letter-spacing:.01em;font-variant-numeric:tabular-nums}
+.hstats span{font-size:14px;font-weight:600;color:#4a4c54}
+
+/* deals strip */
+.deals h2{font-size:clamp(24px,3vw,34px);font-weight:800}
+.deals>p{margin:6px 0 16px;color:var(--mute)}
+.dl{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(236px,1fr);gap:16px;overflow-x:auto;padding:2px 2px 12px;scroll-snap-type:x proximity;scrollbar-width:thin}
+.dc{scroll-snap-align:start;text-align:start;border:0;padding:0;background:var(--soft);border-radius:16px;overflow:hidden;cursor:pointer;position:relative;display:flex;flex-direction:column}
+.dc .pic{width:100%;height:auto;aspect-ratio:4/3;border-radius:0}.dc .pic svg{width:46%}
+.dc:hover .pic img{transform:scale(1.04)}.dc .pic img{transition:transform .25s}
+.dc em{position:absolute;top:12px;inset-inline-start:12px;background:var(--tag);color:#17181c;font:800 17px/1 var(--display);padding:8px 11px;border-radius:8px;direction:ltr}
+.dc div.dt{padding:12px 14px 14px;display:flex;flex-direction:column;gap:2px;flex:1}
+.dc b{font:800 25px/1.1 var(--display)}.dc strong{font-weight:600;line-height:1.3}.dc small{font-size:14px;color:var(--mute)}
+
+/* sections */
+.box{padding:0}
+.box h2{font-size:clamp(24px,3vw,34px);font-weight:800;margin-bottom:6px}
+.box .lead{color:var(--mute);margin:0 0 16px;max-width:72ch}
+#f,#aBox,#snapBox{border-radius:22px;padding:28px}
+#f{background:var(--peach)}#aBox{background:var(--soft)}
+#snapBox{background:#17181c;color:#fff}#snapBox .lead,#snapBox .note{color:#d0d1d6}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px}
+label{display:flex;flex-direction:column;gap:5px;font-size:14px;font-weight:600;color:var(--ink);justify-content:flex-end}
+input,select{border:1.5px solid light-dark(#b9b7b1,#4b4e59);border-radius:10px;padding:0 12px;height:48px;background:var(--panel);font-size:16px;font-weight:400;color:var(--ink);width:100%}
+input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 25%,transparent);outline:none}
+input::placeholder{color:light-dark(#8b8c92,#7d808a)}
+.btn{border:0;border-radius:999px;padding:13px 24px;min-height:48px;font-weight:600;cursor:pointer;background:var(--btn);color:#fff;transition:background .15s}
+.btn:hover{background:var(--accent2)}
+.btn.ghost{background:transparent;color:inherit;box-shadow:inset 0 0 0 1.5px currentColor}.btn.ghost:hover{background:color-mix(in srgb,currentColor 9%,transparent)}
+.btn.ghost[aria-pressed="true"]{background:var(--ink);color:var(--bg);box-shadow:none}
+.btn:disabled{opacity:.5;cursor:default}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:20px}
+.note{font-size:14px;color:var(--mute)}
+.ck{display:flex;flex-direction:row;gap:12px;align-items:flex-start;justify-content:flex-start;padding:11px 0;border-bottom:1px solid var(--line);cursor:pointer;font-weight:400;font-size:16px}
+.ck input{width:22px;height:22px;flex:none;margin:1px 0 0;accent-color:var(--btn)}
+#aBox .grid+.ck{margin-top:10px}
+
+/* verdict */
+.verdict{--v:#4a4c54;background:var(--v);color:#fff;border-radius:22px;padding:28px}
+.verdict.v-good{--v:#0b6b40}.verdict.v-warn{--v:#8a4b00}.verdict.v-bad{--v:#a8231b}
+.big{font:800 clamp(64px,11vw,120px)/.95 var(--display);font-stretch:112%;letter-spacing:-.04em;margin-top:10px}
+.big small{font-size:20px;font-weight:600;letter-spacing:0;font-stretch:100%;margin-inline-start:10px}
+#vText{font-size:18px;max-width:70ch}
+.bar,.barl{direction:ltr}
+.bar{position:relative;height:40px;margin:22px 14px 4px}
+.bar .track{position:absolute;top:16px;left:0;right:0;height:8px;border-radius:4px;background:rgb(255 255 255/.28)}
+.bar .iqr{position:absolute;top:12px;height:16px;border-radius:8px;background:rgb(255 255 255/.55)}
+.bar .med{position:absolute;top:6px;width:3px;height:28px;background:#fff}
+.bar .dot{position:absolute;top:5px;width:30px;height:30px;margin-left:-15px;border-radius:50%;background:var(--tag);border:4px solid #17181c}
+.barl{display:flex;justify-content:space-between;font-size:14px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:18px 0 0}
+.facts div{background:var(--soft);border-radius:12px;padding:12px 14px}
+.facts dt{font-size:14px;color:var(--mute)}.facts dd{margin:0;font-weight:600}
+.verdict .facts div{background:rgb(0 0 0/.2)}.verdict .facts dt{color:rgb(255 255 255/.85)}
+.flags{margin:16px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}
+.flags li{padding:12px 14px;border-radius:12px;background:#fff3d1;color:#3b2700}.flags li.bad{background:#ffe0dc;color:#5e0f0a}.flags li:empty{display:none}
+.verdict a{color:#fff}.verdict a.btn{background:#fff;color:#17181c;box-shadow:none;text-decoration:none}.verdict .note{color:rgb(255 255 255/.88)}
+
+/* tables */
+.tbl{overflow-x:auto;margin-top:14px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:start;padding:12px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-size:14px;color:var(--mute);font-weight:600;border-bottom:2px solid var(--ink)}
+#rTb tr{cursor:pointer}#rTb tr:hover{background:var(--peach)}
+#rTb td.c0{display:flex;gap:14px;align-items:center;min-width:240px;font-weight:600;line-height:1.3}
+#rTb td.c2{font:800 19px/1.1 var(--display)}
+#rTb td.c7{white-space:normal;min-width:120px;font-size:14px}
+.vs-g{color:var(--good);font-weight:700}.vs-w{color:var(--warn);font-weight:700}.vs-b{color:var(--bad);font-weight:700}
+#rTb td.c8 a{font-weight:600}
+.pic{width:104px;height:74px;border-radius:10px;overflow:hidden;background:var(--soft);display:flex;align-items:center;justify-content:center;flex:none}
+.pic img{width:100%;height:100%;object-fit:cover}
+.pic.none{background:light-dark(#ffd9c0,#3a2a20);color:light-dark(#e0703a,#a85a30)}.pic.none svg{width:62%}
+.pic.big{width:100%;height:auto;aspect-ratio:16/8;margin:16px 0 4px;border-radius:16px;background:rgb(0 0 0/.2)}.pic.big.none{color:rgb(255 255 255/.7);aspect-ratio:5/1}.pic.big.none svg{width:130px}
+.tag{display:inline-block;font-size:13px;padding:1px 8px;border-radius:9px;background:var(--soft)}
+
+/* list controls */
+.filt>summary{cursor:pointer;list-style:none;font-weight:600;min-height:50px;padding:0 18px;border-radius:999px;background:var(--soft);margin:0 0 16px;display:flex;align-items:center;gap:8px}
+.filt>summary::-webkit-details-marker{display:none}.filt>summary::after{content:"";width:9px;height:9px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);margin-inline-start:auto;margin-top:-5px}.filt[open]>summary::after{transform:rotate(225deg);margin-top:4px}
+.fcount{color:var(--accent)}
+.filt .ck:last-child{border:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 0}
+.chips button{border:0;background:var(--soft);border-radius:999px;min-height:44px;padding:0 16px;font-size:15px;font-weight:500;cursor:pointer;color:var(--ink)}
+.chips button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.chips .dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-inline-end:7px}
+.d-bid{background:#8a5cf0}.d-great{background:#2b7fff}.d-sus,.d-over{background:#e0392d}.d-why,.d-high{background:#f0a11c}.d-good,.d-fair{background:#1fa565}.d-none{background:#9a9ca4}
+
+/* checks, saved, misc */
+.off{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.off a.btn{display:block;text-align:center;text-decoration:none}
+.res{display:flex;gap:12px;flex-wrap:wrap}.res select{width:auto;min-width:150px}
+.checks h3{font-size:19px;margin:22px 0 6px}.prog{font-weight:700;color:var(--ink)}
+.thumbs{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.thumbs img{width:84px;height:84px;object-fit:cover;border-radius:10px}
+.saved ul{list-style:none;margin:0;padding:0}
+.saved li{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.saved li img{width:64px;height:64px;object-fit:cover;border-radius:10px;flex:none}
+.seen{margin-top:10px}.src a{word-break:break-all}
+.sitenote{display:none}.site .sitenote{display:block}
+.site #snapBox,.site .hnsnap,.site #webBtn,.site #webMsg,.site .tbsnap{display:none!important}
+.tabbar{display:none}
+
+@media (min-width:761px){#f .grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .verdict{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);column-gap:32px}.verdict>*{grid-column:1/-1}
+ #vTitle,#vPct,#vText{grid-column:1}#vPic{grid-column:2;grid-row:1/4}.pic.big{margin:0;height:100%;min-height:200px;aspect-ratio:auto}.pic.big.none{aspect-ratio:auto}#vText{align-self:end}}
+@media (max-width:1000px){#rTb td.c0 .pic{width:84px;height:60px}}
+@media (max-width:760px){
+ .wrap{gap:32px;padding-bottom:110px}
+ .bar0{padding-block:12px}.bar0 img{width:42px;height:42px}.lang button{padding:0 13px}
+ .hero{grid-template-columns:minmax(0,1fr);gap:4px;padding-top:4px}
+ .ht{padding-bottom:0}.head h1{font-size:clamp(34px,10.4vw,46px)}
+ .head p{font-size:16px;margin-top:10px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+ .hnav{margin-top:16px;gap:8px}.hnav a{padding:12px 18px}
+ .car{width:106%;margin:0 -3% -6%}
+ .road{padding:38px 12px 18px}.road::before{top:18px}
+ .hstats{gap:8px}.hstats div{padding:9px 6px 8px}.hstats span{font-size:13px;line-height:1.2;display:block}
+ #f,#aBox,#snapBox,.verdict{margin-inline:0;border-radius:0;padding:26px 16px}
+ .wrap>.verdict{margin-inline:0}
+ .dl{grid-auto-columns:72vw;margin-inline:-16px;padding-inline:16px;scroll-padding-inline:16px;scrollbar-width:none}
+ .grid{grid-template-columns:1fr 1fr;gap:12px 10px}
+ .row .btn{flex:1 1 140px}#f .row .btn{flex-basis:100%}
+ .chips{flex-wrap:nowrap;overflow-x:auto;margin-inline:-16px;padding-inline:16px;scrollbar-width:none}.chips::-webkit-scrollbar,.dl::-webkit-scrollbar{display:none}.chips button{flex:none}
+ .facts{grid-template-columns:1fr 1fr;gap:8px}
+ #rSum{grid-template-columns:repeat(3,minmax(0,1fr))}#rSum div{padding:10px}#rSum dt{font-size:13px;line-height:1.25}
+ #rBox .tbl{overflow:visible}
+ #rBox table,#rBox tbody{display:block}#rBox thead{display:none}
+ #rTb tr{display:grid;grid-template-columns:132px minmax(0,1fr) auto;column-gap:12px;row-gap:3px;padding:16px 0;border-bottom:1px solid var(--line);align-items:center}
+ #rTb tr:hover{background:none}#rTb tr:active{background:var(--soft)}
+ #rTb td{border:0;padding:0;white-space:normal;font-size:14px;color:var(--mute);line-height:1.35}
+ #rTb td.c0{display:contents}
+ #rTb td.c0 .pic{grid-column:1;grid-row:1/7;width:132px;height:118px;align-self:start;border-radius:12px}
+ #rTb td.c0>span{grid-column:2/4;grid-row:1;font-size:16px;color:var(--ink);line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+ #rTb td.c2{grid-column:2;grid-row:2;font-size:24px;color:var(--ink)}
+ #rTb td.c3{grid-column:3;grid-row:2;font-size:16px;color:var(--ink)}#rTb td.vs-g{color:var(--good)}#rTb td.vs-w{color:var(--warn)}#rTb td.vs-b{color:var(--bad)}
+ #rTb td.c4{grid-column:2/4;grid-row:3;font-weight:600;color:var(--ink)}
+ #rTb td.c1{grid-column:2;grid-row:4}#rTb td.c1::after{content:" km"}
+ #rTb td.c7{grid-column:2/4;grid-row:5}
+ #rTb td.c5{grid-column:3;grid-row:4;text-align:end}#rTb td.c6{grid-column:2;grid-row:6}
+ #rTb td.c8{grid-column:3;grid-row:6}#rTb td.c8 a{display:inline-block;padding:10px 0;font-size:15px}
+ .big small{display:block;margin:8px 0 0}
+ .row:has(#rPa) .note{display:none}.row:has(#rPa) .btn{flex:1 1 0;padding:0 8px;font-size:15px}
+ .tabbar{display:flex;position:fixed;inset:auto 0 0;z-index:20;background:#17181c;padding:7px 4px calc(7px + env(safe-area-inset-bottom,0px))}
+ .tabbar a{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;color:#fff;text-decoration:none;font-size:13px;font-weight:600;padding:3px 0}
+ .tabbar a:active,.tabbar a:focus-visible{color:var(--tag)}
+ .tabbar svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}html{scroll-behavior:auto}}
 </style>
-<link rel="icon" href="logo.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icon-180.png"><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#e0662a"></head>
+<link rel="icon" href="logo.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icon-180.png"><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#ff6f26"></head>
 <body>
 <nav class="tabbar" aria-label="Sections"><a href="#f"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l1.5-4.5A2 2 0 0 1 8.4 7h7.2a2 2 0 0 1 1.9 1.5L19 13M4 13h16v4H4zM7 17v2M17 17v2"/></svg><span data-t="tb1">Check</span></a><a href="#rBox"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span data-t="tb2">Deals</span></a><a href="#snapBox" class="tbsnap"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-2h6l2 2h3v11H4zM12 16a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/></svg><span data-t="tb3">Snap</span></a><a href="#sBox"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v16l-5-4-5 4z"/></svg><span data-t="tb4">Saved</span></a><a href="#top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg><span data-t="tb5">Top</span></a></nav>
 <div class="wrap" id="top">
 <header class="head">
- <div class="brand"><img src="logo.svg" alt="" width="44" height="44"><div><h1 data-t="title">Car price and safety check</h1><p data-t="sub">Type in any used car. The app compares it with similar cars by make, model, year and kilometres, shows how far above or below it is priced, and walks you through the checks before you buy.</p></div></div>
- <div class="hstats"><div><b id="hs1">–</b><span data-t="hs1">cars checked</span></div><div><b id="hs2">–</b><span data-t="hs2">great deals now</span></div><div><b id="hs3">–</b><span data-t="hs3">same car on 2 sites</span></div></div>
- <nav class="hnav"><a href="#f" data-t="hn1">Check a car</a><a href="#rBox" class="alt" data-t="hn2">Browse deals</a><a href="#snapBox" class="alt hnsnap" data-t="hn3">Snap a car</a></nav>
- <div class="lang" role="group" aria-label="Language"><button type="button" id="lang-en" aria-pressed="true">English</button><button type="button" id="lang-ar" aria-pressed="false">العربية</button></div>
+ <div class="bar0"><img src="logo.svg" alt="" width="48" height="48"><div class="lang" role="group" aria-label="Language"><button type="button" id="lang-en" aria-pressed="true">English</button><button type="button" id="lang-ar" aria-pressed="false">العربية</button></div></div>
+ <div class="hero"><div class="ht"><h1 data-t="title">Car price and safety check</h1><p data-t="sub">Type in any used car.</p>
+ <nav class="hnav"><a href="#f" data-t="hn1">Check a car</a><a href="#rBox" class="alt" data-t="hn2">Browse deals</a><a href="#snapBox" class="alt hnsnap" data-t="hn3">Snap a car</a></nav></div>
+ <svg class="car" viewBox="0 0 640 330" aria-hidden="true"><defs><linearGradient id="gb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#e9e4de"/></linearGradient><linearGradient id="gw" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4a5665"/><stop offset="1" stop-color="#20252d"/></linearGradient><clipPath id="cb"><path id="bd" d="M50 250C42 214 46 184 70 166C96 154 124 152 146 146C186 98 230 76 304 74H346C402 74 440 106 480 146C536 152 580 166 596 196C604 214 602 236 596 250Z"/></clipPath></defs>
+ <path d="M225 292A172 172 0 1 1 479 292Z" fill="#ff9148"/>
+ <ellipse cx="324" cy="304" rx="290" ry="11" fill="#000" opacity=".55"/>
+ <path d="M50 250C42 214 46 184 70 166C96 154 124 152 146 146C186 98 230 76 304 74H346C402 74 440 106 480 146C536 152 580 166 596 196C604 214 602 236 596 250L590 268H56Z" fill="url(#gb)"/>
+ <g clip-path="url(#cb)"><path d="M40 214C200 226 440 222 610 206V270H40Z" fill="#cfc8c0"/><path d="M60 172C200 160 420 160 588 186" fill="none" stroke="#fff" stroke-width="5"/></g>
+ <path d="M54 246H594L588 272H60Z" fill="#2a2c33"/>
+ <path d="M168 148C202 110 236 93 292 91V148Z" fill="url(#gw)"/><path d="M306 91H344C390 91 420 114 452 148H306Z" fill="url(#gw)"/><path d="M206 148L244 100L262 95L222 148ZM336 148L372 97L386 103L354 148Z" fill="#fff" opacity=".16"/>
+ <path d="M299 148V246M176 166C172 200 186 220 200 246M462 152C470 186 462 214 430 246" fill="none" stroke="#a9a29a" stroke-width="2.5"/><rect x="254" y="172" width="30" height="7" rx="3.5" fill="#8d8780"/><rect x="394" y="172" width="30" height="7" rx="3.5" fill="#8d8780"/>
+ <path d="M446 136H470C478 136 480 152 470 152H450Z" fill="#2a2c33"/>
+ <path d="M548 172C574 176 590 186 594 202C576 204 556 194 548 172Z" fill="#fff3b8" stroke="#a9a29a" stroke-width="2"/><path d="M52 186C64 174 78 170 92 170C90 190 76 202 50 206Z" fill="#c8261b"/>
+ <g id="wh"><circle cx="152" cy="254" r="54" fill="#17181c"/><circle cx="152" cy="254" r="33" fill="#d9d6d1"/><circle cx="152" cy="254" r="24" fill="#3a3d45"/><path d="M152 224V284M122 254H182M131 233L173 275M173 233L131 275" stroke="#d9d6d1" stroke-width="6"/><circle cx="152" cy="254" r="8" fill="#fff"/></g><use href="#wh" x="338"/>
+ <path d="M300 74C286 40 262 34 236 40" fill="none" stroke="#17181c" stroke-width="4"/><g transform="rotate(-10 186 48)"><path d="M250 44L224 14H112C104 14 98 20 98 28V64C98 72 104 78 112 78H224Z" fill="#ffd02e"/><path d="M98 60V64C98 72 104 78 112 78H224L236 64C190 70 140 68 98 60Z" fill="#e8b100"/><circle cx="228" cy="45" r="7" fill="#17181c"/><text x="156" y="62" text-anchor="middle" style="direction:ltr;unicode-bidi:bidi-override" font-family="Archivo,Arial,sans-serif" font-weight="800" font-size="44" fill="#17181c">$?</text></g>
+ </svg></div>
+ <div class="road"><div class="hstats"><div><b id="hs1">–</b><span data-t="hs1">cars checked</span></div><div><b id="hs2">–</b><span data-t="hs2">great deals now</span></div><div><b id="hs3">–</b><span data-t="hs3">same car on 2 sites</span></div></div></div>
 </header>
 
-<section class="box" id="aBox">
- <h2 data-t="ar1">My search area</h2>
- <p class="lead" data-t="ar1l">Limit everything to a circle around a place. Applies to Review the list, and to the price check if you tick the box below.</p>
- <div class="grid">
-  <label><span data-t="arC">Centre</span><select id="aC"></select></label>
-  <label><span data-t="arD">Circle size (across)</span><select id="aD"><option value="0" data-t="arAny">Anywhere</option><option value="20">20 km</option><option value="50">50 km</option><option value="100">100 km</option><option value="200">200 km</option><option value="400">400 km</option><option value="1000">1,000 km</option></select></label>
- </div>
- <label class="ck"><input type="checkbox" id="aSt"><span data-t="arSt">Include cars where only the state is known (placed at the state capital, so distance is a rough guess)</span></label>
- <label class="ck"><input type="checkbox" id="aCmp"><span data-t="arCmp">Only compare prices with cars inside the circle</span></label>
- <p class="note" id="aInfo" aria-live="polite"></p>
-</section>
+<section class="deals hide" id="dBox"><h2 data-t="dsH">Great deals right now</h2><p data-t="dsP">Low-kilometre cars priced well under similar ones. Tap one for its full check.</p><div class="dl" id="dlB"></div></section>
 
-<p class="note sitenote box" id="siteNote" data-t="siteNote">Snap a car and the web price search work in the Claude app version. Saved checks on this website stay on this phone only.</p>
+
+
+
 <section class="box snap" id="snapBox">
  <h2 data-t="sn1">Snap a car</h2>
  <p class="lead" data-t="sn1l">Take a photo of the car, or a screenshot of the advert. Claude reads the details into the report below, runs the price check and saves it with the photo. Add up to 4 photos (for example the advert, the odometer and the VIN plate).</p>
  <div class="row" style="margin-top:0">
-  <label class="btn" for="snapIn" style="flex-direction:row;color:var(--panel);font-size:15px" data-t="snapBtn">Take or choose photos</label>
+  <label class="btn" for="snapIn" style="flex-direction:row;color:#fff;font-size:16px;justify-content:center;align-items:center" data-t="snapBtn">Take or choose photos</label>
   <input id="snapIn" type="file" accept="image/*" multiple class="hide">
   <button class="btn ghost" type="button" id="snapGo" disabled data-t="snapGo">Read and fill the report</button>
  </div>
@@ -292,6 +299,18 @@ html{scroll-behavior:smooth;scroll-padding-top:12px}
  <div class="row"><button class="btn" type="button" id="saveBtn" data-t="save">Save this check</button><span class="note" id="saveMsg"></span></div>
 </section>
 
+<section class="box" id="aBox">
+ <h2 data-t="ar1">My search area</h2>
+ <p class="lead" data-t="ar1l">Limit everything to a circle around a place. Applies to Review the list, and to the price check if you tick the box below.</p>
+ <div class="grid">
+  <label><span data-t="arC">Centre</span><select id="aC"></select></label>
+  <label><span data-t="arD">Circle size (across)</span><select id="aD"><option value="0" data-t="arAny">Anywhere</option><option value="20">20 km</option><option value="50">50 km</option><option value="100">100 km</option><option value="200">200 km</option><option value="400">400 km</option><option value="1000">1,000 km</option></select></label>
+ </div>
+ <label class="ck"><input type="checkbox" id="aSt"><span data-t="arSt">Include cars where only the state is known (placed at the state capital, so distance is a rough guess)</span></label>
+ <label class="ck"><input type="checkbox" id="aCmp"><span data-t="arCmp">Only compare prices with cars inside the circle</span></label>
+ <p class="note" id="aInfo" aria-live="polite"></p>
+</section>
+
 <section class="box" id="rBox">
  <h2 data-t="rv1">Review the list</h2>
  <p class="lead" data-t="rv1l">Every car in the database. Filter and sort it, and see how each car is priced against similar cars. Tap a car to open its full check above.</p>
@@ -328,7 +347,8 @@ html{scroll-behavior:smooth;scroll-padding-top:12px}
  <ul id="sl"></ul>
 </section>
 
-<p class="note" data-t="foot">Prices are asking prices from carsales, Gumtree, Cars24 and Facebook Marketplace collected 21 to 22 December 2026 (live adverts on those days), plus anything added from the web search. A guide, not a valuation. Research only: nothing is bought or sent from this page.</p>
+<p class="note sitenote" id="siteNote" data-t="siteNote">Snap a car and the web price search work in the Claude app version. Saved checks on this website stay on this phone only.</p>
+<p class="note" data-t="foot">Prices are asking prices from carsales, Gumtree, Cars24 and Facebook Marketplace collected 21 to 23 December 2026 (live adverts on those days), plus anything added from the web search. A guide, not a valuation. Research only: nothing is bought or sent from this page.</p>
 </div>
 
 <script id="mpseed" type="application/json">[[2009,"Toyota","Camry",6950],[2008,"Toyota","Camry",5000],[2015,"Toyota","Camry",15500],[2000,"Toyota","Camry",2000],[2012,"Toyota","Camry",14900],[2015,"Toyota","Camry",10500],[2018,"Toyota","Camry",19980],[2016,"Toyota","Camry",12500],[2007,"Toyota","Camry",4300],[2005,"Toyota","Camry",3750],[2015,"Toyota","Camry",11990],[2016,"Toyota","Camry",15900],[2018,"Toyota","Camry",17000],[2006,"Toyota","Camry",4800],[2018,"Toyota","Camry",19000],[2014,"Toyota","Camry",14990],[2013,"Toyota","Camry",11000],[2007,"Toyota","Camry",3450],[2019,"Toyota","Camry",14500],[2020,"Toyota","Camry",17999],[2013,"Toyota","Camry",7000],[2002,"Toyota","Camry",5000],[2015,"Mazda","3",7900],[2012,"Mazda","3",8850],[2010,"Mazda","3",5000],[2012,"Mazda","3",5300],[2014,"Mazda","3",3500],[2026,"Mazda","3",19500],[2014,"Mazda","3",9000],[2011,"Mazda","3",5000],[2012,"Mazda","3",6000],[2014,"Mazda","3",9950],[2008,"Mazda","3",2500],[2017,"Mazda","3",12500],[2012,"Mazda","3",9900],[2018,"Mazda","3",15500],[2015,"Mazda","3",7500],[2015,"Mazda","3",9000],[2023,"Mazda","3",19999],[2016,"Mazda","3",10750],[2021,"Mazda","3",14900],[2018,"Mazda","3",9650],[2014,"Mazda","3",9500],[2016,"Mazda","CX-3",6950],[2015,"Mazda","CX-3",12500],[2020,"Mazda","CX-3",12950],[2019,"Mazda","CX-3",14900],[2016,"Mazda","CX-5",6999],[2018,"Mazda","CX-5",13000],[2017,"Mazda","CX-5",11900],[2015,"Mazda","CX-5",11200],[2013,"Mazda","CX-5",9800],[2021,"Mazda","CX-5",16999],[2017,"Mazda","CX-5",12900],[2014,"Mazda","CX-5",8500],[2021,"Mazda","CX-5",17999],[2016,"Mazda","CX-5",14999],[2016,"Mazda","CX-5",10500],[2017,"Mazda","CX-5",11000],[2021,"Mazda","CX-5",20000],[2018,"Mazda","CX-5",13200],[2022,"Mazda","CX-5",17800],[2012,"Mazda","CX-5",7000],[2016,"Mazda","CX-5",14000],[2017,"Mazda","CX-5",15000],[2022,"Mazda","CX-5",16990],[2017,"Mazda","CX-5",12900],[2017,"Mazda","CX-5",14900],[2017,"Mazda","CX-5",15990],[2019,"Hyundai","i30",16000],[2017,"Hyundai","i30",8000],[2019,"Hyundai","i30",19999],[2014,"Hyundai","i30",5750],[2014,"Hyundai","i30",5000],[2013,"Hyundai","i30",7999],[2015,"Hyundai","i30",8750],[2019,"Hyundai","i30",11099],[2021,"Hyundai","i30",17999],[2016,"Hyundai","i30",6000],[2017,"Hyundai","i30",11950],[2010,"Hyundai","i30",5000],[2014,"Hyundai","i30",9500],[2017,"Hyundai","i30",12000],[2017,"Hyundai","i30",13500],[2023,"Hyundai","i30",18500],[2018,"Hyundai","i30",8990],[2018,"Hyundai","i30",10499],[2016,"Hyundai","i30",9750],[2017,"Hyundai","i30",12850],[2021,"Hyundai","i30",14350],[2010,"Hyundai","i30",5250],[2014,"Hyundai","i30",9900],[2019,"Hyundai","i30",16500],[2001,"Toyota","Corolla",3300],[2011,"Toyota","Corolla",7700],[2007,"Toyota","Corolla",5000],[2009,"Toyota","Corolla",4500],[2021,"Toyota","Corolla",13000],[2014,"Toyota","Corolla",14999],[2012,"Toyota","Corolla",5999],[2010,"Toyota","Corolla",4850],[2003,"Toyota","Corolla",3900],[2014,"Toyota","Corolla",10750],[2012,"Toyota","Corolla",4799],[2018,"Toyota","Corolla",13900],[2016,"Toyota","Corolla",14750],[2017,"Toyota","Corolla",12000],[2013,"Toyota","Corolla",8500],[2011,"Toyota","Corolla",10000],[2004,"Toyota","Corolla",3600],[2006,"Toyota","Corolla",4500],[2013,"Toyota","Corolla",7300],[2010,"Toyota","Corolla",7800],[2015,"Toyota","Corolla",11900],[2012,"Toyota","Corolla",8000],[2008,"Toyota","Corolla",6500],[2015,"Toyota","Corolla",12500],[2007,"Toyota","Corolla",5000],[2021,"Toyota","Corolla",13000],[2007,"Toyota","Corolla",5999],[2019,"Toyota","Corolla",16000],[2014,"Toyota","Corolla",14999],[2009,"Toyota","Corolla",5600],[2015,"Toyota","Corolla",10500],[2014,"Honda","CR-V",9600],[2015,"Honda","CR-V",12500],[2003,"Honda","CR-V",4900],[2018,"Honda","CR-V",17500],[2019,"Honda","CR-V",15999],[2003,"Honda","CR-V",3750],[2005,"Honda","CR-V",4500],[2017,"Honda","CR-V",14000],[2015,"Honda","CR-V",16500],[2010,"Honda","CR-V",5900],[2004,"Honda","CR-V",4500],[2008,"Honda","CR-V",7450],[2018,"Honda","CR-V",18995],[2008,"Honda","CR-V",8990],[2019,"Honda","CR-V",15999],[2006,"Honda","CR-V",2800],[2016,"Honda","CR-V",11500],[2014,"Honda","CR-V",10000],[2015,"Honda","CR-V",10500],[2012,"Honda","CR-V",12490],[2012,"Honda","CR-V",10900],[2018,"Honda","CR-V",18850],[2020,"Honda","CR-V",12345],[2013,"Toyota","RAV4",9500],[2007,"Toyota","RAV4",7990],[2012,"Toyota","RAV4",12500],[2011,"Toyota","RAV4",10000],[2017,"Toyota","RAV4",16000],[2008,"Toyota","RAV4",8999],[2014,"Toyota","RAV4",10900],[2015,"Toyota","RAV4",16750],[2003,"Toyota","RAV4",3999],[2016,"Toyota","RAV4",17000],[2009,"Toyota","RAV4",6900],[2014,"Toyota","RAV4",13000],[2013,"Toyota","RAV4",8850],[2011,"Toyota","RAV4",11500],[2011,"Toyota","RAV4",9999],[2006,"Toyota","RAV4",11750],[2012,"Toyota","RAV4",3500],[2016,"Toyota","RAV4",14999],[2010,"Toyota","RAV4",5250],[2013,"Toyota","RAV4",9990],[2013,"Toyota","RAV4",9999],[2010,"Toyota","RAV4",10999],[2013,"Toyota","RAV4",18599],[2017,"Kia","Sportage",8999],[2017,"Kia","Sportage",8950],[2015,"Kia","Sportage",6750],[2018,"Kia","Sportage",16500],[2019,"Kia","Sportage",14999],[2014,"Kia","Sportage",5950],[2011,"Kia","Sportage",3000],[2015,"Kia","Sportage",7500],[2009,"Kia","Sportage",4000],[2015,"Kia","Sportage",5500],[2012,"Kia","Sportage",7250],[2017,"Kia","Sportage",9000],[2014,"Kia","Sportage",3600],[2019,"Kia","Sportage",12999],[2013,"Kia","Sportage",5990],[2008,"Kia","Sportage",2750],[2020,"Hyundai","Tucson",12800],[2017,"Hyundai","Tucson",10000],[2022,"Hyundai","Tucson",12345],[2014,"Nissan","Qashqai",4999],[2014,"Nissan","Qashqai",8500],[2005,"Nissan","X-Trail",4500],[2014,"Nissan","X-Trail",6500],[2005,"Nissan","X-Trail",5900],[2016,"Nissan","X-Trail",12500],[2014,"Nissan","X-Trail",6250],[2017,"Nissan","X-Trail",4500],[2016,"Nissan","X-Trail",11900],[2013,"Nissan","X-Trail",9500],[2009,"Nissan","X-Trail",5999],[2010,"Nissan","X-Trail",6400],[2018,"Nissan","X-Trail",14300],[2016,"Nissan","X-Trail",10500],[2021,"Nissan","X-Trail",12500],[2018,"Nissan","X-Trail",12800],[2011,"Nissan","X-Trail",4250],[2017,"Nissan","X-Trail",4000],[2012,"Nissan","X-Trail",6800],[2004,"Nissan","X-Trail",4750],[2016,"Nissan","X-Trail",10000],[2006,"Nissan","X-Trail",5100],[2021,"Nissan","X-Trail",13000],[2010,"Toyota","Yaris",3000],[2006,"Toyota","Yaris",3500],[2011,"Toyota","Yaris",5900],[2007,"Toyota","Yaris",5500],[2018,"Toyota","Yaris",9800],[2016,"Toyota","Yaris",9000],[2010,"Toyota","Yaris",4999],[2011,"Toyota","Yaris",5900],[2022,"Toyota","Yaris",17600],[2006,"Toyota","Yaris",4985],[2013,"Toyota","Yaris",6500],[2006,"Toyota","Yaris",4000],[2014,"Toyota","Yaris",12000],[2013,"Toyota","Yaris",9500],[2011,"Toyota","Yaris",8200],[2011,"Toyota","Yaris",7500],[2010,"Toyota","Yaris",6999],[2016,"Toyota","Yaris",10500],[2011,"Toyota","Yaris",2000],[2014,"Toyota","Yaris",12800],[2009,"Toyota","Yaris",6500],[2008,"Toyota","Yaris",6300],[2008,"Toyota","Yaris",7500],[2010,"Toyota","Yaris",5250],[2005,"Toyota","Corolla",4950],[2005,"Toyota","Corolla",5980],[2009,"Toyota","Corolla",3650],[2008,"Toyota","Corolla",5750],[2014,"Toyota","Corolla",13500],[2014,"Toyota","Corolla",6850],[2004,"Toyota","Corolla",4500],[2011,"Toyota","Corolla",8550],[2008,"Toyota","Corolla",5200],[2009,"Toyota","Corolla",8500],[2008,"Toyota","Corolla",2250],[2013,"Toyota","Corolla",12500],[2008,"Toyota","Corolla",7950],[2012,"Toyota","Corolla",9999],[2015,"Toyota","Corolla",8250],[2017,"Toyota","Corolla",10760],[2022,"Toyota","Corolla",21500],[2016,"Toyota","Corolla",12500],[2013,"Toyota","Corolla",11990],[2011,"Toyota","Corolla",6550],[2021,"Toyota","Corolla",20500],[2009,"Toyota","Corolla",3600],[2020,"Toyota","Corolla",15450],[2009,"Toyota","Corolla",7985],[2002,"Toyota","Corolla",3000],[2005,"Toyota","Corolla",4500],[2010,"Toyota","Corolla",8500],[2002,"Toyota","Corolla",9900],[2011,"Toyota","Corolla",8350],[2015,"Toyota","Corolla",15000],[2006,"Toyota","Corolla",3799],[2007,"Toyota","Corolla",5500],[2002,"Toyota","Corolla",6000],[2014,"Toyota","Corolla",12750],[2009,"Toyota","Corolla",2000],[2007,"Toyota","Corolla",2500],[2018,"Toyota","Corolla",15990],[2012,"Mazda","3",4500],[2010,"Mazda","3",6500],[2004,"Mazda","3",2999],[2014,"Mazda","3",12000],[2009,"Mazda","3",9300],[2012,"Mazda","3",6800],[2012,"Mazda","3",4200],[2014,"Mazda","3",9999],[2013,"Mazda","3",6500],[2009,"Mazda","3",6100],[2014,"Mazda","3",8000],[2012,"Mazda","3",8400],[2009,"Mazda","3",10000],[2009,"Mazda","3",6400],[2003,"Mazda","3",3800],[2010,"Mazda","3",3000],[2006,"Mazda","3",6000],[2015,"Mazda","3",18000],[2007,"Mazda","3",3600],[2013,"Mazda","3",6990],[2006,"Mazda","3",2950],[2017,"Mazda","3",12900],[2013,"Mazda","3",9300],[2007,"Mazda","3",5000],[2009,"Mazda","3",3500],[2016,"Mazda","3",11000],[2012,"Mazda","3",5000],[2015,"Mazda","3",5000],[2021,"Mazda","3",23880],[2022,"Mazda","3",21800],[2004,"Mazda","3",2450],[2017,"Mazda","3",15500],[2014,"Mazda","3",13000],[2013,"Mazda","3",7000],[2012,"Hyundai","i30",6450],[2018,"Hyundai","i30",2250],[2010,"Hyundai","i30",3000],[2020,"Hyundai","i30",16000],[2016,"Hyundai","i30",7000],[2009,"Hyundai","i30",3650],[2009,"Hyundai","i30",3400],[2020,"Hyundai","i30",23888],[2010,"Hyundai","i30",4900],[2010,"Hyundai","i30",9000],[2020,"Hyundai","i30",17500],[2014,"Hyundai","i30",12990],[2014,"Toyota","Yaris",11900],[2010,"Toyota","Yaris",5800],[2010,"Toyota","Yaris",6600],[2012,"Toyota","Yaris",9888],[2009,"Toyota","Yaris",3200],[2022,"Toyota","Yaris",18990],[2013,"Toyota","Yaris",7950],[2011,"Toyota","Yaris",4000],[2014,"Toyota","Yaris",8500],[2016,"Toyota","Yaris",9500],[2006,"Toyota","Yaris",3300],[2011,"Toyota","Yaris",6500],[2010,"Toyota","Yaris",6700],[2008,"Toyota","Yaris",4990],[2014,"Toyota","Yaris",8000],[2010,"Toyota","Yaris",2350],[2011,"Toyota","Yaris",5800],[2007,"Toyota","Yaris",4285],[2009,"Toyota","Yaris",7000],[2013,"Mitsubishi","Lancer",5850],[2009,"Mitsubishi","Lancer",7000],[2012,"Mitsubishi","Lancer",7990],[2013,"Mitsubishi","Lancer",5999],[2015,"Mitsubishi","Lancer",5000],[2012,"Mitsubishi","Lancer",5000],[2008,"Mitsubishi","Lancer",2000],[2004,"Mitsubishi","Lancer",3000],[2012,"Mitsubishi","Lancer",10000],[2010,"Mitsubishi","Lancer",6800],[2010,"Mitsubishi","Lancer",2950],[2017,"Mitsubishi","Lancer",16490],[2009,"Mitsubishi","Lancer",3000],[2016,"Mitsubishi","Lancer",13999],[2017,"Mitsubishi","Lancer",12999],[2011,"Mitsubishi","Lancer",4500],[2006,"Mitsubishi","Lancer",2500],[2009,"Toyota","Camry",7200],[2018,"Toyota","Camry",18200],[2020,"Toyota","Camry",24800],[2015,"Toyota","Camry",15000],[2010,"Toyota","Camry",5000],[2009,"Toyota","Camry",5900],[2003,"Toyota","Camry",3800],[2015,"Toyota","Camry",12800],[2006,"Toyota","Camry",3000],[2019,"Toyota","Camry",23900],[2020,"Toyota","Camry",18990],[2006,"Toyota","Camry",3200],[2008,"Toyota","Camry",7000],[2016,"Toyota","Camry",12900],[2007,"Toyota","Camry",6200],[2019,"Toyota","Camry",17990],[2006,"Toyota","Camry",3850],[2015,"Toyota","Camry",8999],[2007,"Toyota","Camry",6500],[2014,"Toyota","Camry",11990],[2013,"Mazda","CX-5",12500],[2023,"Mazda","CX-5",21900],[2019,"Mazda","CX-5",22000],[2012,"Mazda","CX-5",5500],[2017,"Mazda","CX-5",12000],[2014,"Mazda","CX-5",10990],[2020,"Mazda","CX-5",16500],[2015,"Mazda","CX-5",9460],[2013,"Mazda","CX-5",7000],[2016,"Mazda","CX-5",10200],[2012,"Mazda","CX-5",4000],[2012,"Mazda","CX-5",11990],[2012,"Mazda","CX-5",6999],[2018,"Mazda","CX-5",22990],[2015,"Mazda","CX-5",8000],[2020,"Mazda","CX-5",19500],[2013,"Mazda","CX-5",4899],[2019,"Mazda","CX-5",17950],[2012,"Mazda","CX-5",10000],[2017,"Mazda","CX-5",13500],[2021,"Mazda","CX-5",22990],[2015,"Mazda","CX-5",4500],[2015,"Mazda","CX-5",14500],[2017,"Mazda","CX-5",22000],[2012,"Mazda","CX-5",9500],[2018,"Mazda","CX-5",21500],[2021,"Mazda","CX-5",24500],[2013,"Mazda","CX-5",9990],[2012,"Mazda","CX-5",5000],[2018,"Mazda","CX-5",15000],[2002,"Honda","CR-V",3500],[2006,"Honda","CR-V",4500],[2017,"Honda","CR-V",21995],[2020,"Honda","CR-V",17700],[2017,"Honda","CR-V",15990],[2003,"Honda","CR-V",4000],[2005,"Honda","CR-V",3900],[2013,"Honda","CR-V",8850],[2019,"Honda","CR-V",22000],[2019,"Honda","CR-V",16000],[2017,"Honda","CR-V",15800],[2005,"Honda","CR-V",7500],[2006,"Honda","CR-V",6550],[2014,"Toyota","RAV4",9995],[2014,"Toyota","RAV4",19500],[2009,"Toyota","RAV4",6950],[2007,"Toyota","RAV4",4799],[2003,"Toyota","RAV4",3500],[2011,"Toyota","RAV4",2500],[2016,"Toyota","RAV4",20600],[2009,"Toyota","RAV4",4500],[2016,"Toyota","RAV4",18990],[2012,"Toyota","RAV4",9000],[2016,"Toyota","RAV4",15990],[2001,"Toyota","RAV4",2500],[2017,"Toyota","RAV4",19500],[2018,"Toyota","RAV4",17999],[2008,"Toyota","RAV4",7900],[2008,"Toyota","RAV4",9950],[2009,"Toyota","RAV4",9500],[2012,"Toyota","RAV4",9985],[2001,"Toyota","RAV4",2800],[2008,"Toyota","RAV4",7500],[2006,"Toyota","RAV4",6990],[2003,"Toyota","RAV4",6000],[2017,"Toyota","RAV4",19800],[2008,"Toyota","RAV4",7200],[2014,"Toyota","RAV4",10750],[2011,"Toyota","RAV4",10750],[2009,"Toyota","RAV4",14500],[2017,"Toyota","RAV4",18500],[2006,"Toyota","RAV4",8500],[2008,"Toyota","RAV4",6500],[2013,"Kia","Sportage",5500],[2012,"Kia","Sportage",9000],[2015,"Kia","Sportage",9990],[2020,"Kia","Sportage",16000],[2012,"Kia","Sportage",6500],[2017,"Kia","Sportage",12900],[2019,"Kia","Sportage",15990],[2017,"Kia","Sportage",10990],[2008,"Nissan","X-Trail",5500],[2015,"Nissan","X-Trail",9000],[2011,"Nissan","X-Trail",3000],[2004,"Nissan","X-Trail",3200],[2019,"Nissan","X-Trail",12000],[2004,"Nissan","X-Trail",3500],[2016,"Nissan","X-Trail",6500],[2019,"Nissan","X-Trail",17500],[2009,"Nissan","X-Trail",5499],[2018,"Nissan","X-Trail",14500],[2015,"Nissan","X-Trail",11499],[2012,"Nissan","X-Trail",11000],[2017,"Nissan","X-Trail",12600],[2012,"Nissan","X-Trail",6500],[2015,"Nissan","X-Trail",13000],[2021,"Nissan","X-Trail",12800],[2016,"Hyundai","Tucson",13000],[2009,"Hyundai","Tucson",3240],[2017,"Hyundai","Tucson",14990],[2018,"Hyundai","Tucson",16000],[2009,"Hyundai","Tucson",3000],[2018,"Hyundai","Tucson",11800],[2016,"Hyundai","Tucson",6500],[2015,"Hyundai","Tucson",6000],[2019,"Hyundai","Tucson",4000],[2021,"Hyundai","Tucson",16990],[2016,"Hyundai","Tucson",11990],[2017,"Hyundai","Tucson",15900],[2016,"Hyundai","Tucson",14500],[2017,"Hyundai","Tucson",6980],[2016,"Hyundai","Tucson",12000],[2019,"Mitsubishi","Outlander",16700],[2011,"Mitsubishi","Outlander",7000],[2010,"Mitsubishi","Outlander",2500],[2024,"Mitsubishi","Outlander",23900],[2018,"Mitsubishi","Outlander",10500],[2005,"Mitsubishi","Outlander",4999],[2011,"Mitsubishi","Outlander",5100],[2018,"Mitsubishi","Outlander",15990],[2010,"Mitsubishi","Outlander",6000],[2018,"Mitsubishi","Outlander",11999],[2017,"Mitsubishi","Outlander",10900],[2005,"Mitsubishi","Outlander",2900],[2011,"Mitsubishi","Outlander",3980],[2006,"Subaru","Forester",3900],[2009,"Subaru","Forester",3900],[2013,"Subaru","Forester",4990],[2008,"Subaru","Forester",4950],[2020,"Subaru","Forester",15500],[2007,"Subaru","Forester",19000],[2010,"Subaru","Forester",4500],[2014,"Subaru","Forester",19000],[2012,"Subaru","Forester",2950],[2001,"Subaru","Forester",4500],[2008,"Subaru","Forester",7400],[2010,"Subaru","Forester",15000],[2011,"Subaru","Forester",7490],[2008,"Subaru","Forester",5200],[2009,"Subaru","Forester",6950],[2017,"Subaru","Forester",17400],[2013,"Subaru","Forester",2800],[2013,"Subaru","Forester",10000],[2018,"Subaru","Forester",24000]]</script>
@@ -345,7 +365,7 @@ const MP=JSON.parse($('mpseed').textContent);
 let SRCROW=null;
 let EXTRA=[],SAVED=[],LAST=null,CK={},db=null,sample=null,assets=null,LIM={},SNAPS=[],CUR=null;
 const S={lang:'en'};
-const T={en:{fRego:'QLD rego',fRegD:'Register says',rgCur:'Current',rgLine:'{s}, expires {e} ({u} use)',rgNF:'Not on the Queensland register',rgChk:'checked {d}',rgNFf:'This VIN is not on the Queensland register. The car may be unregistered, registered in another state, or the VIN in the advert is wrong. Ask the seller for the rego papers.',rgNotCur:'Queensland rego status is {s}. You cannot drive it home: it needs a safety certificate and new rego first, which adds cost.',rgUse:'The register lists this car for {u} use, not private. Ask how it was used (taxi, rideshare, hire or business cars often have high wear).',rgMis:'The Queensland register says this VIN is a {d}, but the advert says {a}. Do not go ahead until the seller explains this.',rRg:'QLD rego',rgOpt1:'Current',rgOpt2:'Not current',rgOpt3:'Not on QLD register',rgOpt4:'Checked (any result)',fVinD:'VIN says',vinMk:'Made by {m}, built in {c}',vinImp:'Imported and complied in Australia (6U9 number: often a used import from Japan)',vinLoc:'Number issued in Australia (6ZZ: usually a locally complied or rebuilt vehicle)',vinUnk:'Maker code not in our list',vinMis:'VIN problem: the VIN belongs to {m}, but the advert says {a}. Either the VIN was typed wrong, or the car is not what it claims. Check the VIN plate on the car before going further.',vinImpF:'This is a private import complied in Australia. Parts and resale can be harder, and service history is often missing. Check the compliance plate and import papers.',rVin:'Only cars with a VIN in the advert',fl:'Filters and sorting',tb1:'Check',tb2:'Deals',tb3:'Snap',tb4:'Saved',tb5:'Top',hs1:'cars checked',hs2:'great deals now',hs3:'same car on 2 sites',hn1:'Check a car',hn2:'Browse deals',hn3:'Snap a car',oldT:'This advert was first posted {n} days ago. An advert this old is often re-posted again and again, or the car may already be sold. Call to check it is still for sale, and ask why it has not sold.',sOld:'Longest online first',sFresh:'Newest adverts first',rAge:'Online for',a7:'7 days or more',a30:'30 days or more',a60:'60 days or more',a90:'90 days or more',aNew:'Under 7 days',rDup:'Only cars listed on more than one website',tOn:'Online',day1:'day',days:'days',alsoN:'on {n} more site(s)',fOnline:'Online for',onExact:'{n} days (listed {d} on {s})',onMin:'At least {n} days (first seen by us {d}; the site does not show the listing date)',fAlso:'Also on',longT:'This advert has been online for {n} days. A car that has not sold for this long usually gives you room to offer less.',cheaperT:'The same car is listed on {s} for {p}, {d} less. Quote that price, or buy there.',dropT:'Price cut: this advert has been as high as {a}; it is now {b}.',siteNote:'Snap a car and the web price search work only in the Claude app version. Checks you save on this website stay on this phone only.',ar1:'My search area',ar1l:'Limit everything to a circle around a place. Applies to Review the list, and to the price check if you tick the box below.',arC:'Centre',arD:'Circle size (across)',arAny:'Anywhere',arSt:'Include cars where only the state is known (placed at the state capital, so distance is a rough guess)',arCmp:'Only compare prices with cars inside the circle',arMe:'My current location',arMeFail:'Your location could not be read here. Choose a suburb instead.',arInfo:'{a} cars inside the circle ({b} with a known suburb, {c} placed by state only). {d} more have only a state that falls outside or is not included.',arInfo0:'No circle set: all {n} cars are included. Only {k} cars have a known suburb; most adverts show only the state.',arFew:'Fewer than 3 similar cars inside the circle, so this check uses all of Australia.',kmU:'km',rv1:'Review the list',rPic:'Only cars with a real photo',noPic:'No photo saved for this car. Open the ad to see it.',picNote:'Drawing only: no photo saved for this car. Open the ad to see it.',pSort:'Price order:',pUp:'Price ↑ low to high',pDn:'Price ↓ high to low',rv1l:'Every car in the database. Filter and sort it, and see how each car is priced against similar cars. Tap a car to open its full check above.',rYf:'Year from',rYt:'Year to',rKm:'Max km',rPr:'Max price ($)',any:'Any',rState:'State',rSort:'Sort by',sDeal:'Best deals first',sPa:'Price, low to high',sPd:'Price, high to low',sKm:'Kilometres, low to high',sYr:'Newest first',rCar:'Car',rVs:'vs similar',rMore:'Show 30 more',rReset:'Clear filters',rShown:'Showing {a} of {n} cars',rMatch:'Cars that match',rMed:'Middle price',rKmM:'Middle km',rDeals:'15% or more below similar',allMk:'All makes',allMd:'All models',sn1:'Snap a car',sn1l:'Take a photo of the car, or a screenshot of the advert. Claude reads the details into the report below, runs the price check and saves it with the photo. Add up to 4 photos (for example the advert, the odometer and the VIN plate).',snapBtn:'Take or choose photos',snapGo:'Read and fill the report',snapBusy:'Reading the photos... this takes about 20 seconds.',snapDone:'Filled from the photos. Check each field, then fix anything wrong and press Check this car again.',snapMiss:'Could not read: {f}. Fill these in, then press Check this car.',snapNA:'Reading photos isn\u2019t available in this view.',snapErr:'The photos could not be read. Try a clearer photo or a screenshot of the advert.',seenH:'Seen in the photo:',autoSaved:'Saved to your records.',updated:'Record updated.',fMk:'make',fMd:'model',fYr:'year',fKm:'kilometres',fPr:'price',title:'Car price and safety check',sub:'Type in any used car. The app compares it with similar cars by make, model, year and kilometres, shows how far above or below it is priced, and walks you through the checks before you buy.',
+const T={en:{dsH:'Great deals right now',dsP:'Under 120,000 km and priced 5% to 35% below similar cars. Tap one for its full check.',fRego:'QLD rego',fRegD:'Register says',rgCur:'Current',rgLine:'{s}, expires {e} ({u} use)',rgNF:'Not on the Queensland register',rgChk:'checked {d}',rgNFf:'This VIN is not on the Queensland register. The car may be unregistered, registered in another state, or the VIN in the advert is wrong. Ask the seller for the rego papers.',rgNotCur:'Queensland rego status is {s}. You cannot drive it home: it needs a safety certificate and new rego first, which adds cost.',rgUse:'The register lists this car for {u} use, not private. Ask how it was used (taxi, rideshare, hire or business cars often have high wear).',rgMis:'The Queensland register says this VIN is a {d}, but the advert says {a}. Do not go ahead until the seller explains this.',rRg:'QLD rego',rgOpt1:'Current',rgOpt2:'Not current',rgOpt3:'Not on QLD register',rgOpt4:'Checked (any result)',fVinD:'VIN says',vinMk:'Made by {m}, built in {c}',vinImp:'Imported and complied in Australia (6U9 number: often a used import from Japan)',vinLoc:'Number issued in Australia (6ZZ: usually a locally complied or rebuilt vehicle)',vinUnk:'Maker code not in our list',vinMis:'VIN problem: the VIN belongs to {m}, but the advert says {a}. Either the VIN was typed wrong, or the car is not what it claims. Check the VIN plate on the car before going further.',vinImpF:'This is a private import complied in Australia. Parts and resale can be harder, and service history is often missing. Check the compliance plate and import papers.',rVin:'Only cars with a VIN in the advert',fl:'Filters and sorting',tb1:'Check',tb2:'Deals',tb3:'Snap',tb4:'Saved',tb5:'Top',hs1:'cars checked',hs2:'great deals now',hs3:'same car on 2 sites',hn1:'Check a car',hn2:'Browse deals',hn3:'Snap a car',oldT:'This advert was first posted {n} days ago. An advert this old is often re-posted again and again, or the car may already be sold. Call to check it is still for sale, and ask why it has not sold.',sOld:'Longest online first',sFresh:'Newest adverts first',rAge:'Online for',a7:'7 days or more',a30:'30 days or more',a60:'60 days or more',a90:'90 days or more',aNew:'Under 7 days',rDup:'Only cars listed on more than one website',tOn:'Online',day1:'day',days:'days',alsoN:'on {n} more site(s)',fOnline:'Online for',onExact:'{n} days (listed {d} on {s})',onMin:'At least {n} days (first seen by us {d}; the site does not show the listing date)',fAlso:'Also on',longT:'This advert has been online for {n} days. A car that has not sold for this long usually gives you room to offer less.',cheaperT:'The same car is listed on {s} for {p}, {d} less. Quote that price, or buy there.',dropT:'Price cut: this advert has been as high as {a}; it is now {b}.',siteNote:'Snap a car and the web price search work only in the Claude app version. Checks you save on this website stay on this phone only.',ar1:'My search area',ar1l:'Limit everything to a circle around a place. Applies to Review the list, and to the price check if you tick the box below.',arC:'Centre',arD:'Circle size (across)',arAny:'Anywhere',arSt:'Include cars where only the state is known (placed at the state capital, so distance is a rough guess)',arCmp:'Only compare prices with cars inside the circle',arMe:'My current location',arMeFail:'Your location could not be read here. Choose a suburb instead.',arInfo:'{a} cars inside the circle ({b} with a known suburb, {c} placed by state only). {d} more have only a state that falls outside or is not included.',arInfo0:'No circle set: all {n} cars are included. Only {k} cars have a known suburb; most adverts show only the state.',arFew:'Fewer than 3 similar cars inside the circle, so this check uses all of Australia.',kmU:'km',rv1:'Review the list',rPic:'Only cars with a real photo',noPic:'No photo saved for this car. Open the ad to see it.',picNote:'Drawing only: no photo saved for this car. Open the ad to see it.',pSort:'Price order:',pUp:'Price ↑ low to high',pDn:'Price ↓ high to low',rv1l:'Every car in the database. Filter and sort it, and see how each car is priced against similar cars. Tap a car to open its full check above.',rYf:'Year from',rYt:'Year to',rKm:'Max km',rPr:'Max price ($)',any:'Any',rState:'State',rSort:'Sort by',sDeal:'Best deals first',sPa:'Price, low to high',sPd:'Price, high to low',sKm:'Kilometres, low to high',sYr:'Newest first',rCar:'Car',rVs:'vs similar',rMore:'Show 30 more',rReset:'Clear filters',rShown:'Showing {a} of {n} cars',rMatch:'Cars that match',rMed:'Middle price',rKmM:'Middle km',rDeals:'15% or more below similar',allMk:'All makes',allMd:'All models',sn1:'Snap a car',sn1l:'Take a photo of the car, or a screenshot of the advert. Claude reads the details into the report below, runs the price check and saves it with the photo. Add up to 4 photos (for example the advert, the odometer and the VIN plate).',snapBtn:'Take or choose photos',snapGo:'Read and fill the report',snapBusy:'Reading the photos... this takes about 20 seconds.',snapDone:'Filled from the photos. Check each field, then fix anything wrong and press Check this car again.',snapMiss:'Could not read: {f}. Fill these in, then press Check this car.',snapNA:'Reading photos isn\u2019t available in this view.',snapErr:'The photos could not be read. Try a clearer photo or a screenshot of the advert.',seenH:'Seen in the photo:',autoSaved:'Saved to your records.',updated:'Record updated.',fMk:'make',fMd:'model',fYr:'year',fKm:'kilometres',fPr:'price',title:'Car price and safety check',sub:'Type in any used car. The app compares it with similar cars by make, model, year and kilometres, shows how far above or below it is priced, and walks you through the checks before you buy.',
 f1:'1. The car',f1l:'Fill in what the advert says. Make and model are matched to the database.',mk:'Make',md:'Model',tr:'Trim (optional)',ty:'Car type',tyAll:'All types',tySmall:'Hatch or sedan',tySuv:'SUV',tyUte:'Ute',tyVan:'People mover or van',pick:'Choose…',webOnly:'web search',hint:'Numbers in brackets are cars already in the database. Models marked web search have none yet: check, then press the web search button.',other:'Other (type it in)',inDb:'{n} in database',yr:'Year',km:'Kilometres',pr:'Asking price ($)',gb:'Gearbox',auto:'Automatic',manual:'Manual',fu:'Fuel',petrol:'Petrol',diesel:'Diesel',hybrid:'Hybrid',se:'Seller',private:'Private',dealer:'Dealer',vin:'VIN (17 characters, optional)',rego:'Number plate (optional)',go:'Check this car',
 dbInfo:'{n} cars in the database, {m} models.',
 below:'below similar cars',above:'above similar cars',
@@ -369,12 +389,12 @@ oRego:'Free Queensland rego check (plate to VIN)',oPpsr:'PPSR car check, $2',vin
 oRes:'Record what the PPSR showed',rFin:'Finance owing',rWo:'Written off',rSt:'Stolen',notYet:'Not checked',rNo:'No',rYes:'Yes',
 stop:'Stop: the PPSR shows a problem. Don\u2019t pay until it is cleared in writing, or walk away.',
 k1:'4. Checklist',k1l:'Tick each item as you go.',save:'Save this check',saved:'Saved.',saveNA:'Saving isn\u2019t available here.',s1:'Saved checks',
-foot:'Prices are asking prices from carsales, Gumtree, Cars24 and Facebook Marketplace collected 21 to 22 December 2026 (live adverts on those days), plus anything added from the web search. A guide, not a valuation. Research only: nothing is bought or sent from this page.',
+foot:'Prices are asking prices from carsales, Gumtree, Cars24 and Facebook Marketplace collected 21 to 23 December 2026 (live adverts on those days), plus anything added from the web search. A guide, not a valuation. Research only: nothing is bought or sent from this page.',
 groups:[['Paperwork',['VIN on the car matches the VIN on the registration papers and the PPSR certificate','Seller\u2019s licence name and address match the registration','Service book stamped, with dates and kilometres that add up','Kilometres on the dash match the service records','Rego expiry checked on the free Queensland rego check']],
 ['Look',['Panel gaps even, no paint overspray on rubbers (sign of accident repair)','No rust under doors, boot floor and wheel arches','Tyres: same brand, even wear, at least 3 mm tread','No oil or coolant leaks under the engine','Hail dents: look along the roof and bonnet in daylight','All lights, windows, locks and the aircon blowing cold']],
 ['Drive',['Start from cold: no rattles, no blue or white smoke','No warning lights after start-up','Gearbox changes smoothly, no slip, shudder or clunk','Brakes pull straight, no vibration','Steering straight, no knocks over bumps']],
 ['Before paying',['Pre-purchase inspection done by a mechanic or RACQ','Price agreed after the faults found','Pay by bank transfer to the person on the rego, never cash to a stranger','Get a signed receipt with VIN, price, date and both names','Seller gives you a current safety certificate (needed in Queensland)']]]},
-ar:{fRego:'تسجيل كوينزلاند',fRegD:'السجل يقول',rgCur:'ساري',rgLine:'{s}، ينتهي {e} (استخدام {u})',rgNF:'غير موجودة في سجل كوينزلاند',rgChk:'فُحص {d}',rgNFf:'رقم VIN هذا غير موجود في سجل كوينزلاند. قد تكون السيارة غير مسجلة أو مسجلة في ولاية أخرى أو أن الرقم في الإعلان خطأ. اطلب من البائع أوراق التسجيل.',rgNotCur:'حالة تسجيل كوينزلاند: {s}. لا يمكنك قيادتها إلى البيت؛ تحتاج شهادة سلامة وتسجيلاً جديداً أولاً، وهذا يزيد التكلفة.',rgUse:'السجل يذكر أن استخدام السيارة {u} وليس خاصاً. اسأل كيف استُخدمت (سيارات الأجرة والتأجير والعمل غالباً مستهلكة أكثر).',rgMis:'سجل كوينزلاند يقول إن رقم VIN هذا لسيارة {d} لكن الإعلان يقول {a}. لا تتابع حتى يشرح البائع ذلك.',rRg:'تسجيل كوينزلاند',rgOpt1:'ساري',rgOpt2:'غير ساري',rgOpt3:'غير موجودة في سجل كوينزلاند',rgOpt4:'تم الفحص (أي نتيجة)',fVinD:'رقم VIN يقول',vinMk:'من صنع {m}، صُنعت في {c}',vinImp:'مستوردة ومعتمدة في أستراليا (رقم 6U9: غالباً سيارة مستعملة مستوردة من اليابان)',vinLoc:'رقم صادر في أستراليا (6ZZ: عادةً سيارة معتمدة محلياً أو أُعيد بناؤها)',vinUnk:'رمز الشركة الصانعة غير موجود في قائمتنا',vinMis:'مشكلة في VIN: الرقم يخص {m} لكن الإعلان يقول {a}. إما أن الرقم كُتب خطأ أو أن السيارة ليست كما يُدّعى. افحص لوحة VIN على السيارة قبل المتابعة.',vinImpF:'هذه سيارة مستوردة بشكل خاص ومعتمدة في أستراليا. قطع الغيار وإعادة البيع قد تكون أصعب وسجل الصيانة غالباً مفقود. افحص لوحة الاعتماد وأوراق الاستيراد.',rVin:'فقط السيارات التي يذكر إعلانها رقم VIN',fl:'التصفية والترتيب',tb1:'فحص',tb2:'الصفقات',tb3:'صورة',tb4:'المحفوظ',tb5:'للأعلى',hs1:'سيارة في القائمة',hs2:'صفقة ممتازة الآن',hs3:'السيارة نفسها على موقعين',hn1:'افحص سيارة',hn2:'تصفّح الصفقات',hn3:'التقط صورة سيارة',oldT:'نُشر هذا الإعلان لأول مرة قبل {n} يومًا. الإعلان القديم بهذا الشكل يُعاد نشره مرارًا غالبًا، أو ربما بيعت السيارة. اتصل للتأكد أنها ما زالت معروضة، واسأل لماذا لم تُبع.',sOld:'الأطول عرضًا أولًا',sFresh:'أحدث الإعلانات أولًا',rAge:'مدة العرض',a7:'7 أيام أو أكثر',a30:'30 يومًا أو أكثر',a60:'60 يومًا أو أكثر',a90:'90 يومًا أو أكثر',aNew:'أقل من 7 أيام',rDup:'فقط السيارات المعروضة على أكثر من موقع',tOn:'مدة العرض',day1:'يوم',days:'يوم',alsoN:'على {n} موقع آخر',fOnline:'معروضة منذ',onExact:'{n} يوم (نُشر في {d} على {s})',onMin:'{n} يوم على الأقل (رأيناها أول مرة {d}؛ الموقع لا يعرض تاريخ النشر)',fAlso:'معروضة أيضًا على',longT:'هذا الإعلان معروض منذ {n} يومًا. السيارة التي لم تُبع طوال هذه المدة تعطيك عادةً مجالًا لعرض سعر أقل.',cheaperT:'السيارة نفسها معروضة على {s} بسعر {p}، أي أقل بـ {d}. اذكر هذا السعر للبائع أو اشترِ من هناك.',dropT:'تخفيض السعر: وصل سعر هذا الإعلان إلى {a}، وهو الآن {b}.',siteNote:'التقاط صورة السيارة والبحث عن الأسعار على الإنترنت يعملان فقط في نسخة تطبيق Claude. الفحوصات التي تحفظها على هذا الموقع تبقى على هذا الهاتف فقط.',ar1:'منطقة البحث',ar1l:'حدّد كل شيء بدائرة حول مكان ما. تنطبق على مراجعة القائمة، وعلى فحص السعر إذا فعّلت الخيار بالأسفل.',arC:'المركز',arD:'قطر الدائرة',arAny:'أي مكان',arSt:'أضف السيارات المعروف ولايتها فقط (توضع في عاصمة الولاية، فالمسافة تقديرية)',arCmp:'قارن الأسعار فقط بالسيارات داخل الدائرة',arMe:'موقعي الحالي',arMeFail:'تعذّرت قراءة موقعك هنا. اختر ضاحية بدلاً من ذلك.',arInfo:'{a} سيارة داخل الدائرة ({b} بضاحية معروفة، {c} حسب الولاية فقط). {d} أخرى ولايتها خارج الدائرة أو غير مضافة.',arInfo0:'لا توجد دائرة: كل السيارات الـ {n} مشمولة. {k} سيارة فقط ضاحيتها معروفة؛ معظم الإعلانات تذكر الولاية فقط.',arFew:'أقل من 3 سيارات مشابهة داخل الدائرة، فهذا الفحص يستخدم كل أستراليا.',kmU:'كم',rv1:'مراجعة القائمة',rPic:'فقط السيارات التي لها صورة حقيقية',noPic:'لا توجد صورة محفوظة لهذه السيارة. افتح الإعلان لرؤيتها.',picNote:'رسم فقط: لا توجد صورة محفوظة لهذه السيارة. افتح الإعلان لرؤيتها.',pSort:'ترتيب السعر:',pUp:'السعر ↑ من الأقل',pDn:'السعر ↓ من الأعلى',rv1l:'كل السيارات في قاعدة البيانات. صفِّها ورتّبها، وشاهد سعر كل سيارة مقارنة بالسيارات المشابهة. اضغط على سيارة لفتح فحصها الكامل بالأعلى.',rYf:'من سنة',rYt:'إلى سنة',rKm:'أقصى كيلومترات',rPr:'أقصى سعر ($)',any:'الكل',rState:'الولاية',rSort:'الترتيب',sDeal:'أفضل الصفقات أولاً',sPa:'السعر من الأقل',sPd:'السعر من الأعلى',sKm:'الكيلومترات من الأقل',sYr:'الأحدث أولاً',rCar:'السيارة',rVs:'مقارنة بالمشابه',rMore:'اعرض 30 أخرى',rReset:'امسح الفلاتر',rShown:'يُعرض {a} من {n} سيارة',rMatch:'السيارات المطابقة',rMed:'السعر الأوسط',rKmM:'الكيلومترات الوسطى',rDeals:'أقل بـ 15% أو أكثر من المشابه',allMk:'كل الماركات',allMd:'كل الموديلات',sn1:'صوّر سيارة',sn1l:'صوّر السيارة أو خذ لقطة شاشة للإعلان. Claude يقرأ التفاصيل ويملأ التقرير بالأسفل، ويُجري فحص السعر ويحفظه مع الصورة. أضف حتى 4 صور (مثلاً الإعلان والعداد ولوحة VIN).',snapBtn:'التقط أو اختر صوراً',snapGo:'اقرأ واملأ التقرير',snapBusy:'جارٍ قراءة الصور... يستغرق نحو 20 ثانية.',snapDone:'تمت التعبئة من الصور. راجع كل حقل وصحّح أي خطأ ثم اضغط افحص هذه السيارة مرة أخرى.',snapMiss:'تعذّرت قراءة: {f}. أدخلها ثم اضغط افحص هذه السيارة.',snapNA:'قراءة الصور غير متاحة في هذا العرض.',snapErr:'تعذّرت قراءة الصور. جرّب صورة أوضح أو لقطة شاشة للإعلان.',seenH:'ما يظهر في الصورة:',autoSaved:'حُفظ في سجلاتك.',updated:'تم تحديث السجل.',fMk:'الماركة',fMd:'الموديل',fYr:'السنة',fKm:'الكيلومترات',fPr:'السعر',title:'فحص سعر السيارة وسلامتها',sub:'أدخل أي سيارة مستعملة. التطبيق يقارنها بسيارات مشابهة في الماركة والموديل والسنة والكيلومترات، ويبيّن كم سعرها أعلى أو أقل، ويرشدك خلال الفحوصات قبل الشراء.',
+ar:{dsH:'صفقات ممتازة الآن',dsP:'أقل من 120,000 كم وسعرها أقل من السيارات المشابهة بنسبة 5% إلى 35%. اضغط على سيارة لرؤية فحصها الكامل.',fRego:'تسجيل كوينزلاند',fRegD:'السجل يقول',rgCur:'ساري',rgLine:'{s}، ينتهي {e} (استخدام {u})',rgNF:'غير موجودة في سجل كوينزلاند',rgChk:'فُحص {d}',rgNFf:'رقم VIN هذا غير موجود في سجل كوينزلاند. قد تكون السيارة غير مسجلة أو مسجلة في ولاية أخرى أو أن الرقم في الإعلان خطأ. اطلب من البائع أوراق التسجيل.',rgNotCur:'حالة تسجيل كوينزلاند: {s}. لا يمكنك قيادتها إلى البيت؛ تحتاج شهادة سلامة وتسجيلاً جديداً أولاً، وهذا يزيد التكلفة.',rgUse:'السجل يذكر أن استخدام السيارة {u} وليس خاصاً. اسأل كيف استُخدمت (سيارات الأجرة والتأجير والعمل غالباً مستهلكة أكثر).',rgMis:'سجل كوينزلاند يقول إن رقم VIN هذا لسيارة {d} لكن الإعلان يقول {a}. لا تتابع حتى يشرح البائع ذلك.',rRg:'تسجيل كوينزلاند',rgOpt1:'ساري',rgOpt2:'غير ساري',rgOpt3:'غير موجودة في سجل كوينزلاند',rgOpt4:'تم الفحص (أي نتيجة)',fVinD:'رقم VIN يقول',vinMk:'من صنع {m}، صُنعت في {c}',vinImp:'مستوردة ومعتمدة في أستراليا (رقم 6U9: غالباً سيارة مستعملة مستوردة من اليابان)',vinLoc:'رقم صادر في أستراليا (6ZZ: عادةً سيارة معتمدة محلياً أو أُعيد بناؤها)',vinUnk:'رمز الشركة الصانعة غير موجود في قائمتنا',vinMis:'مشكلة في VIN: الرقم يخص {m} لكن الإعلان يقول {a}. إما أن الرقم كُتب خطأ أو أن السيارة ليست كما يُدّعى. افحص لوحة VIN على السيارة قبل المتابعة.',vinImpF:'هذه سيارة مستوردة بشكل خاص ومعتمدة في أستراليا. قطع الغيار وإعادة البيع قد تكون أصعب وسجل الصيانة غالباً مفقود. افحص لوحة الاعتماد وأوراق الاستيراد.',rVin:'فقط السيارات التي يذكر إعلانها رقم VIN',fl:'التصفية والترتيب',tb1:'فحص',tb2:'الصفقات',tb3:'صورة',tb4:'المحفوظ',tb5:'للأعلى',hs1:'سيارة في القائمة',hs2:'صفقة ممتازة الآن',hs3:'السيارة نفسها على موقعين',hn1:'افحص سيارة',hn2:'تصفّح الصفقات',hn3:'التقط صورة سيارة',oldT:'نُشر هذا الإعلان لأول مرة قبل {n} يومًا. الإعلان القديم بهذا الشكل يُعاد نشره مرارًا غالبًا، أو ربما بيعت السيارة. اتصل للتأكد أنها ما زالت معروضة، واسأل لماذا لم تُبع.',sOld:'الأطول عرضًا أولًا',sFresh:'أحدث الإعلانات أولًا',rAge:'مدة العرض',a7:'7 أيام أو أكثر',a30:'30 يومًا أو أكثر',a60:'60 يومًا أو أكثر',a90:'90 يومًا أو أكثر',aNew:'أقل من 7 أيام',rDup:'فقط السيارات المعروضة على أكثر من موقع',tOn:'مدة العرض',day1:'يوم',days:'يوم',alsoN:'على {n} موقع آخر',fOnline:'معروضة منذ',onExact:'{n} يوم (نُشر في {d} على {s})',onMin:'{n} يوم على الأقل (رأيناها أول مرة {d}؛ الموقع لا يعرض تاريخ النشر)',fAlso:'معروضة أيضًا على',longT:'هذا الإعلان معروض منذ {n} يومًا. السيارة التي لم تُبع طوال هذه المدة تعطيك عادةً مجالًا لعرض سعر أقل.',cheaperT:'السيارة نفسها معروضة على {s} بسعر {p}، أي أقل بـ {d}. اذكر هذا السعر للبائع أو اشترِ من هناك.',dropT:'تخفيض السعر: وصل سعر هذا الإعلان إلى {a}، وهو الآن {b}.',siteNote:'التقاط صورة السيارة والبحث عن الأسعار على الإنترنت يعملان فقط في نسخة تطبيق Claude. الفحوصات التي تحفظها على هذا الموقع تبقى على هذا الهاتف فقط.',ar1:'منطقة البحث',ar1l:'حدّد كل شيء بدائرة حول مكان ما. تنطبق على مراجعة القائمة، وعلى فحص السعر إذا فعّلت الخيار بالأسفل.',arC:'المركز',arD:'قطر الدائرة',arAny:'أي مكان',arSt:'أضف السيارات المعروف ولايتها فقط (توضع في عاصمة الولاية، فالمسافة تقديرية)',arCmp:'قارن الأسعار فقط بالسيارات داخل الدائرة',arMe:'موقعي الحالي',arMeFail:'تعذّرت قراءة موقعك هنا. اختر ضاحية بدلاً من ذلك.',arInfo:'{a} سيارة داخل الدائرة ({b} بضاحية معروفة، {c} حسب الولاية فقط). {d} أخرى ولايتها خارج الدائرة أو غير مضافة.',arInfo0:'لا توجد دائرة: كل السيارات الـ {n} مشمولة. {k} سيارة فقط ضاحيتها معروفة؛ معظم الإعلانات تذكر الولاية فقط.',arFew:'أقل من 3 سيارات مشابهة داخل الدائرة، فهذا الفحص يستخدم كل أستراليا.',kmU:'كم',rv1:'مراجعة القائمة',rPic:'فقط السيارات التي لها صورة حقيقية',noPic:'لا توجد صورة محفوظة لهذه السيارة. افتح الإعلان لرؤيتها.',picNote:'رسم فقط: لا توجد صورة محفوظة لهذه السيارة. افتح الإعلان لرؤيتها.',pSort:'ترتيب السعر:',pUp:'السعر ↑ من الأقل',pDn:'السعر ↓ من الأعلى',rv1l:'كل السيارات في قاعدة البيانات. صفِّها ورتّبها، وشاهد سعر كل سيارة مقارنة بالسيارات المشابهة. اضغط على سيارة لفتح فحصها الكامل بالأعلى.',rYf:'من سنة',rYt:'إلى سنة',rKm:'أقصى كيلومترات',rPr:'أقصى سعر ($)',any:'الكل',rState:'الولاية',rSort:'الترتيب',sDeal:'أفضل الصفقات أولاً',sPa:'السعر من الأقل',sPd:'السعر من الأعلى',sKm:'الكيلومترات من الأقل',sYr:'الأحدث أولاً',rCar:'السيارة',rVs:'مقارنة بالمشابه',rMore:'اعرض 30 أخرى',rReset:'امسح الفلاتر',rShown:'يُعرض {a} من {n} سيارة',rMatch:'السيارات المطابقة',rMed:'السعر الأوسط',rKmM:'الكيلومترات الوسطى',rDeals:'أقل بـ 15% أو أكثر من المشابه',allMk:'كل الماركات',allMd:'كل الموديلات',sn1:'صوّر سيارة',sn1l:'صوّر السيارة أو خذ لقطة شاشة للإعلان. Claude يقرأ التفاصيل ويملأ التقرير بالأسفل، ويُجري فحص السعر ويحفظه مع الصورة. أضف حتى 4 صور (مثلاً الإعلان والعداد ولوحة VIN).',snapBtn:'التقط أو اختر صوراً',snapGo:'اقرأ واملأ التقرير',snapBusy:'جارٍ قراءة الصور... يستغرق نحو 20 ثانية.',snapDone:'تمت التعبئة من الصور. راجع كل حقل وصحّح أي خطأ ثم اضغط افحص هذه السيارة مرة أخرى.',snapMiss:'تعذّرت قراءة: {f}. أدخلها ثم اضغط افحص هذه السيارة.',snapNA:'قراءة الصور غير متاحة في هذا العرض.',snapErr:'تعذّرت قراءة الصور. جرّب صورة أوضح أو لقطة شاشة للإعلان.',seenH:'ما يظهر في الصورة:',autoSaved:'حُفظ في سجلاتك.',updated:'تم تحديث السجل.',fMk:'الماركة',fMd:'الموديل',fYr:'السنة',fKm:'الكيلومترات',fPr:'السعر',title:'فحص سعر السيارة وسلامتها',sub:'أدخل أي سيارة مستعملة. التطبيق يقارنها بسيارات مشابهة في الماركة والموديل والسنة والكيلومترات، ويبيّن كم سعرها أعلى أو أقل، ويرشدك خلال الفحوصات قبل الشراء.',
 f1:'1. السيارة',f1l:'أدخل ما يذكره الإعلان. الماركة والموديل تُطابق مع قاعدة البيانات.',mk:'الماركة',md:'الموديل',tr:'الفئة (اختياري)',ty:'نوع السيارة',tyAll:'كل الأنواع',tySmall:'هاتشباك أو سيدان',tySuv:'SUV',tyUte:'يوت (بيك أب)',tyVan:'عائلية أو فان',pick:'اختر…',webOnly:'بحث على الإنترنت',hint:'الأرقام بين القوسين عدد السيارات في قاعدة البيانات. الموديلات المعلّمة بحث على الإنترنت ليس لها بيانات بعد: افحص ثم اضغط زر البحث على الإنترنت.',other:'أخرى (اكتبها)',inDb:'{n} في قاعدة البيانات',yr:'السنة',km:'الكيلومترات',pr:'السعر المطلوب ($)',gb:'ناقل الحركة',auto:'أوتوماتيك',manual:'يدوي',fu:'الوقود',petrol:'بنزين',diesel:'ديزل',hybrid:'هجين',se:'البائع',private:'خاص',dealer:'تاجر',vin:'رقم الشاصي VIN (17 خانة، اختياري)',rego:'رقم اللوحة (اختياري)',go:'افحص هذه السيارة',
 dbInfo:'{n} سيارة في قاعدة البيانات، {m} موديل.',
 below:'أقل من السيارات المشابهة',above:'أعلى من السيارات المشابهة',
@@ -651,6 +671,10 @@ function rvRows(){
   const ty=$('rTy').value,mk=$('rMk').value,md=$('rMd').value,yf=+$('rYf').value||0,yt=+$('rYt').value||9999,km=+$('rKm').value||1e9,pr=+$('rPr').value||1e9,g=$('rGb').value,f=$('rFu').value,s=$('rSe').value,st=$('rSt2').value;
   const rgv=$('rRg').value,rgOk=r=>{if(!rgv)return true;const ri=regoInfo(r);if(!ri)return false;if(rgv==='chk')return true;if(rgv==='nf')return !!ri.nf;if(rgv==='cur')return !ri.nf&&ri.st==='CURRENT';return !ri.nf&&ri.st!=='CURRENT'};const op=$('rPic').checked,dup=$('rDup').checked,hv=$('rVin').checked,ag=$('rAge').value;const agOk=r=>{if(!ag)return true;const a=daysOn(r);if(!a)return false;return ag==='new'?(a.exact&&a.n<7):a.n>=+ag};return ALL().filter(r=>r.km>0&&(!op||r.img)&&(!dup||others(r).length)&&(!hv||r.vin)&&rgOk(r)&&agOk(r)&&inCircle(r)&&(ty==='all'||typeOf(r.md)===ty)&&(!mk||r.mk===mk)&&(!md||r.md===md)&&r.y>=yf&&r.y<=yt&&r.km<=km&&r.p<=pr&&(!g||r.g===g)&&(!f||r.f===f)&&(!s||r.s===s)&&(!st||r.st===st));
 }
+function openCar(r){CUR=null;SRCROW=r;$('ty').value='all';lists({mk:r.mk,md:r.md});$('tr').value=r.b||'';$('yr').value=r.y;$('km').value=r.km;$('pr').value=r.p;$('gb').value=r.g||'A';$('fu').value=r.f||'P';$('se').value=r.s||'p';$('vin').value='';$('rego').value='';CK={};['rFin','rWo','rSt'].forEach(i=>$(i).value='');LAST=compare({mk:r.mk,md:r.md,b:r.b||'',y:r.y,km:r.km,p:r.p,g:r.g,f:r.f,s:r.s,vin:'',rego:''});render();$('vBox').scrollIntoView({behavior:'smooth',block:'start'})}
+function dealStrip(l){const seen={},out=[];ALL().filter(r=>r.img&&r.km>0&&r.s!=='a'&&r.km>=(2026-r.y)*3000&&inCircle(r)).map(r=>[rvPct(r),r]).filter(x=>band(x[0],x[1].km)==='great').sort((a,b)=>a[0]-b[0]).forEach(([p,r])=>{const k=r.mk+r.md;if(seen[k]||out.length>7)return;seen[k]=1;out.push([p,r])});
+  const h=$('dlB');h.innerHTML='';$('dBox').classList.toggle('hide',!out.length);
+  out.forEach(([p,r])=>{const b=document.createElement('button');b.type='button';b.className='dc';const e=document.createElement('em');e.textContent='\u2212'+Math.abs(Math.round(p*100))+'%';const d=document.createElement('div');d.className='dt';[['b',money(r.p)],['strong',r.y+' '+r.mk+' '+r.md],['small',fmt(r.km)+' '+l.kmU+' \u00b7 '+(l[r.s]||r.s)+(r.loc?' \u00b7 '+r.loc:'')]].forEach(([n,x])=>{const q=document.createElement(n);q.textContent=x;d.append(q)});b.append(carPic(r,false),e,d);b.addEventListener('click',()=>openCar(r));h.append(b)})}
 function rvRender(){
   const l=L();let a=rvRows();const so=$('rSort').value;a.forEach(rvPct);
   const cnt={};BORDER.forEach(b=>cnt[b]=0);a.forEach(r=>cnt[band(r._pct,r.km)]++);
@@ -667,11 +691,11 @@ function rvRender(){
   show.forEach(r=>{const pc=rvPct(r);const tr=document.createElement('tr');tr.tabIndex=0;
     const cells=[r.y+' '+r.mk+' '+r.md+(r.b?' '+r.b:'')+(r.g==='M'?' \u00b7 '+l.manual:'')+(r.f==='D'?' \u00b7 '+l.diesel:r.f==='H'?' \u00b7 '+l.hybrid:''),fmt(r.km),money(r.p),pc===null?'\u2014':(pc<0?'\u2212':'+')+Math.abs(Math.round(pc*100))+'%','@@BAND',l[r.s]||r.s,ageTxt(r,l)+(others(r).length?' \u00b7 '+l.alsoN.replace('{n}',others(r).length):''),(r.loc?r.loc+', ':'')+(r.st||'')+(AREA.d?(()=>{const x=rowKm(r);return x?' \u00b7 '+(x.exact?'':'~')+Math.round(x.k)+' '+l.kmU:''})():'')+' \u00b7 '+(SRCN[r.src]||r.src)];
     cells.push('@@AD');cells.forEach((v,i)=>{const td=document.createElement('td');if(v==='@@AD'){const u=adUrl(r);if(u){const a=document.createElement('a');a.href=u;a.target='_blank';a.rel='noopener';a.textContent=l.openAd;a.addEventListener('click',e=>e.stopPropagation());td.append(a)}tr.append(td);return}if(i===0){td.append(carPic(r,false));const sp=document.createElement('span');sp.textContent=v;td.append(sp);td.style.whiteSpace='normal';tr.append(td);return}if(v==='@@BAND'){const bb=band(r.s==='a'?'bid':pc,r.km);const d=document.createElement('span');d.className='dot d-'+bb;d.style.cssText='display:inline-block;width:9px;height:9px;border-radius:50%;margin-inline-end:6px';td.append(d,document.createTextNode(l[BANDS[bb].k].split(':')[0]));tr.append(td);return}td.textContent=v;if(i>0&&i<4)td.className='num';if(i===0)td.style.whiteSpace='normal';if(i===3&&pc!==null)td.className='num '+(pc<=-.35?'vs-b':pc<=-.15?'vs-w':pc<=-.05?'vs-g':pc>=.15?'vs-b':'');tr.append(td)});
-    const go=()=>{CUR=null;SRCROW=r;$('ty').value='all';lists({mk:r.mk,md:r.md});$('tr').value=r.b||'';$('yr').value=r.y;$('km').value=r.km;$('pr').value=r.p;$('gb').value=r.g||'A';$('fu').value=r.f||'P';$('se').value=r.s||'p';$('vin').value='';$('rego').value='';CK={};['rFin','rWo','rSt'].forEach(i=>$(i).value='');LAST=compare({mk:r.mk,md:r.md,b:r.b||'',y:r.y,km:r.km,p:r.p,g:r.g,f:r.f,s:r.s,vin:'',rego:''});render();$('vBox').scrollIntoView({behavior:'smooth',block:'start'})};
+    const go=()=>openCar(r);
     [...tr.children].forEach((td,i)=>{td.classList.add('c'+i)});tr.children[1]&&tr.children[1].setAttribute('data-l',l.tK);tr.children[5]&&tr.children[5].setAttribute('data-l',l.tS);tr.children[6]&&tr.children[6].setAttribute('data-l',l.tOn);
     tr.addEventListener('click',go);tr.addEventListener('keydown',e=>{if(e.key==='Enter')go()});tb.append(tr)});
   {let n=0;['rTy','rMk','rMd','rYf','rYt','rKm','rPr','rGb','rFu','rSe','rSt2','rAge','rRg'].forEach(i=>{const v=$(i).value;if(v&&v!=='all')n++});if($('rPic').checked)n++;if($('rDup').checked)n++;if($('rVin').checked)n++;$('rFc').textContent=n?'('+n+')':''}
-  $('rCnt').textContent=l.rShown.replace('{a}',fmt(show.length)).replace('{n}',fmt(a.length));
+  dealStrip(l);$('rCnt').textContent=l.rShown.replace('{a}',fmt(show.length)).replace('{n}',fmt(a.length));
   $('rMore').classList.toggle('hide',show.length>=a.length);
 }
 let rvT=null;const rvGo=()=>{clearTimeout(rvT);rvT=setTimeout(()=>{RV.n=30;rvRender()},200)};
