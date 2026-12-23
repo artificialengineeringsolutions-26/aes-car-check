@@ -3,7 +3,7 @@
 Static website, no build step. Host on Vercel (free Hobby plan).
 
 ## What's in it
-- `index.html`: the whole app (English and Arabic), with 3,468 cars and the Marketplace guide built in.
+- `index.html`: the whole app (English and Arabic), with 4,566 cars and the Marketplace guide built in.
 - `img/`: 23 real advert photos.
 - `icon-*.png`, `manifest.webmanifest`: home screen icon for iPhone and Android.
 
