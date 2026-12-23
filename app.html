@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Get the Belya app</title>
+<meta name="description" content="Put Belya on your home screen, free and with no app store.">
+<link rel="icon" href="logo.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icon-180.png"><link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="بلية"><meta name="theme-color" content="#ff6f26">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..800&family=IBM+Plex+Sans:wght@400;600&family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=Lalezar&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:#fff;color:#17181c;font:17px/1.5 "IBM Plex Sans","IBM Plex Sans Arabic",sans-serif}
+.w{max-width:1040px;margin:0 auto;padding:0 20px}
+header{background:#ff6f26;padding:14px 0 34px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.name{display:flex;align-items:center;gap:10px;color:#17181c;text-decoration:none}.name img{border-radius:12px}.name b{font:400 38px/1 Lalezar,"IBM Plex Sans Arabic",sans-serif}
+.lang{display:flex;background:#17181c;border-radius:999px;padding:4px}.lang button{border:0;background:none;color:#fff;font:600 15px "IBM Plex Sans","IBM Plex Sans Arabic",sans-serif;min-height:40px;padding:0 13px;border-radius:999px;cursor:pointer}.lang [aria-pressed=true]{background:#fff;color:#17181c}
+h1,h2{font-family:Archivo,"IBM Plex Sans Arabic",sans-serif;font-weight:800;font-stretch:118%;line-height:1.08;letter-spacing:-.015em}[dir=rtl] :is(h1,h2){letter-spacing:0;line-height:1.3}
+h1{font-size:clamp(32px,6vw,54px);margin:26px 0 10px}h2{font-size:22px;margin:0 0 10px}
+.hero{display:flex;gap:30px;justify-content:space-between;align-items:center}.hero p{margin:0;font-size:19px;font-weight:600;max-width:32em}
+.go{margin-top:20px;border:0;border-radius:999px;background:#17181c;color:#fff;font:700 19px "IBM Plex Sans","IBM Plex Sans Arabic",sans-serif;min-height:58px;padding:0 34px;cursor:pointer}
+.msg{margin-top:16px!important;background:#fff;border-radius:12px;padding:12px 16px;font-size:16px!important}
+.qr{flex:none;margin-top:22px;display:flex;gap:16px;align-items:center;background:#fff;border-radius:18px;padding:16px;max-width:380px}.qr b{display:block;font-size:18px;line-height:1.25;margin-bottom:4px}.qr img{width:150px;height:150px}
+main.w{padding-block:34px 50px}
+.quick{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:12px}.quick li{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:14px;align-items:center;border:3px solid #17181c;border-radius:16px;padding:14px}
+.quick i{font:800 18px/36px Archivo;height:36px;border-radius:50%;background:#ff6f26;text-align:center}.quick b{display:block;font-size:19px;line-height:1.25}.quick small{font-size:15px;color:#4a4c54}.quick em{display:grid;place-items:center;min-width:50px;height:50px;border-radius:12px;background:#eeeef1;font-style:normal;font-weight:700;color:#0a5fc4;padding:0 10px}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}.cols>div{background:#ffd02e;border-radius:18px;padding:22px}.cols ol{margin:0;padding-inline-start:22px;display:grid;gap:8px}
+.note{color:#4a4c54;font-size:15px;max-width:62ch;margin:22px 0}.back{display:inline-block;background:#17181c;color:#fff;text-decoration:none;font-weight:600;padding:13px 24px;border-radius:999px}
+:focus-visible{outline:3px solid #0a5fc4;outline-offset:3px}
+@media(max-width:800px){.cols{grid-template-columns:minmax(0,1fr)}.phone .qr,.phone .cols{display:none}.hero{display:block}.qr{margin-top:22px}}
+</style>
+</head>
+<body>
+<header><div class="w">
+ <div class="top"><a class="name" href="./"><img src="logo.svg" alt="" width="52" height="52"><b lang="ar">بلية</b></a>
+ <div class="lang" role="group" aria-label="Language"><button type="button" data-l="en">English</button><button type="button" data-l="ar">العربية</button></div></div>
+ <div class="hero"><div><h1 data-t="title"></h1><p data-t="sub"></p>
+ <button class="go" id="go" type="button" data-t="btn" hidden></button><p class="msg" id="menu" data-t="menu" role="status" hidden></p><p class="msg" id="done" role="status" hidden></p></div>
+ <div class="qr" id="qr"><img src="app-qr.svg" alt="QR code for this page"><div><b data-t="qr"></b><span data-t="qrs"></span></div></div></div>
+</div></header>
+<main class="w">
+ <div id="ios" hidden><ol class="quick">
+  <li><i>1</i><div><b data-t="i1"></b><small data-t="i1s"></small></div><em><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#0a6fe0" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 11H5v10h14V11h-1"/></svg></em></li>
+  <li><i>2</i><div><b data-t="i2"></b><small data-t="i2s"></small></div><em><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#17181c" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/></svg></em></li>
+  <li><i>3</i><div><b data-t="i3"></b><small data-t="i3s"></small></div><em data-t="add"></em></li></ol><p class="note" data-t="inapp"></p></div>
+ <div class="cols"><div><h2 data-t="ip"></h2><ol data-list="ipL"></ol></div><div><h2 data-t="an"></h2><ol data-list="anL"></ol></div><div><h2 data-t="pc"></h2><ol data-list="pcL"></ol></div></div>
+ <p class="note" data-t="note"></p><a class="back" href="./" data-t="back"></a>
+</main>
+<script src="install.js"></script>
+<script>
+const T = {
+ "en": {
+  "title": "Get the Belya app",
+  "sub": "Belya on your home screen, full screen. Free, with no app store.",
+  "btn": "Install Belya",
+  "done": "Installed. Open Belya from your home screen or apps.",
+  "using": "You're already using the app.",
+  "menu": "If no install box appears, open your browser's ⋮ menu and choose Install app or Add to Home screen.",
+  "i1": "Tap Share",
+  "i1s": "The square with an arrow at the bottom of Safari. On newer iPhones, tap ••• first, then Share.",
+  "i2": "Tap Add to Home Screen",
+  "i2s": "Scroll down the list if you don't see it.",
+  "i3": "Tap Add",
+  "i3s": "Belya appears with your other apps.",
+  "add": "Add",
+  "inapp": "No Share button? Open this page in Safari first.",
+  "ip": "iPhone and iPad",
+  "an": "Android",
+  "pc": "Computer",
+  "ipL": [
+   "Open this page in Safari.",
+   "Tap the Share button (the square with an arrow).",
+   "Tap Add to Home Screen, then Add."
+  ],
+  "anL": [
+   "Open this page in Chrome.",
+   "Tap Install Belya above, or the ⋮ menu.",
+   "Tap Install app or Add to Home screen."
+  ],
+  "pcL": [
+   "Open this page in Chrome or Edge.",
+   "Click Install Belya above, or the install icon in the address bar.",
+   "On a Mac with Safari, choose File, then Add to Dock."
+  ],
+  "qr": "On a computer? Scan this",
+  "qrs": "Point your phone camera at the code to open this page on your phone.",
+  "back": "Back to Belya",
+  "note": "The app opens the last saved list when you have no signal. Checks you saved in the browser may not appear in the app, because iPhones store them separately."
+ },
+ "ar": {
+  "title": "احصل على تطبيق بلية",
+  "sub": "بلية على شاشتك الرئيسية وبملء الشاشة. مجاني وبدون متجر تطبيقات.",
+  "btn": "ثبّت بلية",
+  "done": "تم التثبيت. افتح بلية من الشاشة الرئيسية أو من التطبيقات.",
+  "using": "أنت تستخدم التطبيق الآن.",
+  "menu": "إذا لم تظهر نافذة التثبيت، افتح قائمة المتصفح ⋮ واختر تثبيت التطبيق أو الإضافة إلى الشاشة الرئيسية.",
+  "i1": "اضغط مشاركة",
+  "i1s": "المربع الذي فيه سهم أسفل Safari. في أجهزة iPhone الأحدث اضغط ••• أولًا ثم مشاركة.",
+  "i2": "اضغط إضافة إلى الشاشة الرئيسية",
+  "i2s": "مرّر القائمة إلى الأسفل إذا لم تجدها.",
+  "i3": "اضغط إضافة",
+  "i3s": "ستظهر بلية مع تطبيقاتك الأخرى.",
+  "add": "إضافة",
+  "inapp": "لا يوجد زر مشاركة؟ افتح هذه الصفحة في Safari أولًا.",
+  "ip": "iPhone و iPad",
+  "an": "أندرويد",
+  "pc": "كمبيوتر",
+  "ipL": [
+   "افتح هذه الصفحة في Safari.",
+   "اضغط زر المشاركة (المربع الذي فيه سهم).",
+   "اضغط إضافة إلى الشاشة الرئيسية ثم إضافة."
+  ],
+  "anL": [
+   "افتح هذه الصفحة في Chrome.",
+   "اضغط ثبّت بلية بالأعلى أو قائمة ⋮.",
+   "اضغط تثبيت التطبيق أو الإضافة إلى الشاشة الرئيسية."
+  ],
+  "pcL": [
+   "افتح هذه الصفحة في Chrome أو Edge.",
+   "اضغط ثبّت بلية بالأعلى أو رمز التثبيت في شريط العنوان.",
+   "على Mac مع Safari اختر ملف ثم إضافة إلى Dock."
+  ],
+  "qr": "تستخدم كمبيوتر؟ امسح الرمز",
+  "qrs": "وجّه كاميرا الهاتف إلى الرمز لفتح هذه الصفحة على هاتفك.",
+  "back": "العودة إلى بلية",
+  "note": "يفتح التطبيق آخر قائمة محفوظة عند انقطاع الإنترنت. الفحوصات التي حفظتها في المتصفح قد لا تظهر في التطبيق، لأن iPhone يخزنها بشكل منفصل."
+ }
+};
+const $ = id => document.getElementById(id), A = window.BelyaApp;
+let lang = "en", asked = false;
+try { if (localStorage.getItem("cclang") === "ar") lang = "ar"; } catch (_) {}
+function state() {
+  const over = A.standalone || A.installed;
+  document.documentElement.classList.toggle("phone", A.ios || A.android);
+  $("ios").hidden = !A.ios || over;
+  $("go").hidden = A.ios || over || !(A.android || A.canPrompt());
+  $("menu").hidden = over || !asked || A.canPrompt();
+  $("done").hidden = !over;
+  $("done").textContent = T[lang][A.standalone ? "using" : "done"];
+}
+function paint() {
+  const l = T[lang];
+  document.documentElement.lang = lang; document.documentElement.dir = lang === "ar" ? "rtl" : "ltr"; document.title = l.title;
+  document.querySelectorAll("[data-t]").forEach(e => { e.textContent = l[e.dataset.t]; });
+  document.querySelectorAll("[data-list]").forEach(e => { e.replaceChildren(...l[e.dataset.list].map(x => { const li = document.createElement("li"); li.textContent = x; return li; })); });
+  document.querySelectorAll("[data-l]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.l === lang)));
+  state();
+}
+document.querySelectorAll("[data-l]").forEach(b => b.addEventListener("click", () => { lang = b.dataset.l; try { localStorage.setItem("cclang", lang); } catch (_) {} paint(); }));
+$("go").addEventListener("click", async () => { if (A.canPrompt()) { await A.install(); } asked = true; state(); });
+document.addEventListener("belya-install", state);
+paint();
+</script>
+</body>
+</html>

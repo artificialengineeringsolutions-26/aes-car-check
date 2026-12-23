@@ -23,3 +23,7 @@ Replace `index.html` in the repository. Once the repository is imported into Ver
 ## Ranking
 
 Each car scores out of 100: price in range 40, time online 25, kilometres 15, age 10, how sure we are 10. Warning signs (too cheap, impossible kilometres, very old advert, cheaper elsewhere, too few similar cars) put a ceiling on the score. See `rankCalc` in `index.html`.
+
+## Get the app
+
+`app.html` shows the install steps for iPhone, Android and computers. `install.js` holds the browser install box, and `sw.js` keeps the last copy for when there is no signal.
