@@ -3,7 +3,7 @@
 Static website, no build step. Host on Vercel (free Hobby plan).
 
 ## What's in it
-- `index.html`: the whole app (English and Arabic), with 2,957 cars and the Marketplace guide built in.
+- `index.html`: the whole app (English and Arabic), with 3,468 cars and the Marketplace guide built in.
 - `img/`: 23 real advert photos.
 - `icon-*.png`, `manifest.webmanifest`: home screen icon for iPhone and Android.
 
@@ -18,4 +18,4 @@ Static website, no build step. Host on Vercel (free Hobby plan).
 3. Choose **Deploy**. The address will be `https://<project-name>.vercel.app`.
 
 ## Update the car list
-Replace `index.html` in the repository. Vercel puts the new version live within a minute.
+Replace `index.html` in the repository. Once the repository is imported into Vercel, Vercel puts the new version live within a minute.
