@@ -19,3 +19,7 @@ Static website, no build step. Host on Vercel (free Hobby plan).
 
 ## Update the car list
 Replace `index.html` in the repository. Once the repository is imported into Vercel, Vercel puts the new version live within a minute.
+
+## Ranking
+
+Each car scores out of 100: price in range 40, time online 25, kilometres 15, age 10, how sure we are 10. Warning signs (too cheap, impossible kilometres, very old advert, cheaper elsewhere, too few similar cars) put a ceiling on the score. See `rankCalc` in `index.html`.
