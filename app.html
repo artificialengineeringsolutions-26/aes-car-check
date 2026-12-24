@@ -127,7 +127,7 @@ const T = {
   "note": "يفتح التطبيق آخر قائمة محفوظة عند انقطاع الإنترنت. الفحوصات التي حفظتها في المتصفح قد لا تظهر في التطبيق، لأن iPhone يخزنها بشكل منفصل."
  }
 };
-const $ = id => document.getElementById(id), A = window.BelyaApp;
+const $ = id => document.getElementById(id), A = window.BelyaApp || { ios: false, android: false, standalone: false, installed: false, canPrompt: () => false, install: () => {} };
 let lang = "en", asked = false;
 try { if (localStorage.getItem("cclang") === "ar") lang = "ar"; } catch (_) {}
 function state() {
