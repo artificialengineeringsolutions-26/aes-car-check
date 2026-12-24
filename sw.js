@@ -1,7 +1,7 @@
 /* Belya app: always asks the internet first, so the list stays current.
    The last copy is kept on the device and used only when there is no signal. */
-const CACHE = "belya-1";
-const SHELL = ["/", "/app.html", "/logo.svg", "/icon-192.png", "/manifest.webmanifest"];
+const CACHE = "belya-2";
+const SHELL = ["/", "/app.html", "/inspect.html", "/logo.svg", "/icon-192.png", "/manifest.webmanifest"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));

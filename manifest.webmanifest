@@ -35,6 +35,10 @@
    "url": "/#f"
   },
   {
+   "name": "Inspect a car",
+   "url": "/inspect.html"
+  },
+  {
    "name": "Ranked cars",
    "url": "/#rBox"
   }

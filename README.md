@@ -4,6 +4,8 @@ Static website, no build step. Host on Vercel (free Hobby plan).
 
 ## What's in it
 - `index.html`: the whole app (English and Arabic), with 4,566 cars and the Marketplace guide built in.
+- `inspect.html`: the step-by-step inspection guide (English only). The price check opens it with the car filled in.
+- `ocr/`: Tesseract.js 7 (Apache 2.0) with English data. It reads a VIN from the camera on the phone. Loaded only when someone scans.
 - `img/`: 23 real advert photos.
 - `icon-*.png`, `manifest.webmanifest`: home screen icon for iPhone and Android.
 
@@ -11,6 +13,8 @@ Static website, no build step. Host on Vercel (free Hobby plan).
 - **Not on the website:** Snap a car (reading photos) and the web price search. Both need an AI key, so they only work in the Claude app version.
 - **Saved checks:** kept in the phone's browser, on that phone only. They have no photos.
 - **Works the same:** the price check, the deal groups, the review list with its filters and price order, the search circle, the photos, the ad links, the official check links and the checklist.
+
+- **Inspection guide:** the VIN is read on the phone, and the model comes from VIN starts seen in the car list, so some cars must be chosen by hand. Quote requests open the visitor's own email app. Asking Claude about photos works only in the Claude version.
 
 ## Go live on Vercel
 1. Put these files in a GitHub repository, for example `aes-car-check`.
