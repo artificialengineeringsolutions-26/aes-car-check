@@ -603,7 +603,7 @@ function render(){
   $('adRow').innerHTML='';if(SRCROW){const u=adUrl(SRCROW);if(u){const a=document.createElement('a');a.className='btn';a.href=u;a.target='_blank';a.rel='noopener';a.textContent=l.openAd+' \u2197';a.style.textDecoration='none';const nt=document.createElement('span');nt.className='note';nt.textContent=SRCROW.url?'':l.adT;$('adRow').append(a,nt)}}
   $('flags').innerHTML='';F.forEach(([k,t])=>{const li=document.createElement('li');li.className=k;li.textContent=t;$('flags').append(li)});
   $('tb').innerHTML='';r.use.forEach(x=>{const tr=document.createElement('tr');[x.y,x.b||'\u2014',fmt(x.km),money(x.p),money(x.adj),l[x.s]||x.s,(x.st||'')+' \u00b7 '+({cs:'carsales',fb:'Marketplace',gt:'Gumtree',c24:'Cars24',web:'web'}[x.src]||x.src)].forEach((v,i)=>{const td=document.createElement('td');if(i>1&&i<5)td.className='num';if(i===6&&x.url&&/^https:\/\//.test(x.url)){const a=document.createElement('a');a.href=x.url;a.target='_blank';a.rel='noopener';a.textContent=v;td.append(a)}else td.textContent=v;tr.append(td)});$('tb').append(tr)});
-  $('inspGo').href=INSP+'#'+new URLSearchParams({car:[c.mk,c.md,c.y||''].join(' ').trim(),vin:(SRCROW&&SRCROW.vin)||c.vin||'',price:c.p||'',gear:c.g||'',fuel:(SRCROW&&SRCROW.f)||''});
+  $('inspGo').href=INSP+'#'+new URLSearchParams({car:[c.mk,c.md,c.y||''].join(' ').trim(),mkt:c.mk+'|'+c.md,year:c.y||'',km:c.km||'',trim:c.b||'',vin:(SRCROW&&SRCROW.vin)||c.vin||'',price:c.p||'',gear:c.g||'',fuel:(SRCROW&&SRCROW.f)||''});
   const vin=c.vin;$('vinNote').textContent=!vin?l.vinNo:/^[A-HJ-NPR-Z0-9]{17}$/.test(vin)?l.vinOk.replace('{v}',vin)+' \u00b7 '+vinTxt(vinInfo(vin,c.mk),l):l.vinBad;
   renderChecks();
 }

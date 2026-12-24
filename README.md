@@ -4,7 +4,7 @@ Static website, no build step. Host on Vercel (free Hobby plan).
 
 ## What's in it
 - `index.html`: the whole app (English and Arabic), with 4,566 cars and the Marketplace guide built in.
-- `inspect.html`: the step-by-step inspection guide (English only). The price check opens it with the car filled in.
+- `inspect.html`: the step-by-step inspection guide (English only), with a full report, a worth estimate, a comparison of inspected cars and Belya Scan reports pasted in as text. It reads its prices from the car list inside `index.html` (`#seed`), so keep that element and its column order.
 - `ocr/`: Tesseract.js 7 (Apache 2.0) with English data. It reads a VIN from the camera on the phone. Loaded only when someone scans.
 - `img/`: 23 real advert photos.
 - `icon-*.png`, `manifest.webmanifest`: home screen icon for iPhone and Android.
