@@ -331,10 +331,10 @@ th{background:#17181c;color:#fff;border:0;padding:14px 10px}td{padding:12px 10px
  <div class="bar0"><a class="name" href="#top"><img src="logo.svg" alt="" width="56" height="56"><b lang="ar" dir="rtl">بلية</b><span lang="en">Belya</span></a><div class="lang" role="group" aria-label="Language"><button type="button" id="lang-en" aria-pressed="true">English</button><button type="button" id="lang-ar" aria-pressed="false">العربية</button></div></div>
  <div class="hero"><div class="ht"><h1 data-t="title">Car price and safety check</h1><p data-t="sub">Type in any used car.</p>
  <nav class="hnav"><a href="#f" data-t="hn1">Check a car</a><a href="#rBox" class="alt" data-t="hn2">Browse deals</a><a href="#auBox" class="alt" data-t="hn5">Auctions</a><a href="inspect.html" class="alt" data-insp data-t="hn4">Inspect a car</a><a href="#snapBox" class="alt hnsnap" data-t="hn3">Snap a car</a><a href="app.html" class="alt" id="getApp" data-t="gaT">Get the app</a></nav></div>
- <svg class="car" viewBox="0 0 640 330" aria-hidden="true"><defs><linearGradient id="gb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#e9e4de"/></linearGradient><linearGradient id="gw" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4a5665"/><stop offset="1" stop-color="#20252d"/></linearGradient><clipPath id="cb"><path id="bd" d="M50 250C42 214 46 184 70 166C96 154 124 152 146 146C186 98 230 76 304 74H346C402 74 440 106 480 146C536 152 580 166 596 196C604 214 602 236 596 250Z"/></clipPath></defs>
+ <svg class="car" viewBox="0 0 640 330" aria-hidden="true"><defs><linearGradient id="carShade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#e9e4de"/></linearGradient><linearGradient id="gw" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4a5665"/><stop offset="1" stop-color="#20252d"/></linearGradient><clipPath id="cb"><path id="bd" d="M50 250C42 214 46 184 70 166C96 154 124 152 146 146C186 98 230 76 304 74H346C402 74 440 106 480 146C536 152 580 166 596 196C604 214 602 236 596 250Z"/></clipPath></defs>
  <path d="M225 292A172 172 0 1 1 479 292Z" fill="#ff9148"/>
  <ellipse cx="324" cy="304" rx="290" ry="11" fill="#000" opacity=".55"/>
- <path d="M50 250C42 214 46 184 70 166C96 154 124 152 146 146C186 98 230 76 304 74H346C402 74 440 106 480 146C536 152 580 166 596 196C604 214 602 236 596 250L590 268H56Z" fill="url(#gb)"/>
+ <path d="M50 250C42 214 46 184 70 166C96 154 124 152 146 146C186 98 230 76 304 74H346C402 74 440 106 480 146C536 152 580 166 596 196C604 214 602 236 596 250L590 268H56Z" fill="url(#carShade)"/>
  <g clip-path="url(#cb)"><path d="M40 214C200 226 440 222 610 206V270H40Z" fill="#cfc8c0"/><path d="M60 172C200 160 420 160 588 186" fill="none" stroke="#fff" stroke-width="5"/></g>
  <path d="M54 246H594L588 272H60Z" fill="#2a2c33"/>
  <path d="M168 148C202 110 236 93 292 91V148Z" fill="url(#gw)"/><path d="M306 91H344C390 91 420 114 452 148H306Z" fill="url(#gw)"/><path d="M206 148L244 100L262 95L222 148ZM336 148L372 97L386 103L354 148Z" fill="#fff" opacity=".16"/>
@@ -628,7 +628,7 @@ function lists(keep){
   if(keep){if(mkS.value==='__o')$('mk').value=keep.mk;if(mdS.value==='__o')$('md').value=keep.md;}
   const md=mdS.value==='__o'?$('md').value:mdS.value;
   $('trL').innerHTML='';[...new Set(ALL().filter(r=>r.mk===mk&&r.md===md&&r.b).map(r=>r.b))].sort().forEach(b=>{const o=document.createElement('option');o.value=b;$('trL').appendChild(o)});
-  $('dbInfo').textContent=l.dbInfo.replace('{n}',ALL().length).replace('{m}',new Set(ALL().map(r=>r.mk+r.md)).size);
+  $('dbInfo').textContent=l.dbInfo.replace('{n}',fmt(ALL().length)).replace('{m}',fmt(new Set(ALL().map(r=>r.mk+r.md)).size));
 }
 function q(a,p){const s=[...a].sort((x,y)=>x-y);const i=(s.length-1)*p,lo=Math.floor(i),hi=Math.ceil(i);return s[lo]+(s[hi]-s[lo])*(i-lo);}
 function compare(c){
@@ -682,7 +682,7 @@ function render(){
   $('adRow').innerHTML='';if(SRCROW){const u=adUrl(SRCROW);if(u){const a=document.createElement('a');a.className='btn';a.href=u;a.target='_blank';a.rel='noopener';a.textContent=l.openAd+' \u2197';a.style.textDecoration='none';const nt=document.createElement('span');nt.className='note';nt.textContent=SRCROW.url?'':l.adT;$('adRow').append(a,nt)}}
   $('flags').innerHTML='';F.forEach(([k,t])=>{const li=document.createElement('li');li.className=k;li.textContent=t;$('flags').append(li)});
   $('tb').innerHTML='';r.use.forEach(x=>{const tr=document.createElement('tr');[x.y,x.b||'\u2014',fmt(x.km),money(x.p),money(x.adj),l[x.s]||x.s,(x.st||'')+' \u00b7 '+({cs:'carsales',fb:'Marketplace',gt:'Gumtree',c24:'Cars24',web:'web'}[x.src]||x.src)].forEach((v,i)=>{const td=document.createElement('td');if(i>1&&i<5)td.className='num';if(i===6&&x.url&&/^https:\/\//.test(x.url)){const a=document.createElement('a');a.href=x.url;a.target='_blank';a.rel='noopener';a.textContent=v;td.append(a)}else td.textContent=v;tr.append(td)});$('tb').append(tr)});
-  $('inspGo').href=INSP+'#'+new URLSearchParams({car:[c.mk,c.md,c.y||''].join(' ').trim(),mkt:c.mk+'|'+c.md,year:c.y||'',km:c.km||'',trim:c.b||'',vin:(SRCROW&&SRCROW.vin)||c.vin||'',price:c.p||'',gear:c.g||'',fuel:(SRCROW&&SRCROW.f)||''});
+  $('inspGo').href=INSP+'#'+new URLSearchParams({car:[c.mk,c.md,c.y||''].join(' ').trim(),mkt:c.mk+'|'+c.md,year:c.y||'',km:c.km||'',trim:c.b||'',vin:(SRCROW&&SRCROW.vin)||c.vin||'',price:c.p||'',gear:c.g||'',fuel:c.f||(SRCROW&&SRCROW.f)||''});
   const vin=c.vin;$('vinNote').textContent=!vin?l.vinNo:/^[A-HJ-NPR-Z0-9]{17}$/.test(vin)?l.vinOk.replace('{v}',vin)+' \u00b7 '+vinTxt(vinInfo(vin,c.mk),l):l.vinBad;
   renderChecks();deepRender(l);
 }
