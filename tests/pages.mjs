@@ -1,0 +1,416 @@
+// Page tests in headless Chrome at a desktop and a phone size. Nothing leaves the computer: every address
+// outside the local copy is blocked and counted.
+// Run:  node tests/pages.mjs            (needs Playwright and Chrome on the computer; see tests/README.md)
+import fs from "node:fs"; import path from "node:path"; import { createRequire } from "node:module"; import { fileURLToPath, pathToFileURL } from "node:url";
+import { serve } from "./server.mjs";
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const require = createRequire(import.meta.url);
+let chromium; try { ({ chromium } = require("playwright")); } catch { ({ chromium } = await import(pathToFileURL(path.join(process.env.PLAYWRIGHT_PATH || "/opt/npm-tools/node_modules/playwright", "index.mjs")).href)); }
+const ONLY = process.argv[2] || "";
+const SIZES = [["desktop", { viewport: { width: 1366, height: 900 } }], ["phone", { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2, userAgent: "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36" }]];
+const S = await serve(root);
+const exe = process.env.CHROME || (fs.existsSync("/usr/bin/google-chrome") ? "/usr/bin/google-chrome" : undefined);
+const browser = await chromium.launch({ executablePath: exe, args: ["--no-sandbox"] });
+const results = [];
+const check = (size, id, name, ok, detail = "") => { results.push({ size, id, name, ok: !!ok, detail: ok ? "" : String(detail).slice(0, 500) }); if (!ok) console.log(`  FAIL [${size}] ${id} ${name} :: ${String(detail).slice(0, 500)}`); };
+async function newCtx(opt, extra = {}) {
+  const c = await browser.newContext({ ...opt, ...extra }); c.blocked = [];
+  await c.route(u => !u.href.startsWith(S.base), r => { c.blocked.push(r.request().url()); return r.abort(); });
+  return c;
+}
+async function open(c, p, init) {
+  const page = await c.newPage(); page.errs = [];
+  if (init) await page.addInitScript(init);
+  page.on("console", m => { if (m.type() === "error" && !/net::ERR_|Failed to load resource|^Estimating resolution as \d+$/.test(m.text())) /* the last: Tesseract's own progress note */ page.errs.push("console: " + m.text().slice(0, 300)); });
+  page.on("pageerror", e => page.errs.push("pageerror: " + e.message.slice(0, 300)));
+  page.on("dialog", d => { page.errs.push("dialog: " + d.message().slice(0, 100)); d.dismiss().catch(() => {}); });
+  await page.goto(S.base + p, { waitUntil: "load" }); await page.waitForTimeout(600);
+  return page;
+}
+const wide = page => page.evaluate(() => { const d = document.documentElement; const w = [...document.querySelectorAll("body *")].filter(e => { const r = e.getBoundingClientRect(); if (!(r.width > 0 && r.right > d.clientWidth + 2)) return false; for (let n = e; n && n !== document.body; n = n.parentElement) { const s = getComputedStyle(n); if (s.position === "fixed" || /auto|scroll|hidden|clip/.test(s.overflowX)) return false; } return true; }).slice(0, 3).map(e => e.tagName + "#" + e.id + "." + String(e.className).slice(0, 30) + " right=" + Math.round(e.getBoundingClientRect().right)); return { ok: d.scrollWidth <= d.clientWidth + 1 && !w.length, sw: d.scrollWidth, cw: d.clientWidth, w }; });
+const noSide = async (size, id, page, what) => { const o = await wide(page); check(size, id, `no sideways scroll: ${what}`, o.ok, JSON.stringify(o)); };
+const clean = (size, id, page, what) => check(size, id, `no script errors: ${what}`, !page.errs.length, page.errs.join(" || "));
+const run = async (id, fn) => { if (ONLY && !id.startsWith(ONLY)) return; for (const [size, opt] of SIZES) { try { await fn(size, opt); } catch (e) { check(size, id, "test ran to the end", false, e.message.split("\n")[0]); } } };
+const setSort = (p, so) => p.evaluate(so => { const s = document.getElementById("rSort"); s.value = so; s.dispatchEvent(new Event("change", { bubbles: true })); }, so);
+const pick = async (p, make, model, y, km, price, more = {}) => {
+  await p.selectOption("#mkS", make); await p.selectOption("#mdS", model); await p.fill("#yr", String(y)); await p.fill("#km", String(km)); await p.fill("#pr", String(price));
+  for (const [k, v] of Object.entries(more)) (await p.evaluate(k => document.querySelector("select#" + k) ? "s" : "i", k)) === "s" ? await p.selectOption("select#" + k, v) : await p.fill("#" + k, v);
+  await p.click("#f button[type=submit], #f button:not([type])"); await p.waitForTimeout(350);
+};
+const verdict = p => p.evaluate(() => ({ title: vTitle.textContent, pct: vPct.textContent, text: vText.textContent, rows: tb.rows.length, shown: !!vBox.offsetParent, last: LAST && { ok: LAST.ok, med: LAST.med, lo: LAST.lo, hi: LAST.hi, pct: LAST.pct, c: LAST.c, use: LAST.use.map(r => ({ mk: r.mk, md: r.md, y: r.y, km: r.km, s: r.s, g: r.g, f: r.f })) } }));
+
+/* ================= HOME ================= */
+await run("H01", async (size, opt) => {
+  const c = await newCtx(opt), p = await open(c, "/");
+  clean(size, "H01", p, "home page opens"); await noSide(size, "H01", p, "home page");
+  const o = await p.evaluate(() => ({ n: SEED.length, hs: [hs1.textContent, hs2.textContent, hs3.textContent], db: dbInfo.textContent, rows: rTb.rows.length, chips: [...rChips.children].map(b => b.textContent), strip: dlB.children.length, title: document.title }));
+  check(size, "H01", "4,566 cars load", o.n === 4566 && o.hs[0] === "4,566", JSON.stringify(o.hs));
+  check(size, "H01", "numbers on the page use the same style", /4,566/.test(o.db), `hero says ${o.hs[0]}, form note says "${o.db}"`);
+  check(size, "H01", "the ranked list shows 30 cars and the deal strip shows cars", o.rows === 30 && o.strip > 0, `${o.rows} rows, ${o.strip} deals`);
+  check(size, "H01", "only fonts and advert photos are asked from other sites", c.blocked.every(u => /^https:\/\/(fonts\.googleapis\.com|fonts\.gstatic\.com|images\.gumtree\.com\.au)\//.test(u)), [...new Set(c.blocked.map(u => new URL(u).host))].join(", "));
+  await c.close();
+});
+await run("H02", async (size, opt) => { // price check, typical car
+  const c = await newCtx(opt), p = await open(c, "/");
+  await pick(p, "Mazda", "CX-5", 2015, 138000, 9500); const v = await verdict(p);
+  check(size, "H02", "verdict, similar cars, official checks and checklist appear", v.shown && v.rows >= 3 && await p.evaluate(() => ["cBox", "oBox", "kBox"].every(i => document.getElementById(i).offsetParent)), JSON.stringify(v).slice(0, 200));
+  const L = v.last;
+  check(size, "H02", "similar cars are the same make and model, within 3 years and 70,000 km, no auctions, 12 at most", L.use.length <= 12 && L.use.every(r => r.mk === "Mazda" && r.md === "CX-5" && Math.abs(r.y - 2015) <= 3 && Math.abs(r.km - 138000) <= 70000 && r.s !== "a"), JSON.stringify(L.use.slice(0, 3)));
+  check(size, "H02", "percentage is (price - middle) / middle and the middle sits inside the middle half", Math.abs(L.pct - (9500 - L.med) / L.med) < 1e-9 && L.lo <= L.med && L.med <= L.hi, JSON.stringify([L.pct, L.med, L.lo, L.hi]));
+  check(size, "H02", "a price 35% or more below is called suspicious", L.pct <= -0.35 ? /Suspicious/.test(v.title) : true, v.title);
+  const links = await p.evaluate(() => [...oBox.querySelectorAll("a")].map(a => [a.href, a.target, a.rel]));
+  check(size, "H02", "PPSR and Queensland rego links are the official sites and open in a new tab", links.length === 2 && links.some(l => l[0] === "https://www.ppsr.gov.au/carcheck") && links.some(l => l[0].startsWith("https://www.qld.gov.au/transport/registration/check-rego")) && links.every(l => l[1] === "_blank" && /noopener/.test(l[2])), JSON.stringify(links));
+  await noSide(size, "H02", p, "after a price check"); clean(size, "H02", p, "price check");
+  // the same car priced at the middle, and well above it
+  await pick(p, "Mazda", "CX-5", 2015, 138000, Math.round(L.med)); let w = await verdict(p);
+  check(size, "H02", "a car priced at the middle is a fair price, shown without a minus zero", /Fair price/.test(w.title) && !/^[−+-]0%/.test(w.pct) || /^[+]?0%/.test(w.pct), `${w.title} | ${w.pct}`);
+  await pick(p, "Mazda", "CX-5", 2015, 138000, Math.round(L.med * 1.3)); w = await verdict(p);
+  check(size, "H02", "a car 30% above the middle is overpriced", /Overpriced/.test(w.title) && /^\+/.test(w.pct), `${w.title} | ${w.pct}`);
+  await c.close();
+});
+await run("H03", async (size, opt) => { // gearbox, fuel and seller are read from the form
+  const c = await newCtx(opt), p = await open(c, "/");
+  await pick(p, "Toyota", "Corolla", 2012, 150000, 9000, { gb: "M", fu: "P", se: "d" }); const v = await verdict(p);
+  check(size, "H03", "the gearbox chosen in the form is used", v.last.c.g === "M", `form says Manual, the check used ${JSON.stringify(v.last.c.g)}`);
+  check(size, "H03", "seller and fuel chosen in the form are used", v.last.c.s === "d" && v.last.c.f === "P", JSON.stringify(v.last.c));
+  await pick(p, "Toyota", "HiLux", 2014, 200000, 20000, { gb: "M", fu: "D" }); const d = await verdict(p);
+  const href = await p.evaluate(() => inspGo.href), q = new URLSearchParams(href.split("#")[1] || "");
+  check(size, "H03", "the inspection link carries gearbox and fuel", q.get("gear") === "M" && q.get("fuel") === "D", href.split("#")[1]);
+  check(size, "H03", "a diesel is compared with diesels when there are 3 or more", d.last.use.length < 3 || d.last.use.every(r => r.f === "D") || d.last.use.filter(r => r.f === "D").length < 3, JSON.stringify(d.last.use.map(r => r.f)));
+  check(size, "H03", "the diesel warning shows", /Diesel:/.test(await p.evaluate(() => flags.innerText)), await p.evaluate(() => flags.innerText.slice(0, 200)));
+  // opening a manual car from the list sets the form to Manual
+  const r = await p.evaluate(() => { const r = SEED.find(r => r.g === "M" && r.s !== "a" && r.km > 0); openCar(r); return { want: r.g, shown: document.querySelector("select#gb").value, fuelWant: r.f, fuel: document.querySelector("select#fu").value }; });
+  check(size, "H03", "opening a manual car from the list shows Manual in the form", r.shown === r.want && r.fuel === r.fuelWant, JSON.stringify(r));
+  clean(size, "H03", p, "gearbox and fuel"); await c.close();
+});
+await run("H04", async (size, opt) => { // odd input
+  const c = await newCtx(opt), p = await open(c, "/");
+  await p.selectOption("#mkS", "__o"); await p.fill("#mk", `<img src=x onerror="window.__xss=1">`); await p.fill("#md", `"><script>window.__xss=2</script>`);
+  await p.fill("#tr", `<b onmouseover=window.__xss=3>x</b>`); await p.fill("#yr", "2015"); await p.fill("#km", "100000"); await p.fill("#pr", "5000"); await p.fill("#vin", "<svg onload=window.__xss=4>"); await p.fill("#rego", "';alert(1)//");
+  await p.click("#f button[type=submit], #f button:not([type])"); await p.waitForTimeout(400);
+  let v = await verdict(p);
+  check(size, "H04", "an unknown car says there are not enough similar cars", v.shown && /Not enough similar cars/.test(v.title), v.title);
+  await p.click("#saveBtn"); await p.waitForTimeout(300); await p.reload(); await p.waitForTimeout(600);
+  check(size, "H04", "typed text is never run as code (verdict, saved list, after reload)", await p.evaluate(() => !window.__xss && !document.querySelector("#vBox img[src=x],#sBox img[src=x],#sBox script,#vBox script")), await p.evaluate(() => String(window.__xss)));
+  check(size, "H04", "the saved check is listed after a reload", await p.evaluate(() => !!sBox.offsetParent && sl.children.length === 1), await p.evaluate(() => sBox.innerText.slice(0, 100)));
+  // browser validation stops impossible numbers
+  for (const [id, val] of [["yr", "1800"], ["yr", "2100"], ["km", "-5"], ["pr", "-1"], ["pr", ""]]) {
+    await p.selectOption("#mkS", "Toyota"); await p.selectOption("#mdS", "Corolla"); await p.fill("#yr", "2012"); await p.fill("#km", "100000"); await p.fill("#pr", "9000"); await p.fill("#" + id, val);
+    check(size, "H04", `the form refuses ${id}="${val}"`, await p.evaluate(() => !f.checkValidity()), "form accepted it");
+  }
+  // huge but allowed numbers must not break the page
+  await pick(p, "Toyota", "Corolla", 2012, 99999999, 999999999); v = await verdict(p);
+  check(size, "H04", "huge kilometres and price do not break the page", v.shown && !/NaN|undefined|Infinity/.test(v.title + v.pct + v.text), `${v.title} | ${v.pct} | ${v.text}`);
+  await pick(p, "Toyota", "Corolla", 2012, 0, 0); v = await verdict(p);
+  check(size, "H04", "zero kilometres and a zero price do not break the page", v.shown && !/NaN|undefined|Infinity/.test(v.title + v.pct + v.text + await p.evaluate(() => rkBox.innerText + vFacts.innerText)), `${v.title} | ${v.pct}`);
+  await noSide(size, "H04", p, "odd input"); clean(size, "H04", p, "odd input"); await c.close();
+});
+await run("H05", async (size, opt) => { // VIN note, PPSR record, checklist, save, reopen
+  const c = await newCtx(opt), p = await open(c, "/");
+  await pick(p, "Mazda", "CX-5", 2015, 138000, 14000, { vin: "JM0KE103100123456" });
+  check(size, "H05", "a good VIN is offered for the PPSR and names the maker", /JM0KE103100123456/.test(await p.evaluate(() => vinNote.textContent)) && /Mazda/.test(await p.evaluate(() => vinNote.textContent)), await p.evaluate(() => vinNote.textContent));
+  await pick(p, "Mazda", "CX-5", 2015, 138000, 14000, { vin: "JM0KE10310012345O" });
+  check(size, "H05", "a VIN with the letter O is called wrong", /17 characters/.test(await p.evaluate(() => vinNote.textContent)), await p.evaluate(() => vinNote.textContent));
+  await p.selectOption("#rWo", { index: 2 }); await p.waitForTimeout(150);
+  check(size, "H05", "recording a PPSR problem shows the stop warning", /Stop: the PPSR shows a problem/.test(await p.evaluate(() => document.body.innerText)), "");
+  const boxes = p.locator("#kl input[type=checkbox]"); const n = await boxes.count();
+  for (const i of [0, 1, n - 1]) await boxes.nth(i).check();
+  check(size, "H05", "ticking the checklist counts up", (await p.evaluate(() => prog.textContent)) === `3 / ${n}` && n === 21, await p.evaluate(() => prog.textContent));
+  await p.click("#saveBtn"); await p.waitForTimeout(300);
+  check(size, "H05", "Save this check says Saved", (await p.evaluate(() => saveMsg.textContent)) === "Saved.", "");
+  await p.reload(); await p.waitForTimeout(600);
+  const item = p.locator("#sl li").first(); check(size, "H05", "the saved check is there after closing and opening", await item.count() === 1 && /2015 Mazda CX-5/.test(await item.innerText()), "");
+  await item.locator("button, a, span").first().click().catch(() => {}); await p.waitForTimeout(400);
+  const back = await p.evaluate(() => ({ shown: !!vBox.offsetParent, prog: prog.textContent, wo: rWo.value, pr: pr.value, vin: vin.value }));
+  check(size, "H05", "tapping a saved check brings back the car, the ticks and the PPSR answer", back.shown && back.prog.startsWith("3 /") && back.wo && back.pr === "14000", JSON.stringify(back));
+  clean(size, "H05", p, "saved checks"); await noSide(size, "H05", p, "saved checks"); await c.close();
+});
+await run("H06", async (size, opt) => { // deal groups
+  const c = await newCtx(opt), p = await open(c, "/");
+  const chips = await p.evaluate(() => [...rChips.children].map(b => b.textContent));
+  const num = t => +t.match(/\(([\d,]+)\)/)[1].replace(/,/g, "");
+  check(size, "H06", "the deal groups add up to All", chips.slice(1).reduce((a, t) => a + num(t), 0) === num(chips[0]), chips.join(" | "));
+  for (let i = 1; i < chips.length; i++) {
+    await p.locator("#rChips button").nth(i).click(); await p.waitForTimeout(250);
+    const o = await p.evaluate(i => { const b = rChips.children[i], on = b.getAttribute("aria-pressed"); const want = RV.band; const a = rvRows().filter(r => { rvPct(r); return band(r._pct, r.km) === want; }); return { on, match: rSum.querySelector("dd").textContent, n: a.length, rows: rTb.rows.length, cnt: rCnt.textContent }; }, i);
+    check(size, "H06", `group "${chips[i].replace(/ \(.*/, "")}" lists exactly its cars`, o.on === "true" && +o.match.replace(/,/g, "") === num(chips[i]) && o.n === num(chips[i]) && o.rows === Math.min(30, o.n), JSON.stringify(o));
+  }
+  await noSide(size, "H06", p, "deal groups"); clean(size, "H06", p, "deal groups");
+  // groups follow the written rules
+  const rule = await p.evaluate(() => [[-.5, 50000, "sus"], [-.35, 50000, "sus"], [-.349, 50000, "great"], [-.349, 150000, "why"], [-.15, 150000, "why"], [-.149, 150000, "good"], [-.05, 150000, "good"], [-.05, 100000, "great"], [-.049, 100000, "fair"], [.049, 1, "fair"], [.05, 1, "high"], [.149, 1, "high"], [.15, 1, "over"], [null, 1, "none"], ["bid", 1, "bid"]].filter(([p, km, w]) => band(p, km) !== w).map(x => x.join("/") + " gave " + band(x[0], x[1])));
+  check(size, "H06", "the group limits are the ones the page describes (5%, 15%, 35%, 120,000 km)", !rule.length, rule.join("; "));
+  await c.close();
+});
+await run("H07", async (size, opt) => { // filters, checked against a separate count of the car list
+  const c = await newCtx(opt), p = await open(c, "/");
+  if (size === "phone") await p.evaluate(() => { rFilt.open = true; });
+  await p.evaluate(() => { rFilt.open = true; });
+  const set = async o => { for (const [k, v] of Object.entries(o)) { const sel = "#" + k; const tag = await p.evaluate(s => { const e = document.querySelector(s); return e.tagName + ":" + e.type; }, sel); if (tag.startsWith("SELECT")) await p.selectOption(sel, v); else if (/checkbox/.test(tag)) await p.setChecked(sel, v); else { await p.fill(sel, String(v)); await p.dispatchEvent(sel, "change"); } } await p.waitForTimeout(250); };
+  const shown = () => p.evaluate(() => ({ all: +rChips.children[0].textContent.match(/\(([\d,]+)\)/)[1].replace(/,/g, ""), rows: rTb.rows.length }));
+  const count = f => p.evaluate(f => SEED.filter(r => r.km > 0).filter(new Function("r", "return " + f)).length, f);
+  const cases = [
+    [{ rMk: "Toyota" }, `r.mk==="Toyota"`],
+    [{ rMk: "Toyota", rMd: "Corolla" }, `r.mk==="Toyota"&&r.md==="Corolla"`],
+    [{ rMk: "Toyota", rMd: "Corolla", rYf: 2015, rYt: 2018 }, `r.mk==="Toyota"&&r.md==="Corolla"&&r.y>=2015&&r.y<=2018`],
+    [{ rMk: "", rMd: "", rYf: 2010, rYt: 2022, rKm: 100000, rPr: 10000 }, `r.y>=2010&&r.y<=2022&&r.km<=100000&&r.p<=10000`],
+    [{ rYf: "", rYt: "", rKm: "", rPr: "", rGb: "M" }, `r.g==="M"`],
+    [{ rGb: "", rFu: "D" }, `r.f==="D"`], [{ rFu: "H" }, `r.f==="H"`],
+    [{ rFu: "", rSe: "a" }, `r.s==="a"`], [{ rSe: "d" }, `r.s==="d"`],
+    [{ rSe: "", rSt2: "NSW" }, `r.st==="NSW"`],
+    [{ rSt2: "", rTy: "ute" }, `typeOf(r.md)==="ute"`],
+    [{ rTy: "all", rVin: true }, `!!r.vin`], [{ rVin: false, rPic: true }, `!!r.img`], [{ rPic: false, rDup: true }, `r.gp&&SEED.filter(x=>x.gp===r.gp).length>1`],
+    [{ rDup: false, rYf: 2030 }, `r.y>=2030`],
+  ];
+  await set({ rYf: "", rYt: "", rKm: "", rPr: "" });
+  for (const [o, f] of cases) { await set(o); const s = await shown(), want = await count(f); check(size, "H07", `filter ${JSON.stringify(o)} lists ${want} cars`, s.all === want && s.rows === Math.min(30, want), `page shows ${s.all} (${s.rows} rows), the car list has ${want}`); }
+  check(size, "H07", "no car matching says so, without an error", /0/.test(await p.evaluate(() => rSum.innerText)) && !p.errs.length, await p.evaluate(() => rSum.innerText + " | " + rCnt.textContent));
+  await p.click("#rReset"); await p.waitForTimeout(250);
+  const d = await p.evaluate(() => ({ yf: rYf.value, yt: rYt.value, km: rKm.value, pr: rPr.value, mk: rMk.value, all: rChips.children[0].textContent }));
+  check(size, "H07", "Clear filters shows every car again", /4,5\d\d/.test(d.all) && !d.mk, JSON.stringify(d));
+  // every choice in the registration and time-online lists should find at least one car, or not be offered
+  for (const id of ["rRg", "rAge", "rSt2", "rSe", "rFu", "rGb", "rTy"]) {
+    const dead = [];
+    for (const v of await p.evaluate(id => [...document.getElementById(id).options].map(o => o.value).filter(v => v && v !== "all"), id)) { await p.selectOption("#" + id, v); await p.waitForTimeout(120); if ((await shown()).all === 0) dead.push(await p.evaluate(([id, v]) => [...document.getElementById(id).options].find(o => o.value === v).textContent, [id, v])); }
+    await p.selectOption("#" + id, await p.evaluate(id => document.getElementById(id).options[0].value, id));
+    const vis = await p.evaluate(id => !!document.getElementById(id).offsetParent, id);
+    check(size, "H07", `every choice offered in "${await p.evaluate(id => document.getElementById(id).closest("label")?.querySelector("span")?.textContent || id, id)}" finds a car`, !vis || !dead.length, `these always list 0 cars: ${dead.join(", ")}`);
+  }
+  await noSide(size, "H07", p, "filters open"); clean(size, "H07", p, "filters"); await c.close();
+});
+await run("H08", async (size, opt) => { // sorting, show more
+  const c = await newCtx(opt), p = await open(c, "/");
+  const rowsOf = () => p.evaluate(() => { let a = rvRows(); return [...rTb.rows].length; });
+  const order = { pa: "a.p<=b.p", pd: "a.p>=b.p", km: "a.km<=b.km", kd: "a.km>=b.km", yo: "a.y<=b.y", yn: "a.y>=b.y" };
+  const opts = await p.evaluate(() => [...rSort.options].map(o => o.value));
+  for (const so of opts) {
+    await setSort(p, so); await p.waitForTimeout(250);
+    const o = await p.evaluate(so => { // rebuild the order the same way and read the first 30 from the table
+      const txt = [...rTb.rows].map(r => r.innerText.replace(/\s+/g, " ")); return { n: txt.length, first: txt[0].slice(0, 80), prices: [...rTb.rows].map(r => { const m = r.innerText.match(/\$([\d,]+)/); return m ? +m[1].replace(/,/g, "") : null; }) }; }, so);
+    let ok = o.n === 30; if (so === "pa") ok = ok && o.prices.every((v, i, a) => !i || a[i - 1] <= v); if (so === "pd") ok = ok && o.prices.every((v, i, a) => !i || a[i - 1] >= v);
+    check(size, "H08", `sort "${so}" draws 30 rows${so === "pa" || so === "pd" ? " in price order" : ""}`, ok, JSON.stringify(o.prices.slice(0, 8)));
+  }
+  const btns = await p.locator("#sbB button").count();
+  for (let i = 0; i < btns; i++) { const b = p.locator("#sbB button").nth(i); await b.click(); await p.waitForTimeout(150); const v1 = await p.evaluate(() => rSort.value); await b.click(); await p.waitForTimeout(150); const v2 = await p.evaluate(() => rSort.value), flips = await p.evaluate(i => !!SORTS[i][2], i); check(size, "H08", `sort button ${i + 1} sorts, and a second tap reverses it if it has a second order`, (await b.getAttribute("aria-pressed")) === "true" && (flips ? v1 !== v2 : v1 === v2), `${v1} then ${v2}`); }
+  await setSort(p, "rank"); await p.waitForTimeout(200);
+  const ranked = await p.evaluate(() => { const a = rvRows().sort(rkCmp).slice(0, 200).map(r => rankOf(r)); return { desc: a.every((k, i) => !i || !k || !a[i - 1] || a[i - 1].s >= k.s), bad: a.filter(k => k && !(k.s >= 0 && k.s <= 100 && Number.isFinite(k.s))).length }; });
+  check(size, "H08", "best ranked first really is highest score first, all scores 0 to 100", ranked.desc && !ranked.bad, JSON.stringify(ranked));
+  await p.click("#rMore"); await p.waitForTimeout(200); check(size, "H08", "Show 30 more adds 30 rows", await p.evaluate(() => rTb.rows.length) === 60, String(await p.evaluate(() => rTb.rows.length)));
+  const ads = await p.evaluate(() => [...rTb.querySelectorAll("a")].map(a => [a.href, a.target, a.rel]));
+  check(size, "H08", "every Open ad link is https, opens a new tab and hides where the visitor came from", ads.length >= 60 && ads.every(a => /^https:\/\//.test(a[0]) && a[1] === "_blank" && /noopener/.test(a[2])), JSON.stringify(ads.find(a => !(/^https:\/\//.test(a[0]) && a[1] === "_blank" && /noopener/.test(a[2])))));
+  await noSide(size, "H08", p, "sorted list with 60 rows"); clean(size, "H08", p, "sorting"); await c.close();
+});
+await run("H09", async (size, opt) => { // whole-list sums: every car can be scored and linked without an error
+  const c = await newCtx(opt), p = await open(c, "/");
+  const o = await p.evaluate(() => { const bad = []; let links = 0, scored = 0; for (const r of SEED) { try { const pc = rvPct(r), k = rankOf(r), u = adUrl(r); if (typeof pc === "number" && !Number.isFinite(pc)) bad.push(["pct", r.mk, r.md, r.y]); if (k) { scored++; const sum = Object.values(k.pt).reduce((a, b) => a + b, 0); if (sum !== k.sum || k.s > k.sum || k.s < 0 || k.sum > 100 || Object.entries(k.pt).some(([n, v]) => v < 0 || v > RKW[n])) bad.push(["score", r.mk, r.md, r.y, JSON.stringify(k.pt), k.s]); } if (u) { links++; try { if (new URL(u).protocol !== "https:") bad.push(["link", u]); } catch { bad.push(["link", u]); } } else bad.push(["no link", r.mk, r.md, r.src]); } catch (e) { bad.push(["threw", r.mk, r.md, e.message]); } } return { bad: bad.slice(0, 5), nbad: bad.length, links, scored, weights: Object.values(RKW).reduce((a, b) => a + b, 0) }; });
+  check(size, "H09", "all 4,566 cars get a deal percentage, a score within its limits and an advert or search link", !o.nbad && o.links === 4566 && o.weights === 100, JSON.stringify(o));
+  clean(size, "H09", p, "whole-list sums"); await c.close();
+});
+await run("H10", async (size, opt) => { // search circle
+  const c = await newCtx(opt), p = await open(c, "/");
+  const all = () => p.evaluate(() => +rChips.children[0].textContent.match(/\(([\d,]+)\)/)[1].replace(/,/g, ""));
+  const n0 = await all(), info0 = await p.evaluate(() => aInfo.textContent);
+  const ds = await p.evaluate(() => [...aD.options].map(o => o.value)); const seen = [];
+  for (const d of ds.filter(d => d !== "0")) { await p.selectOption("#aD", d); await p.waitForTimeout(300); seen.push([+d, await all()]); }
+  check(size, "H10", "a bigger circle never lists fewer cars, and every circle lists fewer than Anywhere", seen.every((x, i) => (!i || seen[i - 1][1] <= x[1]) && x[1] <= n0) && seen[0][1] < n0, JSON.stringify(seen) + " of " + n0);
+  await p.selectOption("#aD", ds[1]); await p.waitForTimeout(250); const nSmall = await all();
+  const inside = await p.evaluate(() => rvRows().every(r => { const x = rowPt(r); return x && dist(centre(), x.p) <= AREA.d / 2 + 1e-6; }));
+  check(size, "H10", "every car listed is inside the circle", inside, "");
+  await p.setChecked("#aSt", true); await p.waitForTimeout(250); const nSt = await all();
+  check(size, "H10", "adding cars known only by state adds cars, never removes them", nSt >= nSmall, `${nSmall} then ${nSt}`);
+  await p.selectOption("#aC", { index: 1 }); await p.waitForTimeout(250);
+  await p.reload(); await p.waitForTimeout(600);
+  const kept = await p.evaluate(() => ({ c: aC.selectedIndex, d: aD.value, st: aSt.checked })); check(size, "H10", "the circle is remembered after closing and opening", kept.c === 1 && kept.d === ds[1] && kept.st, JSON.stringify(kept));
+  await p.setChecked("#aCmp", true); await pick(p, "Toyota", "Corolla", 2014, 120000, 11000); const v = await verdict(p);
+  check(size, "H10", "a price check still works with the circle used for comparing", v.shown && !/NaN|undefined/.test(v.title + v.pct + v.text), v.title);
+  await p.selectOption("#aD", "0"); await p.waitForTimeout(250); check(size, "H10", "Anywhere brings every car back", await all() === n0, `${await all()} of ${n0}`);
+  await noSide(size, "H10", p, "search circle"); clean(size, "H10", p, "search circle"); await c.close();
+});
+await run("H11", async (size, opt) => { // Arabic
+  const c = await newCtx(opt), p = await open(c, "/");
+  await p.click("#lang-ar"); await p.waitForTimeout(300);
+  const o = await p.evaluate(() => ({ dir: document.documentElement.dir, lang: document.documentElement.lang, left: [...document.querySelectorAll("[data-t]")].filter(e => e.offsetParent && /^[A-Za-z][A-Za-z ,.:'-]{6,}$/.test(e.textContent.trim())).map(e => e.dataset.t + "=" + e.textContent.trim().slice(0, 30)).slice(0, 8) }));
+  check(size, "H11", "Arabic turns the page right-to-left", o.dir === "rtl" && o.lang === "ar", JSON.stringify(o));
+  check(size, "H11", "no labelled text is left in English", !o.left.length, o.left.join(" | "));
+  await pick(p, "Mazda", "CX-5", 2015, 138000, 9500); const v = await verdict(p);
+  check(size, "H11", "a price check works in Arabic", v.shown && /[\u0600-\u06FF]/.test(v.title) && !/undefined|NaN|\{[a-z]+\}/.test(v.title + v.text + await p.evaluate(() => vFacts.innerText + rkBox.innerText + flags.innerText + oBox.innerText + kBox.innerText + rBox.innerText.slice(0, 3000) + aBox.innerText)), v.title + " " + v.text);
+  await noSide(size, "H11", p, "Arabic"); await p.reload(); await p.waitForTimeout(500);
+  check(size, "H11", "Arabic is remembered after closing and opening", await p.evaluate(() => document.documentElement.lang) === "ar", "");
+  await p.click("#lang-en"); await p.waitForTimeout(200); check(size, "H11", "English comes back", await p.evaluate(() => document.documentElement.dir !== "rtl" && /Check this car/.test(f.innerText)), "");
+  clean(size, "H11", p, "Arabic"); await c.close();
+});
+await run("H12", async (size, opt) => { // deal strip, photos
+  const c = await newCtx(opt), p = await open(c, "/");
+  const first = p.locator("#dlB button").first(); const label = await first.innerText(); await first.click(); await p.waitForTimeout(400);
+  const v = await verdict(p); const ad = await p.evaluate(() => [...adRow.querySelectorAll("a")].map(a => [a.href, a.target, a.rel]));
+  check(size, "H12", "tapping a deal opens its price check with a link to the advert", v.shown && /Great deal/.test(v.title) && ad.length >= 1 && ad.every(a => /^https:/.test(a[0]) && a[1] === "_blank" && /noopener/.test(a[2])), label.replace(/\s+/g, " ") + " => " + v.title + " " + JSON.stringify(ad));
+  const pics = await p.evaluate(async () => { const rows = SEED.filter(r => r.img && !/^https:/.test(r.img)); const out = []; for (const r of rows) { const w = carPic(r, true), i = w.querySelector("img"); if (!i) { out.push([r.img, "no picture drawn"]); continue; } i.loading = "eager"; document.body.append(w); await new Promise(res => { if (i.complete) res(); i.onload = i.onerror = res; }); if (!i.naturalWidth) out.push([r.img, "did not load"]); if (!i.alt) out.push([r.img, "no description"]); w.remove(); } return { n: rows.length, out }; });
+  check(size, "H12", "all 23 advert photos load and carry a description", pics.n === 23 && !pics.out.length, JSON.stringify(pics.out));
+  const hot = await p.evaluate(() => { const r = SEED.find(r => /^https:/.test(r.img)), i = carPic(r, false).querySelector("img"); return { src: i.src.slice(0, 40), ref: i.referrerPolicy }; });
+  check(size, "H12", "photos linked from Gumtree are asked for without telling Gumtree the page address", hot.ref === "no-referrer", JSON.stringify(hot));
+  clean(size, "H12", p, "deals and photos"); await noSide(size, "H12", p, "an opened deal"); await c.close();
+});
+await run("H13", async (size, opt) => { // dark mode, storage switched off, keyboard
+  let c = await newCtx(opt, { colorScheme: "dark" }), p = await open(c, "/");
+  await pick(p, "Mazda", "CX-5", 2015, 138000, 9500);
+  const dk = await p.evaluate(() => { const lum = c => { const m = c.match(/[\d.]+/g).map(Number); return (0.299 * m[0] + 0.587 * m[1] + 0.114 * m[2]); }; const b = getComputedStyle(document.body); return { bg: lum(b.backgroundColor), ink: lum(b.color) }; });
+  check(size, "H13", "dark mode gives a dark page with light text", dk.bg < 60 && dk.ink > 180, JSON.stringify(dk)); clean(size, "H13", p, "dark mode"); await c.close();
+  c = await newCtx(opt); p = await open(c, "/", () => { const no = () => { throw new DOMException("denied", "SecurityError"); }; Storage.prototype.setItem = no; Storage.prototype.getItem = no; });
+  await pick(p, "Mazda", "CX-5", 2015, 138000, 9500); const v = await verdict(p);
+  await p.click("#saveBtn"); await p.waitForTimeout(250);
+  check(size, "H13", "with saving blocked by the browser the price check still works", v.shown && v.rows >= 3, v.title); clean(size, "H13", p, "saving blocked"); await c.close();
+  c = await newCtx(opt); p = await open(c, "/");
+  await p.selectOption("#mkS", "Toyota"); await p.selectOption("#mdS", "Corolla"); await p.fill("#yr", "2014"); await p.fill("#km", "120000"); await p.fill("#pr", "11000"); await p.press("#pr", "Enter"); await p.waitForTimeout(350);
+  check(size, "H13", "Enter in the price box runs the check", (await verdict(p)).shown, "");
+  const tiny = await p.evaluate(() => [...document.querySelectorAll("a,button,select,input:not([type=hidden])")].filter(e => e.offsetParent && !e.closest("table")).map(e => [e, e.getBoundingClientRect()]).filter(([e, r]) => r.height < 32 && r.width < 200 && !(e.type === "checkbox" && e.closest("label"))).map(([e, r]) => (e.id || e.textContent.trim().slice(0, 20) || e.tagName) + " " + Math.round(r.width) + "x" + Math.round(r.height)).slice(0, 8));
+  if (size === "phone") check(size, "H13", "everything to tap is at least 32 px tall on a phone", !tiny.length, tiny.join(" | "));
+  await c.close();
+});
+
+/* ================= INSPECTION GUIDE ================= */
+const st = p => p.evaluate(() => JSON.parse(localStorage.carguide1 || "{}"));
+const toHome = async p => { for (let i = 0; i < 4 && (await st(p)).v && (await st(p)).v !== "home"; i++) { await p.locator("#app [data-go=home], #app [data-go=hub]").first().click(); await p.waitForTimeout(250); } }; // the guide reopens on the last screen
+const startCar = async (p, name) => { await p.fill("#nm", name); await p.click("#nf button:last-of-type"); await p.waitForTimeout(350); };
+const walk = async (p, size, id, choose) => { // answers every step; choose(step) gives the tile number to tap
+  const seen = [];
+  for (let i = 0; i < 80; i++) {
+    const s = await st(p); if (s.v !== "step") break; seen.push(s.step);
+    const k = choose(s.step); const tiles = p.locator("#app [data-tile]"); if (await tiles.count() > k && k >= 0) { await tiles.nth(k).click(); await p.waitForTimeout(60); }
+    if (seen.length % 9 === 1) await noSide(size, id, p, "step " + s.step);
+    await p.locator("#app [data-nav='1']").first().click(); await p.waitForTimeout(90);
+  }
+  return seen;
+};
+await run("I01", async (size, opt) => { // a clean car from start to result
+  const c = await newCtx(opt), p = await open(c, "/inspect.html");
+  clean(size, "I01", p, "guide opens"); await noSide(size, "I01", p, "guide home");
+  await startCar(p, "2015 Mazda CX-5"); let s = await st(p);
+  check(size, "I01", "Start asks what car it is", s.v === "type" && s.cars.length === 1 && s.cars[0].name === "2015 Mazda CX-5", s.v);
+  await noSide(size, "I01", p, "what car is it"); await p.waitForTimeout(900);
+  const guess = await p.evaluate(() => ({ mkt: document.querySelector("[data-cf=mkt]")?.value, yr: document.querySelector("[data-cf=yr]")?.value, list: document.querySelector("[data-cf=mkt]")?.options.length }));
+  check(size, "I01", "the car list loads from the home page and the name picks Mazda CX-5, 2015", guess.list > 200 && guess.mkt === "Mazda|CX-5" && guess.yr === "2015", JSON.stringify(guess));
+  await p.locator("button[data-go=hub]").last().click(); await p.waitForTimeout(300);
+  check(size, "I01", "the hub lists eight areas", await p.locator("#app button[data-go=step][data-step]").count() >= 8, ""); await noSide(size, "I01", p, "hub");
+  await p.locator("#app button[data-go=step][data-step=ready]").first().click(); await p.waitForTimeout(250);
+  const seen = await walk(p, size, "I01", () => 0); s = await st(p);
+  check(size, "I01", "36 steps, then the result", seen.length === 36 && new Set(seen).size === 36 && s.v === "res", `${seen.length} steps, ended on ${s.v}`);
+  const res = await p.evaluate(() => document.querySelector("#app").innerText);
+  check(size, "I01", "a car with every good answer looks good, with nothing to look at", /Looks good/.test(res) && /\b0\s*\n*\s*to look at/.test(res), res.slice(0, 200).replace(/\n+/g, " / "));
+  await noSide(size, "I01", p, "result"); clean(size, "I01", p, "36 steps and result");
+  // worth the money
+  await p.fill("[data-cf=km]", "138000"); await p.dispatchEvent("[data-cf=km]", "change"); await p.waitForTimeout(250); await p.fill("[data-cf=ask]", "9500"); await p.dispatchEvent("[data-cf=ask]", "change"); await p.waitForTimeout(500);
+  const worth = await p.evaluate(() => document.querySelector("#app").innerText);
+  const homeMed = await (async () => { const h = await open(c, "/"); await pick(h, "Mazda", "CX-5", 2015, 138000, 9500); const v = await verdict(h); await h.close(); return Math.round(v.last.med); })();
+  const said = (worth.match(/\$[\d,]{5,}/g) || []).map(x => +x.replace(/[$,]/g, ""));
+  check(size, "I01", "the worth estimate gives the same typical price as the home page price check", said.some(x => Math.abs(x - homeMed) <= Math.max(60, homeMed * 0.005)), `home page says $${homeMed}; the guide shows ${said.slice(0, 8).join(", ")}`);
+  check(size, "I01", "nothing reads NaN, undefined or null on the result", !/\bNaN\b|undefined|\bnull\b/.test(worth), (worth.match(/.{30}(NaN|undefined|null).{30}/) || [""])[0]);
+  await noSide(size, "I01", p, "result with price");
+  // the report file
+  const [dl] = await Promise.all([p.waitForEvent("download", { timeout: 8000 }).catch(() => null), p.locator("#app button:has-text('Save the full report')").click()]);
+  let rep = ""; if (dl) rep = fs.readFileSync(await dl.path(), "utf8");
+  check(size, "I01", "Save the full report gives a complete page with the car, the result and the mechanic advice", !!dl && /<!DOCTYPE html>/.test(rep) && /2015 Mazda CX-5 inspection report/.test(rep) && /mechanic inspect the car before you pay/.test(rep) && /<\/html>\s*$/.test(rep), dl ? rep.slice(0, 120) : "no file was offered");
+  check(size, "I01", "the report names no outside address to load (it works with no signal)", !/<(script|link|img)[^>]+(src|href)="https?:/.test(rep), (rep.match(/<(script|link|img)[^>]+(src|href)="https?:[^"]+/) || [""])[0]);
+  await p.reload(); await p.waitForTimeout(600); s = await st(p);
+  check(size, "I01", "answers are still there after closing and opening", s.cars.length === 1 && Object.keys(s.cars[0].a || {}).length >= 30, `${s.cars.length} cars, ${Object.keys(s.cars[0]?.a || {}).length} answers`);
+  clean(size, "I01", p, "worth, report, reload"); await c.close();
+});
+await run("I02", async (size, opt) => { // a bad car, a second car, compare, remove
+  const c = await newCtx(opt), p = await open(c, "/inspect.html");
+  await startCar(p, "2012 Toyota Corolla"); await p.locator("button[data-go=hub]").last().click(); await p.waitForTimeout(250);
+  await p.locator("#app button[data-go=step][data-step=ready]").first().click(); await p.waitForTimeout(200);
+  await walk(p, size, "I02", s => ["ready", "d0"].includes(s) ? 0 : 1); let s = await st(p);
+  const bad = await p.evaluate(() => document.querySelector("#app").innerText);
+  check(size, "I02", "a car with a fault at every step is not called good, and repair prices are shown", s.v === "res" && !/Looks good/.test(bad.slice(0, 300)) && /\$\d/.test(bad), bad.slice(0, 160).replace(/\n+/g, " / "));
+  check(size, "I02", "nothing reads NaN, undefined or null on a bad result", !/\bNaN\b|undefined|\bnull\b/.test(bad), (bad.match(/.{40}(NaN|undefined|null).{40}/) || [""])[0]);
+  await noSide(size, "I02", p, "bad result");
+  await p.locator("#app [data-go=home]").first().click().catch(async () => { await p.locator("#app [data-go=hub]").first().click(); await p.waitForTimeout(200); await p.locator("#app [data-go=home]").first().click(); }); await p.waitForTimeout(300);
+  if ((await st(p)).v !== "home") { await p.locator("#app [data-go=home]").first().click(); await p.waitForTimeout(300); }
+  await startCar(p, "2015 Mazda CX-5"); await p.locator("button[data-go=hub]").last().click(); await p.waitForTimeout(250);
+  await p.locator("#app button[data-go=step][data-step=ready]").first().click(); await p.waitForTimeout(200); await walk(p, size, "I02", () => 0);
+  await p.locator("#app [data-go=hub]").first().click(); await p.waitForTimeout(200); await p.locator("#app [data-go=home]").first().click(); await p.waitForTimeout(300);
+  s = await st(p); const home = await p.evaluate(() => document.querySelector("#app").innerText);
+  check(size, "I02", "both cars are listed on the guide's first screen", s.cars.length === 2 && /Toyota Corolla/.test(home) && /Mazda CX-5/.test(home), home.slice(0, 200).replace(/\n+/g, " / "));
+  const cmpBtn = p.locator("#app [data-go=cmp]").first(); check(size, "I02", "Compare is offered with two cars", await cmpBtn.count() === 1, "");
+  if (await cmpBtn.count()) { await cmpBtn.click(); await p.waitForTimeout(400); const t = await p.evaluate(() => document.querySelector("#app").innerText);
+    check(size, "I02", "the comparison puts the clean car first and marks the best values", /2015 Mazda CX-5 is your best choice|Best so far: 2015 Mazda CX-5/.test(t) && /Best/.test(t) && !/\bNaN\b|undefined|\bnull\b/.test(t), t.slice(0, 200).replace(/\n+/g, " / "));
+    await noSide(size, "I02", p, "comparison"); }
+  clean(size, "I02", p, "two cars and compare"); await c.close();
+});
+await run("I03", async (size, opt) => { // VIN typed, car sent from the home page, odd text, scan report
+  const c = await newCtx(opt), p = await open(c, "/inspect.html#" + new URLSearchParams({ car: "Toyota HiLux 2014", mkt: "Toyota|HiLux", year: "2014", km: "200000", trim: "SR5", vin: "", price: "20000", gear: "M", fuel: "D" }));
+  let s = await st(p); const car = s.cars[0] || {};
+  check(size, "I03", "a car sent from the price check arrives with its year, km, price, diesel and manual", s.v === "hub" && car.name === "Toyota HiLux 2014" && car.eng === "d" && car.gear === "m" && car.ask === "20000" && car.km === "200000" && car.yr === "2014" && car.mkt === "Toyota|HiLux", JSON.stringify({ v: s.v, name: car.name, eng: car.eng, gear: car.gear, ask: car.ask, km: car.km, yr: car.yr, mkt: car.mkt }));
+  check(size, "I03", "the address is tidied so a reload does not add the car twice", !(await p.evaluate(() => location.hash)), ""); await p.reload(); await p.waitForTimeout(500); check(size, "I03", "one car after a reload", (await st(p)).cars.length === 1, "");
+  await p.locator("#app [data-go=vin]").first().click(); await p.waitForTimeout(300); await noSide(size, "I03", p, "VIN screen");
+  const box = p.locator("#app #vn").first();
+  await box.fill("MR0FZ29G401234567"); await box.press("Enter"); await p.waitForTimeout(500); s = await st(p);
+  check(size, "I03", "a typed VIN is kept", s.cars[0].vin === "MR0FZ29G401234567", JSON.stringify(s.cars[0].vin));
+  const page2 = await open(c, "/inspect.html#" + new URLSearchParams({ car: `<img src=x onerror="window.__xss=1">`, mkt: `"><script>window.__xss=2</script>|x`, year: "<b>", km: "1e9", trim: "<i>", vin: "<svg/onload=window.__xss=3>", price: "abc", gear: "<", fuel: "<" }));
+  await page2.waitForTimeout(400); for (const go of ["res", "home"]) { await page2.locator(`#app [data-go=${go}]`).first().click().catch(() => {}); await page2.waitForTimeout(300); }
+  check(size, "I03", "text in a link from outside is never run as code", await page2.evaluate(() => !window.__xss && !document.querySelector("#app img[src=x], #app script")), await page2.evaluate(() => String(window.__xss))); clean(size, "I03", page2, "odd link"); await page2.close();
+  // Belya Scan report pasted as text
+  await p.goto(S.base + "/inspect.html"); await p.waitForTimeout(400); await toHome(p); await p.locator("#app [data-car]").first().click(); await p.waitForTimeout(300); await p.locator("#app [data-go=res]").first().click(); await p.waitForTimeout(300);
+  await p.locator("#app [data-go=scan]").first().click(); await p.waitForTimeout(300); await noSide(size, "I03", p, "add a scan");
+  const ta = p.locator("#app textarea").first();
+  await ta.fill("hello this is not a report"); await p.locator("#app [data-addscan]").first().click(); await p.waitForTimeout(300);
+  check(size, "I03", "text that is not a scan report is refused with a plain message", /not a full Belya Scan report/.test(await p.evaluate(() => document.getElementById("toast").textContent)) && !(await st(p)).cars[0].scan, await p.evaluate(() => document.getElementById("toast").textContent));
+  const report = ["Belya Scan: Toyota Hilux <img src=x onerror=window.__xss=5>", "24 Dec 2026 10:00", "VIN in computer: MR0FZ29G401234567", "Dash: 201,500 km", "RESULT: Get a repair price first", "- Engine fault stored. P0401 exhaust gas recirculation flow <b>low</b>", "CODES", "P0401 Exhaust gas recirculation flow insufficient [Engine: stored]", "U0100 Lost communication with engine computer [Body: history]", "UNITS READ", "Engine: 1 code(s)", "ABS: no codes"].join("\n");
+  await ta.fill(report); await p.locator("#app [data-addscan]").first().click(); await p.waitForTimeout(400); s = await st(p); const t = await p.evaluate(() => document.querySelector("#app").innerText);
+  check(size, "I03", "a scan report is read: result, engine code and both units", s.v === "res" && s.cars[0].scan?.level === 2 && s.cars[0].codes.includes("P0401") && s.cars[0].scan.units.length === 2 && /P0401/.test(t) && /Get a repair price first/.test(t), JSON.stringify(s.cars[0].scan || {}).slice(0, 200));
+  check(size, "I03", "text inside a scan report is never run as code", await p.evaluate(() => !window.__xss && !document.querySelector("#app img[src=x]")), "");
+  await noSide(size, "I03", p, "result with a scan"); clean(size, "I03", p, "VIN, link and scan"); await c.close();
+});
+await run("I04", async (size, opt) => { // reading a VIN from a photo, on the device
+  const c = await newCtx(opt), p = await open(c, "/inspect.html");
+  const png = await p.evaluate(() => { const v = document.createElement("canvas"); v.width = 1600; v.height = 420; const x = v.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, 1600, 420); x.fillStyle = "#111"; x.font = "bold 96px 'Courier New', monospace"; x.fillText("JM0KE103100123456", 150, 240); return v.toDataURL("image/png").split(",")[1]; });
+  await startCar(p, "Mazda"); await p.locator("button[data-go=hub]").last().click(); await p.waitForTimeout(250); await p.locator("#app [data-go=vin]").first().click(); await p.waitForTimeout(300);
+  const input = p.locator("#app input[type=file]").first();
+  check(size, "I04", "the VIN screen offers a photo", await input.count() === 1, "");
+  if (await input.count()) { await input.setInputFiles({ name: "vin.png", mimeType: "image/png", buffer: Buffer.from(png, "base64") });
+    let vin = ""; for (let i = 0; i < 90 && !vin; i++) { await p.waitForTimeout(1000); vin = (await st(p)).cars[0].vin || ""; if (/could not be read|No VIN could be read/.test(await p.evaluate(() => document.querySelector("#app").innerText))) break; }
+    check(size, "I04", "a clear photo of a VIN is read on the device with no outside service", vin === "JM0KE103100123456" && c.blocked.every(u => /fonts\.g/.test(u)), `read "${vin}"; ${(await p.evaluate(() => document.querySelector("#app").innerText)).slice(0, 160).replace(/\n+/g, " / ")}; blocked: ${[...new Set(c.blocked.map(u => new URL(u).host))].join(",")}`); }
+  clean(size, "I04", p, "reading a VIN"); await c.close();
+});
+
+/* ================= APP PAGE AND NO SIGNAL ================= */
+await run("A01", async (size, opt) => {
+  const c = await newCtx(opt), p = await open(c, "/app.html");
+  clean(size, "A01", p, "app page"); await noSide(size, "A01", p, "app page");
+  const t0 = await p.evaluate(() => document.body.innerText); check(size, "A01", "the app page explains how to add Belya to the home screen", /home screen/i.test(t0) && t0.length > 150, t0.slice(0, 120));
+  if (size === "desktop") check(size, "A01", "a computer is shown the QR code for the phone", await p.evaluate(() => !!document.querySelector("#qr img")?.naturalWidth && !!qr.offsetParent), "");
+  await p.locator("[data-l=ar]").click(); await p.waitForTimeout(200); check(size, "A01", "Arabic works on the app page", await p.evaluate(() => document.documentElement.dir === "rtl" && /[\u0600-\u06FF]/.test(document.querySelector("h1").textContent)), ""); await noSide(size, "A01", p, "app page in Arabic");
+  await c.close();
+  const ci = await newCtx({ ...opt, userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1" }), pi = await open(ci, "/app.html");
+  if (size === "phone") check(size, "A01", "an iPhone is shown the Share, Add to Home Screen steps", await pi.evaluate(() => !!ios.offsetParent), ""); clean(size, "A01", pi, "app page on iPhone"); await ci.close();
+});
+await run("O01", async (size, opt) => { // no signal after the first visit
+  const c = await newCtx(opt), p = await open(c, "/");
+  await p.evaluate(() => navigator.serviceWorker.ready); await p.waitForFunction(() => !!navigator.serviceWorker.controller, null, { timeout: 8000 }).catch(() => {});
+  check(size, "O01", "the home page turns on offline saving", await p.evaluate(() => !!navigator.serviceWorker.controller), "no service worker took control after the first visit");
+  await p.waitForTimeout(500); await c.setOffline(true); const off = p; off.errs.length = 0;
+  for (const [path_, want] of [["/", /Check this car/], ["/inspect.html", /Check a used car, step by step/], ["/app.html", /home screen/i]]) {
+    let ok = true, text = ""; try { await off.goto(S.base + path_, { waitUntil: "load", timeout: 8000 }); await off.waitForTimeout(700); text = await off.evaluate(() => document.body.innerText); } catch (e) { ok = false; text = e.message.split("\n")[0]; }
+    check(size, "O01", `with no signal ${path_} still opens, never visited before in the case of the other two pages`, ok && want.test(text), text.slice(0, 120).replace(/\n+/g, " / "));
+    check(size, "O01", `with no signal ${path_} has no script errors`, !off.errs.length, off.errs.join(" || ")); off.errs.length = 0;
+  }
+  await off.goto(S.base + "/").catch(() => {}); await off.waitForTimeout(500);
+  let v = null; try { await pick(off, "Mazda", "CX-5", 2015, 138000, 9500); v = await verdict(off); } catch {} check(size, "O01", "with no signal a price check still works", v && v.shown && v.rows >= 3, "");
+  await off.goto(S.base + "/inspect.html").catch(() => {}); await off.waitForTimeout(400);
+  try { await startCar(off, "2015 Mazda CX-5"); await off.waitForTimeout(1200); const g = await off.evaluate(() => document.querySelector("[data-cf=mkt]")?.options.length || 0); check(size, "O01", "with no signal the guide still has the car list for the worth estimate", g > 200, `${g} cars in the list`); } catch (e) { check(size, "O01", "with no signal the guide still starts a car", false, e.message.split("\n")[0]); }
+  check(size, "O01", "with no signal the guide has no script errors", !off.errs.length, off.errs.join(" || "));
+  await c.close();
+});
+await run("O02", async (size, opt) => { // first visit lands on the guide or the app page, not the home page
+  for (const first of ["/inspect.html", "/app.html"]) {
+    const c = await newCtx(opt), p = await open(c, first);
+    const has = await p.evaluate(() => navigator.serviceWorker.getRegistration().then(r => !!r)); await p.waitForFunction(() => !!navigator.serviceWorker.controller, null, { timeout: 6000 }).catch(() => {});
+    check(size, "O02", `a first visit to ${first} turns on offline saving`, has, "");
+    await c.setOffline(true); let text = ""; try { await p.goto(S.base + "/", { timeout: 8000 }); await p.waitForTimeout(500); text = await p.evaluate(() => document.body.innerText); } catch (e) { text = e.message.split("\n")[0]; }
+    check(size, "O02", `after a first visit to ${first}, the home page opens with no signal`, /Check this car/.test(text), text.slice(0, 100)); await c.close();
+  }
+});
+
+await browser.close(); S.srv.close();
+const fails = results.filter(r => !r.ok); const ids = [...new Set(results.map(r => r.id))];
+fs.writeFileSync(path.join(process.env.RESULTS_DIR || path.dirname(fileURLToPath(import.meta.url)), "pages-results.json"), JSON.stringify({ when: new Date().toISOString(), checks: results.length, failed: fails.length, results }, null, 1));
+console.log(`\n${results.length} checks in ${ids.length} scenarios at ${SIZES.length} sizes: ${results.length - fails.length} passed, ${fails.length} failed.`);
+process.exit(fails.length ? 1 : 0);
