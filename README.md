@@ -20,7 +20,7 @@ Static website, no build step. Host on Vercel (free Hobby plan).
 ## Photos
 | Set in `photos.js` | What it covers | When off |
 |---|---|---|
-| `adverts` | 23 photos copied from adverts (`img/`) and 1,601 shown straight from Gumtree's image server | Every car shows a drawing made for Belya, with "Photo in ad" where the advert has a photo. Nothing is asked from Gumtree. Prices, ranking and filters give the same answers |
+| `adverts` | 23 photos copied from adverts (`img/`) 1,598 shown straight from Gumtree's image server, and 190 auction photos shown from Manheim's | Every car shows a drawing made for Belya, with "Photo in ad" where the advert has a photo. Nothing is asked from Gumtree or Manheim. Prices, ranking and filters give the same answers |
 | `guide` | 16 example photos in the inspection guide, from Wikimedia Commons, each with its author and licence | Each step keeps its own drawings and its link to look for real photos |
 
 To turn a set on, change its word to `true` in `photos.js`. For `adverts`, also delete the line `img/` from `.vercelignore`. `node --test` checks that the two agree.

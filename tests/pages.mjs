@@ -11,6 +11,7 @@ const ONLY = process.argv[2] || "";
 const SIZES = [["desktop", { viewport: { width: 1366, height: 900 } }], ["phone", { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2, userAgent: "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36" }]];
 const PHOTOS = (process.env.PHOTOS || "off").toLowerCase(); if (!["on", "off"].includes(PHOTOS)) { console.error("PHOTOS must be on or off"); process.exit(2); }
 const ON = PHOTOS === "on"; console.log(`Third-party photos: ${PHOTOS}`);
+const CARS = JSON.parse(/id="seed" type="application\/json">([\s\S]*?)<\/script>/.exec(fs.readFileSync(path.join(root, "index.html"), "utf8"))[1]).length, CARSF = CARS.toLocaleString("en-AU");   // tests/static.test.mjs pins the number itself
 const S = await serve(root, 0, PHOTOS);
 const exe = process.env.CHROME || (fs.existsSync("/usr/bin/google-chrome") ? "/usr/bin/google-chrome" : undefined);
 const browser = await chromium.launch({ executablePath: exe, args: ["--no-sandbox"] });
@@ -63,10 +64,10 @@ await run("H01", async (size, opt) => {
   const c = await newCtx(opt), p = await open(c, "/");
   clean(size, "H01", p, "home page opens"); await noSide(size, "H01", p, "home page");
   const o = await p.evaluate(() => ({ n: SEED.length, hs: [hs1.textContent, hs2.textContent, hs3.textContent], db: dbInfo.textContent, rows: rTb.rows.length, chips: [...rChips.children].map(b => b.textContent), strip: dlB.children.length, title: document.title }));
-  check(size, "H01", "4,566 cars load", o.n === 4566 && o.hs[0] === "4,566", JSON.stringify(o.hs));
-  check(size, "H01", "numbers on the page use the same style", /4,566/.test(o.db), `hero says ${o.hs[0]}, form note says "${o.db}"`);
+  check(size, "H01", `all ${CARSF} cars load`, o.n === CARS && o.hs[0] === CARSF, JSON.stringify(o.hs));
+  check(size, "H01", "numbers on the page use the same style", o.db.includes(CARSF), `hero says ${o.hs[0]}, form note says "${o.db}"`);
   check(size, "H01", "the ranked list shows 30 cars and the deal strip shows cars", o.rows === 30 && o.strip > 0, `${o.rows} rows, ${o.strip} deals`);
-  const okHost = ON ? /^https:\/\/(fonts\.googleapis\.com|fonts\.gstatic\.com|images\.gumtree\.com\.au)\// : /^https:\/\/(fonts\.googleapis\.com|fonts\.gstatic\.com)\//;
+  const okHost = ON ? /^https:\/\/(fonts\.googleapis\.com|fonts\.gstatic\.com|images\.gumtree\.com\.au|img\.manheim\.com\.au)\// : /^https:\/\/(fonts\.googleapis\.com|fonts\.gstatic\.com)\//;
   check(size, "H01", ON ? "only fonts and advert photos are asked from other sites" : "only fonts are asked from other sites", c.blocked.every(u => okHost.test(u)), [...new Set(c.blocked.map(u => new URL(u).host))].join(", "));
   await c.close();
 });
@@ -186,7 +187,7 @@ await run("H07", async (size, opt) => { // filters, checked against a separate c
   check(size, "H07", "no car matching says so, without an error", /0/.test(await p.evaluate(() => rSum.innerText)) && !p.errs.length, await p.evaluate(() => rSum.innerText + " | " + rCnt.textContent));
   await p.click("#rReset"); await p.waitForTimeout(250);
   const d = await p.evaluate(() => ({ yf: rYf.value, yt: rYt.value, km: rKm.value, pr: rPr.value, mk: rMk.value, all: rChips.children[0].textContent }));
-  check(size, "H07", "Clear filters shows every car again", /4,5\d\d/.test(d.all) && !d.mk, JSON.stringify(d));
+  check(size, "H07", "Clear filters shows every car again", d.all === `All (${CARSF})` && !d.mk, JSON.stringify(d));
   // every choice in the registration and time-online lists should find at least one car, or not be offered
   for (const id of ["rRg", "rAge", "rSt2", "rSe", "rFu", "rGb", "rTy"]) {
     const dead = [];
@@ -222,7 +223,7 @@ await run("H08", async (size, opt) => { // sorting, show more
 await run("H09", async (size, opt) => { // whole-list sums: every car can be scored and linked without an error
   const c = await newCtx(opt), p = await open(c, "/");
   const o = await p.evaluate(() => { const bad = []; let links = 0, scored = 0; for (const r of SEED) { try { const pc = rvPct(r), k = rankOf(r), u = adUrl(r); if (typeof pc === "number" && !Number.isFinite(pc)) bad.push(["pct", r.mk, r.md, r.y]); if (k) { scored++; const sum = Object.values(k.pt).reduce((a, b) => a + b, 0); if (sum !== k.sum || k.s > k.sum || k.s < 0 || k.sum > 100 || Object.entries(k.pt).some(([n, v]) => v < 0 || v > RKW[n])) bad.push(["score", r.mk, r.md, r.y, JSON.stringify(k.pt), k.s]); } if (u) { links++; try { if (new URL(u).protocol !== "https:") bad.push(["link", u]); } catch { bad.push(["link", u]); } } else bad.push(["no link", r.mk, r.md, r.src]); } catch (e) { bad.push(["threw", r.mk, r.md, e.message]); } } return { bad: bad.slice(0, 5), nbad: bad.length, links, scored, weights: Object.values(RKW).reduce((a, b) => a + b, 0) }; });
-  check(size, "H09", "all 4,566 cars get a deal percentage, a score within its limits and an advert or search link", !o.nbad && o.links === 4566 && o.weights === 100, JSON.stringify(o));
+  check(size, "H09", `all ${CARSF} cars get a deal percentage, a score within its limits and an advert or search link`, !o.nbad && o.links === CARS && o.weights === 100, JSON.stringify(o));
   clean(size, "H09", p, "whole-list sums"); await c.close();
 });
 await run("H10", async (size, opt) => { // search circle
@@ -366,6 +367,18 @@ await run("I02", async (size, opt) => { // a bad car, a second car, compare, rem
     check(size, "I02", "the comparison puts the clean car first and marks the best values", /2015 Mazda CX-5 is your best choice|Best so far: 2015 Mazda CX-5/.test(t) && /Best/.test(t) && !/\bNaN\b|undefined|\bnull\b/.test(t), t.slice(0, 200).replace(/\n+/g, " / "));
     await noSide(size, "I02", p, "comparison"); }
   clean(size, "I02", p, "two cars and compare"); await c.close();
+});
+await run("H14", async (size, opt) => { // auctions, deep report and compare (added to the page 25 and 26 Dec 2026)
+  const c = await newCtx(opt), p = await open(c, "/");
+  const a = await p.evaluate(async () => { const l = L(), cards = AUC.map(x => { x._ty = aucTyp(x); x._m = aucMaint(x); x._c = x.p ? x.p + aucFee(x) : 0; x._g = null; return aucCard(x, l); }); const mh = AUC.filter(x => x.src === "mh").length;
+    return { n: AUC.length, mh, img: cards.filter(e => e.querySelector("img")).length, src: [...new Set(cards.flatMap(e => [...e.querySelectorAll("img")].map(i => new URL(i.src).host + " " + i.referrerPolicy + " " + !!i.alt)))], svg: cards.filter(e => e.querySelector(".aupic svg path")).length, bad: cards.filter(e => /\bNaN\b|undefined/.test(e.textContent)).length, shown: document.querySelectorAll("#auL .auc").length }; });
+  check(size, "H14", ON ? "every Manheim auction car asks for its photo without telling the page address; the others show a drawing" : "every auction car shows a drawing, never a photo", a.n > 400 && a.shown > 0 && !a.bad && (ON ? a.img === a.mh && a.svg === a.n - a.mh && a.src.join() === "img.manheim.com.au no-referrer true" : a.img === 0 && a.svg === a.n), JSON.stringify(a));
+  await pick(p, "Mazda", "CX-5", 2015, 138000, 9500);
+  const z = await p.evaluate(() => ({ shown: !!zBox.offsetParent, dots: zpS.querySelectorAll(".pt").length, text: zBox.innerText })); check(size, "H14", "the deep report opens with its chart and no broken numbers", z.shown && z.dots >= 3 && !/\bNaN\b|undefined/.test(z.text), JSON.stringify(z).slice(0, 300));
+  await p.click("#cmAdd"); await pick(p, "Toyota", "Corolla", 2012, 150000, 9000); await p.click("#cmAdd"); await p.waitForTimeout(200);
+  const m = await p.evaluate(() => ({ shown: !!mBox.offsetParent, heads: mTb.querySelectorAll("tr:first-child th").length, text: mBox.innerText })); check(size, "H14", "two cars can be compared side by side", m.shown && /CX-5/.test(m.text) && /Corolla/.test(m.text) && !/\bNaN\b|undefined/.test(m.text), JSON.stringify(m).slice(0, 300));
+  await p.reload(); await p.waitForTimeout(600); check(size, "H14", "the compared cars are still there after a reload", await p.evaluate(() => /CX-5/.test(mBox.innerText) && /Corolla/.test(mBox.innerText)), "");
+  await noSide(size, "H14", p, "auctions, deep report and compare"); clean(size, "H14", p, "auctions, deep report and compare"); await c.close();
 });
 await run("I05", async (size, opt) => { // the guide's own example photos (Wikimedia Commons), on or off
   const c = await newCtx(opt), p = await open(c, "/inspect.html");

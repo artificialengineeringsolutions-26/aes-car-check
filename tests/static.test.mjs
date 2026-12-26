@@ -24,13 +24,14 @@ test("each page has a title, a phone viewport, a language and no repeated id", (
     assert.deepEqual([...new Set(twice)], [], p + " repeats an id");
   }
 });
-test("the car list is whole: 4,566 rows of 19 columns in the order inspect.html reads", () => {
+test("the car list is whole: 5,594 rows of 19 to 22 columns in the order inspect.html reads", () => {
   const seed = seedOf(read("index.html"));
-  assert.equal(seed.length, 4566);
+  assert.equal(seed.length, 5594);
   const thisYear = new Date().getFullYear(), bad = [];
   seed.forEach((r, i) => {
-    const [y, mk, md, b, km, p, g, f, s, st, src, loc, url, img, fs_, ld, vin] = r;
-    if (r.length !== 19) bad.push([i, "columns", r.length]);
+    const [y, mk, md, b, km, p, g, f, s, st, src, loc, url, img, fs_, ld, vin, , , , nt, fg] = r;
+    if (r.length < 19 || r.length > 22) bad.push([i, "columns", r.length]);
+    if (nt && !["wo", "el", "pj", "pm", "hd"].includes(nt[0])) bad.push([i, "advert warning", nt]); if (![undefined, null, 0, 1].includes(fg)) bad.push([i, "guessed fuel mark", fg]);
     if (!(Number.isInteger(y) && y >= 1980 && y <= thisYear + 1)) bad.push([i, "year", y]);
     if (typeof mk !== "string" || !mk || typeof md !== "string" || !md) bad.push([i, "make or model", mk, md]);
     if (!(typeof km === "number" && km >= 0 && km < 1.5e6)) bad.push([i, "km", km]);

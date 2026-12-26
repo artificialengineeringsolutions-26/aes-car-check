@@ -2,6 +2,6 @@
    Off is the default until Mohamed Mustafa decides. To turn a set on: change its word to true. For "adverts", also
    delete the line img/ from .vercelignore, so that the 23 copied files go out with the site. The tests check both. */
 window.BELYA_PHOTOS = {
-  adverts: false,   /* index.html: 23 photos copied from adverts into img/, and 1,601 shown straight from Gumtree's server */
+  adverts: false,   /* index.html: photos copied from adverts into img/, and photos shown straight from Gumtree's and Manheim's servers */
   guide: false      /* inspect.html: 16 photos from Wikimedia Commons, each shown with its author and licence */
 };

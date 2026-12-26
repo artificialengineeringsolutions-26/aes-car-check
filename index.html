@@ -843,8 +843,8 @@ function aucCheck(a){CUR=null;SRCROW=null;$('ty').value='all';lists({mk:a.mk,md:
 function aucCard(a,l){
   const el=(n,c,t)=>{const e=document.createElement(n);if(c)e.className=c;if(t!==undefined)e.textContent=t;return e};
   const c=el('article','auc');
-  const pic=el('div','aupic');const sil=()=>{pic.innerHTML='<svg viewBox="0 0 64 40" aria-hidden="true"><path d="'+(SIL[a.ty]||SIL.small)+'" fill="currentColor"/></svg>'};
-  if(a.src==='mh'&&!IN_APP){const i=document.createElement('img');i.src='https://img.manheim.com.au/FP1300/AUB01MANF/item/'+a.id.slice(0,5)+'/'+a.id+'1F.JPG';i.alt=a.y+' '+a.mk+' '+a.md;i.loading='lazy';i.referrerPolicy='no-referrer';i.addEventListener('error',sil);pic.append(i)}else sil();
+  const pic=el('div','aupic');const sil=()=>{pic.innerHTML='<svg viewBox="0 0 64 40" aria-hidden="true"><path fill-rule="evenodd" d="'+(AD_PHOTOS?SIL[a.ty]||SIL.small:DRAW[a.ty]||DRAW.small)+'" fill="currentColor"/></svg>'};
+  if(a.src==='mh'&&!IN_APP&&AD_PHOTOS){const i=document.createElement('img');i.src='https://img.manheim.com.au/FP1300/AUB01MANF/item/'+a.id.slice(0,5)+'/'+a.id+'1F.JPG';i.alt=a.y+' '+a.mk+' '+a.md;i.loading='lazy';i.referrerPolicy='no-referrer';i.addEventListener('error',sil);pic.append(i)}else sil();
   c.append(pic,el('h3','',a.y+' '+a.mk+' '+a.md+(a.b?' '+a.b:'')));
   c.append(el('p','sub',fmt(a.km)+' km \u00b7 '+(a.g==='M'?l.manual:l.auto||'Automatic')+' \u00b7 '+(a.f==='D'?l.diesel:a.f==='H'?l.auHy:a.f==='E'?l.auEv:l.petrol||'Petrol')+' \u00b7 '+AUHN[a.src]+', '+(a.loc||AUPL[a.src])));
   c.append(el('p','sub',aucWhen(a,l)));

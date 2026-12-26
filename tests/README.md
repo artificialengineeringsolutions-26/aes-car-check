@@ -9,7 +9,7 @@ node --test
 ```
 
 From the repository folder. Node 20 or later finds `tests/static.test.mjs` itself. It checks that every script
-parses, each page has a title, a phone viewport and no repeated `id`, the car list is whole (4,566 rows, 19 columns,
+parses, each page has a title, a phone viewport and no repeated `id`, the car list is whole (5,594 rows, 19 to 22 columns,
 in the order `inspect.html` reads), the 23 photos are all there and all used, the photo switch
 (`photos.js`) and `.vercelignore` agree, the icons match the manifest, the
 offline list in `sw.js` covers what each page needs, every local file a page names exists, and no file holds a key.
@@ -29,8 +29,8 @@ Needs Playwright and Chrome on the computer. The script looks for Playwright in 
 (`tests/server.mjs`, which behaves like Vercel: `/` is `index.html`, unknown paths 404) and blocks every address
 outside it, so a check also fails if a page asks another site for anything other than fonts and advert photos.
 
-Scenarios: Z01 the accessibility points fixed on 26 Dec 2026, H01 to H13 the home page (price check, gearbox and fuel, odd input, saved checks, deal groups, filters,
-sorting, whole-list sums, search circle, Arabic, deal strip, dark mode and keyboard), I01 to I05 the inspection guide
+Scenarios: Z01 the accessibility points fixed on 26 Dec 2026, H01 to H14 the home page (price check, gearbox and fuel, odd input, saved checks, deal groups, filters,
+sorting, whole-list sums, search circle, Arabic, deal strip, dark mode and keyboard, auctions, deep report and compare), I01 to I05 the inspection guide
 (clean car, bad car and comparison, VIN typed and sent from the price check, VIN read from a photo, example photos), A01 the app page,
 O01 and O02 no signal after a first visit.
 
