@@ -43,6 +43,22 @@ const pick = async (p, make, model, y, km, price, more = {}) => {
 const verdict = p => p.evaluate(() => ({ title: vTitle.textContent, pct: vPct.textContent, text: vText.textContent, rows: tb.rows.length, shown: !!vBox.offsetParent, last: LAST && { ok: LAST.ok, med: LAST.med, lo: LAST.lo, hi: LAST.hi, pct: LAST.pct, c: LAST.c, use: LAST.use.map(r => ({ mk: r.mk, md: r.md, y: r.y, km: r.km, s: r.s, g: r.g, f: r.f })) } }));
 
 /* ================= HOME ================= */
+await run("Z01", async (size, opt) => { // the points fixed after the phone-size and accessibility check of 26 Dec 2026
+  const c = await newCtx(opt), p = await open(c, "/");
+  const o = await p.evaluate(() => {
+    const lum = c => { const f = c.match(/[\d.]+/g).slice(0, 3).map(v => { v /= 255; return v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }); return .2126 * f[0] + .7152 * f[1] + .0722 * f[2]; };
+    const foot = lum(getComputedStyle(document.querySelector(".foot")).backgroundColor), ratio = e => { const x = lum(getComputedStyle(e).color); return (Math.max(x, foot) + .05) / (Math.min(x, foot) + .05); };
+    const intro = document.querySelector(".head p"), m = document.querySelectorAll("main"), h = q => Math.min(...[...document.querySelectorAll(q)].filter(e => e.offsetParent).map(e => e.getBoundingClientRect().height));
+    return { foot: Math.min(...[...document.querySelectorAll(".foot a")].map(ratio)), cut: intro.scrollHeight - intro.clientHeight, mains: m.length, out: [...document.querySelectorAll("section,form")].filter(e => !e.closest("main")).length, foots: !!document.querySelector(".foot").closest("main"), lang: h(".lang button"), th: h("#rBox th button"), badge: [...document.querySelectorAll(".rkb")].every(b => b.getAttribute("role") === "img" && b.getAttribute("aria-label")), pad: getComputedStyle(document.documentElement).scrollPaddingBottom };
+  });
+  check(size, "Z01", "links in the footer have a contrast of 4.5 or more", o.foot >= 4.5, o.foot);
+  check(size, "Z01", "the introduction is not cut off", o.cut <= 1, o.cut);
+  check(size, "Z01", "the content sits in one main area, the footer outside it", o.mains === 1 && !o.out && !o.foots, JSON.stringify(o));
+  check(size, "Z01", "score badges are named pictures", o.badge, "");
+  if (size === "phone") check(size, "Z01", "language buttons are 44 px high and the bottom bar does not hide the control you tab to", o.lang >= 44 && o.pad === "90px", JSON.stringify(o));
+  else check(size, "Z01", "the sort buttons are at least 28 px high", o.th >= 28, o.th);
+  await noSide(size, "Z01", p, "home page"); await c.close();
+});
 await run("H01", async (size, opt) => {
   const c = await newCtx(opt), p = await open(c, "/");
   clean(size, "H01", p, "home page opens"); await noSide(size, "H01", p, "home page");
