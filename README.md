@@ -3,7 +3,7 @@
 Static website, no build step. Host on Vercel (free Hobby plan).
 
 ## What's in it
-- `index.html`: the whole app (English and Arabic), with 4,566 cars and the Marketplace guide built in.
+- `index.html`: the whole app (English and Arabic), with 5,594 cars and the Marketplace guide built in.
 - `inspect.html`: the step-by-step inspection guide (English only), with a full report, a worth estimate, a comparison of inspected cars and Belya Scan reports pasted in as text. It reads its prices from the car list inside `index.html` (`#seed`), so keep that element and its column order.
 - `ocr/`: Tesseract.js 7 (Apache 2.0) with English data. It reads a VIN from the camera on the phone. Loaded only when someone scans.
 - `img/`: 23 real advert photos.
@@ -27,6 +27,14 @@ Replace `index.html` in the repository. Once the repository is imported into Ver
 ## Ranking
 
 Each car scores out of 100: price in range 40, time online 25, kilometres 15, age 10, how sure we are 10. Warning signs (too cheap, impossible kilometres, very old advert, cheaper elsewhere, too few similar cars) put a ceiling on the score. See `rankCalc` in `index.html`.
+
+## Deep report and compare
+
+Every check opens a deep report: price against kilometres, what to offer, first-year cost, known problems, later worth and a message to the seller. Up to 4 cars can be compared; they stay in the phone's browser (`cccmp`).
+
+- `FAULTS` in `index.html` holds the known problems, read from CarsGuide on 26 December 2026.
+- `QC` holds the Queensland fees, the RACQ inspection price and the fuel prices. Check them each July and October.
+- Car list columns 21 and 22 are a warning from the advert (`wo`, `el`, `pj`, `pm`, `hd`) and a mark for a guessed fuel type.
 
 ## Get the app
 
