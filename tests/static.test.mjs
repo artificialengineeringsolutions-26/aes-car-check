@@ -52,6 +52,12 @@ test("the 23 advert photos are all used and all there", () => {
   const used = new Set(seedOf(read("index.html")).map(r => r[13]).filter(x => x && !/^https:/.test(x))), have = new Set(fs.readdirSync(path.join(root, "img")));
   assert.equal(have.size, 23); assert.deepEqual([...used].filter(x => !have.has(x)), []); assert.deepEqual([...have].filter(x => !used.has(x)), []);
 });
+test("the photo switch is read by both pages, and the copied files go out only when it is on", () => {
+  const box = { window: {} }; vm.runInNewContext(read("photos.js"), box); const sw = box.window.BELYA_PHOTOS;
+  assert.deepEqual(Object.keys(sw).sort(), ["adverts", "guide"]); for (const v of Object.values(sw)) assert.equal(typeof v, "boolean");
+  for (const p of ["index.html", "inspect.html"]) { const h = read(p); assert.ok(h.indexOf('<script src="photos.js">') > 0 && h.indexOf('<script src="photos.js">') < h.indexOf("BELYA_PHOTOS"), p + " loads photos.js before it is read"); }
+  const kept = /^img\/$/m.test(read(".vercelignore")); assert.equal(kept, !sw.adverts, sw.adverts ? "adverts are on: delete the line img/ from .vercelignore" : "adverts are off: .vercelignore must hold the line img/");
+});
 test("the home screen icons exist at the sizes the manifest names", () => {
   const m = JSON.parse(read("manifest.webmanifest"));
   for (const i of m.icons) assert.deepEqual(pngSize(i.src), i.sizes.split("x").map(Number), i.src);
@@ -62,7 +68,7 @@ test("the home screen icons exist at the sizes the manifest names", () => {
 test("the offline list in sw.js names files that exist, and covers what each page needs to open", () => {
   const sw = read("sw.js"), shell = JSON.parse(/const SHELL = (\[[^\]]*\])/.exec(sw)[1]);
   for (const p of shell) assert.ok(fs.existsSync(path.join(root, p === "/" ? "index.html" : p)), p);
-  for (const need of ["/", "/app.html", "/inspect.html", "/install.js", "/logo.svg", "/manifest.webmanifest"]) assert.ok(shell.includes(need), need + " is not saved for offline");
+  for (const need of ["/", "/app.html", "/inspect.html", "/install.js", "/photos.js", "/logo.svg", "/manifest.webmanifest"]) assert.ok(shell.includes(need), need + " is not saved for offline");
   assert.match(sw, /const CACHE = "belya-\d+"/);
 });
 test("every local file a page names is there", () => {

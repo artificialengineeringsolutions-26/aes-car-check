@@ -1,5 +1,6 @@
 // Page tests in headless Chrome at a desktop and a phone size. Nothing leaves the computer: every address
 // outside the local copy is blocked and counted.
+// PHOTOS=on or PHOTOS=off (the default) sets the switch in photos.js for the run. Run both before a release.
 // Run:  node tests/pages.mjs            (needs Playwright and Chrome on the computer; see tests/README.md)
 import fs from "node:fs"; import path from "node:path"; import { createRequire } from "node:module"; import { fileURLToPath, pathToFileURL } from "node:url";
 import { serve } from "./server.mjs";
@@ -8,7 +9,9 @@ const require = createRequire(import.meta.url);
 let chromium; try { ({ chromium } = require("playwright")); } catch { ({ chromium } = await import(pathToFileURL(path.join(process.env.PLAYWRIGHT_PATH || "/opt/npm-tools/node_modules/playwright", "index.mjs")).href)); }
 const ONLY = process.argv[2] || "";
 const SIZES = [["desktop", { viewport: { width: 1366, height: 900 } }], ["phone", { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2, userAgent: "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36" }]];
-const S = await serve(root);
+const PHOTOS = (process.env.PHOTOS || "off").toLowerCase(); if (!["on", "off"].includes(PHOTOS)) { console.error("PHOTOS must be on or off"); process.exit(2); }
+const ON = PHOTOS === "on"; console.log(`Third-party photos: ${PHOTOS}`);
+const S = await serve(root, 0, PHOTOS);
 const exe = process.env.CHROME || (fs.existsSync("/usr/bin/google-chrome") ? "/usr/bin/google-chrome" : undefined);
 const browser = await chromium.launch({ executablePath: exe, args: ["--no-sandbox"] });
 const results = [];
@@ -47,7 +50,8 @@ await run("H01", async (size, opt) => {
   check(size, "H01", "4,566 cars load", o.n === 4566 && o.hs[0] === "4,566", JSON.stringify(o.hs));
   check(size, "H01", "numbers on the page use the same style", /4,566/.test(o.db), `hero says ${o.hs[0]}, form note says "${o.db}"`);
   check(size, "H01", "the ranked list shows 30 cars and the deal strip shows cars", o.rows === 30 && o.strip > 0, `${o.rows} rows, ${o.strip} deals`);
-  check(size, "H01", "only fonts and advert photos are asked from other sites", c.blocked.every(u => /^https:\/\/(fonts\.googleapis\.com|fonts\.gstatic\.com|images\.gumtree\.com\.au)\//.test(u)), [...new Set(c.blocked.map(u => new URL(u).host))].join(", "));
+  const okHost = ON ? /^https:\/\/(fonts\.googleapis\.com|fonts\.gstatic\.com|images\.gumtree\.com\.au)\// : /^https:\/\/(fonts\.googleapis\.com|fonts\.gstatic\.com)\//;
+  check(size, "H01", ON ? "only fonts and advert photos are asked from other sites" : "only fonts are asked from other sites", c.blocked.every(u => okHost.test(u)), [...new Set(c.blocked.map(u => new URL(u).host))].join(", "));
   await c.close();
 });
 await run("H02", async (size, opt) => { // price check, typical car
@@ -243,10 +247,22 @@ await run("H12", async (size, opt) => { // deal strip, photos
   const first = p.locator("#dlB button").first(); const label = await first.innerText(); await first.click(); await p.waitForTimeout(400);
   const v = await verdict(p); const ad = await p.evaluate(() => [...adRow.querySelectorAll("a")].map(a => [a.href, a.target, a.rel]));
   check(size, "H12", "tapping a deal opens its price check with a link to the advert", v.shown && /Great deal/.test(v.title) && ad.length >= 1 && ad.every(a => /^https:/.test(a[0]) && a[1] === "_blank" && /noopener/.test(a[2])), label.replace(/\s+/g, " ") + " => " + v.title + " " + JSON.stringify(ad));
-  const pics = await p.evaluate(async () => { const rows = SEED.filter(r => r.img && !/^https:/.test(r.img)); const out = []; for (const r of rows) { const w = carPic(r, true), i = w.querySelector("img"); if (!i) { out.push([r.img, "no picture drawn"]); continue; } i.loading = "eager"; document.body.append(w); await new Promise(res => { if (i.complete) res(); i.onload = i.onerror = res; }); if (!i.naturalWidth) out.push([r.img, "did not load"]); if (!i.alt) out.push([r.img, "no description"]); w.remove(); } return { n: rows.length, out }; });
-  check(size, "H12", "all 23 advert photos load and carry a description", pics.n === 23 && !pics.out.length, JSON.stringify(pics.out));
-  const hot = await p.evaluate(() => { const r = SEED.find(r => /^https:/.test(r.img)), i = carPic(r, false).querySelector("img"); return { src: i.src.slice(0, 40), ref: i.referrerPolicy }; });
-  check(size, "H12", "photos linked from Gumtree are asked for without telling Gumtree the page address", hot.ref === "no-referrer", JSON.stringify(hot));
+  if (ON) {
+    const pics = await p.evaluate(async () => { const rows = SEED.filter(r => r.img && !/^https:/.test(r.img)); const out = []; for (const r of rows) { const w = carPic(r, true), i = w.querySelector("img"); if (!i) { out.push([r.img, "no picture drawn"]); continue; } i.loading = "eager"; document.body.append(w); await new Promise(res => { if (i.complete) res(); i.onload = i.onerror = res; }); if (!i.naturalWidth) out.push([r.img, "did not load"]); if (!i.alt) out.push([r.img, "no description"]); w.remove(); } return { n: rows.length, out }; });
+    check(size, "H12", "all 23 advert photos load and carry a description", pics.n === 23 && !pics.out.length, JSON.stringify(pics.out));
+    const hot = await p.evaluate(() => { const r = SEED.find(r => /^https:/.test(r.img)), i = carPic(r, false).querySelector("img"); return { src: i.src.slice(0, 40), ref: i.referrerPolicy }; });
+    check(size, "H12", "photos linked from Gumtree are asked for without telling Gumtree the page address", hot.ref === "no-referrer", JSON.stringify(hot));
+  } else {
+    const d = await p.evaluate(() => { const bad = [], shapes = new Set(); for (const r of SEED) for (const big of [true, false]) { const w = carPic(r, big), path = w.querySelector("svg path"); if (w.querySelector("img") || !path) bad.push([r.y, r.mk, r.md, big]); else shapes.add(path.getAttribute("d")); if (!big && !!r.img !== !!w.querySelector(".pcap")) bad.push([r.y, r.mk, r.md, "caption"]); } return { n: bad.length, bad: bad.slice(0, 5), shapes: shapes.size }; });
+    check(size, "H12", "every car shows a drawing, never a photo, and says when the ad has one", !d.n && d.shapes === 4, JSON.stringify(d));
+    const note = await p.evaluate(() => ({ note: vPic.innerText, img: vPic.querySelectorAll("img").length, svg: !!vPic.querySelector("svg") }));
+    check(size, "H12", "the opened deal says that the photo is turned off", /photos are turned off here/.test(note.note) && !note.img && note.svg, JSON.stringify(note));
+    await p.evaluate(() => { document.getElementById("rFilt").open = true; }); const lab = await p.evaluate(() => document.querySelector('[data-t="rPic"]').textContent);
+    check(size, "H12", "the photo filter says what it now does", lab === "Only cars with a photo in the ad", lab);
+    await p.evaluate(async () => { for (let y = 0; y < document.body.scrollHeight; y += 600) { scrollTo(0, y); await new Promise(r => setTimeout(r, 40)); } });
+    const asked = c.blocked.filter(u => !/^https:\/\/fonts\.g/.test(u)).concat(S.log.filter(l => /^\/img\//.test(l[1])).map(l => l[1]));
+    check(size, "H12", "no advert photo is asked for, from this site or any other", !asked.length, asked.slice(0, 3).join(", "));
+  }
   clean(size, "H12", p, "deals and photos"); await noSide(size, "H12", p, "an opened deal"); await c.close();
 });
 await run("H13", async (size, opt) => { // dark mode, storage switched off, keyboard
@@ -334,6 +350,19 @@ await run("I02", async (size, opt) => { // a bad car, a second car, compare, rem
     check(size, "I02", "the comparison puts the clean car first and marks the best values", /2015 Mazda CX-5 is your best choice|Best so far: 2015 Mazda CX-5/.test(t) && /Best/.test(t) && !/\bNaN\b|undefined|\bnull\b/.test(t), t.slice(0, 200).replace(/\n+/g, " / "));
     await noSide(size, "I02", p, "comparison"); }
   clean(size, "I02", p, "two cars and compare"); await c.close();
+});
+await run("I05", async (size, opt) => { // the guide's own example photos (Wikimedia Commons), on or off
+  const c = await newCtx(opt), p = await open(c, "/inspect.html");
+  const keys = await p.evaluate(() => Object.fromEntries(Object.entries(REAL).map(([id, o]) => [id, Object.keys(o)]))), r = { tried: 0, shown: 0, credit: 0, drawn: 0, bad: [] };
+  await startCar(p, "2012 Toyota Corolla"); await p.locator("button[data-go=hub]").last().click(); await p.waitForTimeout(250);
+  await p.locator("#app button[data-go=step][data-step=ready]").first().click(); await p.waitForTimeout(200);
+  for (let i = 0; i < 80; i++) { const s = await st(p); if (s.v !== "step") break;
+    for (const k of keys[s.step] || []) { const t = p.locator(`#app [data-tile="${k}"]`); r.tried++; if (await t.locator("svg").count()) r.drawn++; await t.click(); await p.waitForTimeout(80);
+      const o = await p.evaluate(async () => { const f = [...document.querySelectorAll("#app figure.real")]; let ok = 0; for (const x of f) { const i = x.querySelector("img"); await i.decode().catch(() => {}); if (i.naturalWidth) ok++; } const empty = [...document.querySelectorAll("#app .why")].some(w => !w.textContent.replace(w.querySelector("b")?.textContent || "", "").trim()); return { n: f.length, ok, credit: f.filter(x => /^Photo: .+, .+, Wikimedia Commons$/.test(x.querySelector("small").textContent)).length, empty }; });
+      if (o.ok !== o.n || o.empty) r.bad.push(s.step + k); r.shown += o.n; r.credit += o.credit; await t.click(); await p.waitForTimeout(40); }
+    await p.locator("#app [data-nav='1']").first().click(); await p.waitForTimeout(60); }
+  check(size, "I05", ON ? "all 16 example photos show, each with its author and source" : "no example photo shows, and every step still has its own drawing", r.tried === 16 && r.drawn === 16 && !r.bad.length && (ON ? r.shown === 16 && r.credit === 16 : r.shown === 0), JSON.stringify(r));
+  clean(size, "I05", p, "example photos"); await c.close();
 });
 await run("I03", async (size, opt) => { // VIN typed, car sent from the home page, odd text, scan report
   const c = await newCtx(opt), p = await open(c, "/inspect.html#" + new URLSearchParams({ car: "Toyota HiLux 2014", mkt: "Toyota|HiLux", year: "2014", km: "200000", trim: "SR5", vin: "", price: "20000", gear: "M", fuel: "D" }));
