@@ -1,3 +1,6 @@
 # Not part of the website: keep the tests out of the deployment.
 tests/
 .gitignore
+
+# Advert photos are off (photos.js), so the copied files stay out of the website. Delete the next line to turn them on.
+img/
