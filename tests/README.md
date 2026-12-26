@@ -29,7 +29,7 @@ Needs Playwright and Chrome on the computer. The script looks for Playwright in 
 (`tests/server.mjs`, which behaves like Vercel: `/` is `index.html`, unknown paths 404) and blocks every address
 outside it, so a check also fails if a page asks another site for anything other than fonts and advert photos.
 
-Scenarios: H01 to H13 the home page (price check, gearbox and fuel, odd input, saved checks, deal groups, filters,
+Scenarios: Z01 the accessibility points fixed on 26 Dec 2026, H01 to H13 the home page (price check, gearbox and fuel, odd input, saved checks, deal groups, filters,
 sorting, whole-list sums, search circle, Arabic, deal strip, dark mode and keyboard), I01 to I05 the inspection guide
 (clean car, bad car and comparison, VIN typed and sent from the price check, VIN read from a photo, example photos), A01 the app page,
 O01 and O02 no signal after a first visit.

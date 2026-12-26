@@ -155,7 +155,7 @@ th{font-size:14px;color:var(--mute);font-weight:600;border-bottom:2px solid var(
  .bar0{padding-block:12px}.bar0 img{width:42px;height:42px}.lang button{padding:0 13px}
  .hero{grid-template-columns:minmax(0,1fr);gap:4px;padding-top:4px}
  .ht{padding-bottom:0}.head h1{font-size:clamp(34px,10.4vw,46px)}
- .head p{font-size:16px;margin-top:10px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+ .head p{font-size:16px;margin-top:10px;line-height:1.4}
  .hnav{margin-top:16px;gap:8px}.hnav a{padding:12px 18px}
  .car{width:106%;margin:0 -3% -6%}
  .road{padding:38px 12px 18px}.road::before{top:18px}
@@ -321,6 +321,10 @@ th{background:#17181c;color:#fff;border:0;padding:14px 10px}td{padding:12px 10px
 @media (min-width:900px){.zg{grid-template-columns:1fr 1fr;align-items:start}.zcol{display:grid;gap:18px}}
 @media (max-width:899px){.zcol{display:contents}#zcP{order:1}#zcO{order:2}#zcF{order:3}#zcC{order:4}#zcV{order:5}#zcQ{order:6}}
 @media (max-width:760px){.zc{padding:16px 14px}}
+/* after Zara Ahmed's phone-size and accessibility check, 26 Dec 2026 */
+.foot a{color:#ff8a4c}
+#rBox .tbl th button{min-height:28px}
+@media (max-width:760px){html{scroll-padding-bottom:90px}.lang button{min-height:44px}}
 </style>
 <link rel="icon" href="logo.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icon-180.png"><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="بلية"><meta name="theme-color" content="#ff6f26"></head>
 <body>
@@ -346,6 +350,7 @@ th{background:#17181c;color:#fff;border:0;padding:14px 10px}td{padding:12px 10px
  </svg></div>
  <div class="road"><div class="hstats"><div><b id="hs1">–</b><span data-t="hs1">cars checked</span></div><div><b id="hs2">–</b><span data-t="hs2">great deals now</span></div><div><b id="hs3">–</b><span data-t="hs3">same car on 2 sites</span></div></div></div>
 </header>
+<main class="wrap" style="display:contents">
 
 <section class="deals hide" id="dBox"><h2 data-t="dsH">Great deals right now</h2><p data-t="dsP">Low-kilometre cars priced well under similar ones. Tap one for its full check.</p><div class="dl" id="dlB"></div></section>
 
@@ -524,6 +529,7 @@ th{background:#17181c;color:#fff;border:0;padding:14px 10px}td{padding:12px 10px
  <ul id="sl"></ul>
 </section>
 
+</main>
 <footer class="foot"><p><a href="inspect.html" data-insp data-t="insF">Car inspection guide: what to check when you see the car</a></p><p id="gaFoot"><a href="app.html" data-t="gaF">Get Belya as an app on your phone or computer</a></p><p class="note sitenote" id="siteNote" data-t="siteNote">Snap a car and the web price search work in the Claude app version. Saved checks on this website stay on this phone only.</p>
 <p class="note" data-t="foot">Prices are asking prices from carsales, Gumtree, Cars24 and Facebook Marketplace collected 21 to 26 December 2026 (live adverts on those days), plus anything added from the web search. A guide, not a valuation. Research only: nothing is bought or sent from this page.</p></footer>
 </div>
@@ -1016,7 +1022,7 @@ function rvRender(){
   const tb=$('rTb');tb.innerHTML='';const show=a.slice(0,RV.n);
   show.forEach(r=>{const pc=rvPct(r);const tr=document.createElement('tr');tr.tabIndex=0;
     const cells=[r.y+' '+r.mk+' '+r.md+(r.b?' '+r.b:'')+(r.g==='M'?' \u00b7 '+l.manual:'')+(r.f==='D'?' \u00b7 '+l.diesel:r.f==='H'?' \u00b7 '+l.hybrid:''),fmt(r.km),money(r.p),pc===null?'\u2014':(pc<0?'\u2212':'+')+Math.abs(Math.round(pc*100))+'%','@@BAND',l[r.s]||r.s,ageTxt(r,l)+(others(r).length?' \u00b7 '+l.alsoN.replace('{n}',others(r).length):''),(r.loc?r.loc+', ':'')+(r.st||'')+(AREA.d?(()=>{const x=rowKm(r);return x?' \u00b7 '+(x.exact?'':'~')+Math.round(x.k)+' '+l.kmU:''})():'')+' \u00b7 '+(SRCN[r.src]||r.src)];
-    cells.push('@@AD');cells.forEach((v,i)=>{const td=document.createElement('td');if(v==='@@AD'){const u=adUrl(r);if(u){const a=document.createElement('a');a.href=u;a.target='_blank';a.rel='noopener';a.textContent=l.openAd;a.addEventListener('click',e=>e.stopPropagation());td.append(a)}tr.append(td);return}if(i===0){const pi=carPic(r,false),k=rankOf(r);if(k){const g=document.createElement('span');g.className='rkb '+rkCls(k.s);g.textContent=k.s;g.title=l.rkT+' '+k.s+'/100';g.setAttribute('aria-label',g.title);pi.append(g)}td.append(pi);const sp=document.createElement('span');sp.textContent=v;td.append(sp);td.style.whiteSpace='normal';tr.append(td);return}if(v==='@@BAND'){const bb=band(r.s==='a'?'bid':pc,r.km);const d=document.createElement('span');d.className='dot d-'+bb;d.style.cssText='display:inline-block;width:9px;height:9px;border-radius:50%;margin-inline-end:6px';td.append(d,document.createTextNode(l[BANDS[bb].k].split(':')[0]+(RKP.has(r)?' \u00b7 '+l.rkNo1.replace('{n}',fmt(RKP.get(r))):'')));tr.append(td);return}td.textContent=v;if(i>0&&i<4)td.className='num';if(i===2){const w=wasP(r);if(w){const ws=document.createElement('span');ws.className='was';ws.textContent=money(w);td.append(ws)}}if(i===0)td.style.whiteSpace='normal';if(i===3){const q=document.createElement('span');q.textContent=v;td.textContent='';td.append(q)}if(i===3&&pc!==null)td.className='num '+(pc<=-.35?'vs-b':pc<=-.15?'vs-w':pc<=-.05?'vs-g':pc>=.15?'vs-b':'');tr.append(td)});
+    cells.push('@@AD');cells.forEach((v,i)=>{const td=document.createElement('td');if(v==='@@AD'){const u=adUrl(r);if(u){const a=document.createElement('a');a.href=u;a.target='_blank';a.rel='noopener';a.textContent=l.openAd;a.addEventListener('click',e=>e.stopPropagation());td.append(a)}tr.append(td);return}if(i===0){const pi=carPic(r,false),k=rankOf(r);if(k){const g=document.createElement('span');g.className='rkb '+rkCls(k.s);g.textContent=k.s;g.title=l.rkT+' '+k.s+'/100';g.setAttribute('role','img');g.setAttribute('aria-label',g.title);pi.append(g)}td.append(pi);const sp=document.createElement('span');sp.textContent=v;td.append(sp);td.style.whiteSpace='normal';tr.append(td);return}if(v==='@@BAND'){const bb=band(r.s==='a'?'bid':pc,r.km);const d=document.createElement('span');d.className='dot d-'+bb;d.style.cssText='display:inline-block;width:9px;height:9px;border-radius:50%;margin-inline-end:6px';td.append(d,document.createTextNode(l[BANDS[bb].k].split(':')[0]+(RKP.has(r)?' \u00b7 '+l.rkNo1.replace('{n}',fmt(RKP.get(r))):'')));tr.append(td);return}td.textContent=v;if(i>0&&i<4)td.className='num';if(i===2){const w=wasP(r);if(w){const ws=document.createElement('span');ws.className='was';ws.textContent=money(w);td.append(ws)}}if(i===0)td.style.whiteSpace='normal';if(i===3){const q=document.createElement('span');q.textContent=v;td.textContent='';td.append(q)}if(i===3&&pc!==null)td.className='num '+(pc<=-.35?'vs-b':pc<=-.15?'vs-w':pc<=-.05?'vs-g':pc>=.15?'vs-b':'');tr.append(td)});
     const go=()=>openCar(r);
     [...tr.children].forEach((td,i)=>{td.classList.add('c'+i)});tr.children[1]&&tr.children[1].setAttribute('data-l',l.tK);tr.children[5]&&tr.children[5].setAttribute('data-l',l.tS);tr.children[6]&&tr.children[6].setAttribute('data-l',l.tOn);
     tr.addEventListener('click',go);tr.addEventListener('keydown',e=>{if(e.key==='Enter')go()});tb.append(tr)});
