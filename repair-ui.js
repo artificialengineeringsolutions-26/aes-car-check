@@ -57,7 +57,8 @@ function open(k){OPEN=k;CALM='';FINE=[];drawCalc();drawFav();const h=$('rcH');if
 const sums=r=>({nw:R.total(r.lines,D.own,r.a,r.rate,'nw'),wr:R.total(r.lines,D.own,r.a,r.rate,'wr')});
 const pair=(a,b,l,n)=>{const d=E('div','rsum'+(n||''));[[l.rcNew,a],[l.rcWr,b]].forEach(([t,x])=>{const c=E('div');c.append(E('span','',t),E('b',x?'':'no',x?range(x,l):l.rcNoWr));d.append(c)});return d};
 let refresh=[];const update=()=>{const r=rec();if(!r)return;touch(r);refresh.forEach(f=>f());favSoon()};
-let favT=0;const favSoon=()=>{clearTimeout(favT);favT=setTimeout(drawFav,250)};
+/* after typing in the calculator only the cards are drawn again, never the forms below them: a redraw there could swallow a tap */
+let favT=0;const favSoon=()=>{clearTimeout(favT);favT=setTimeout(()=>{const o=$('fvCards');if(o)o.replaceWith(cards(L()))},250)};
 const again=()=>{const y=scrollY;touch(rec());drawCalc();scrollTo({top:y,behavior:'instant'});drawFav()};
 function lineCard(r,x,l){
   const f=look(x.f),c=E('article','rl');c.dataset.f=x.f;const h=E('h4','',nameOf(x)),v=E('span','vg',l.rcVague);h.append(v);c.append(h);if(x.txt.length)c.append(E('p','note',l.rcSays+' '+x.txt.join(' / ')));
@@ -134,13 +135,15 @@ function favCard(k,r,l,end){
   const ac=E('div','auacts'),b=B('btn',l.fvCalc,()=>open(k));b.dataset.open=k;ac.append(b,A('btn ghost',l.auOpen,aucUrl(a)));if(end)ac.append(B('btn ghost rc',r.keep?l.fvUnkeep:l.fvKeep,()=>{r.keep=!r.keep;if(!r.keep)r.seen=now();touch(r);drawFav()}));
   ac.append(B('btn ghost rc',l.fvUn,()=>drop(k)));c.append(ac);return c}
 let fvOpen={};
-function drawFav(){
-  const h=$('fvIn'),l=L(),y=document.activeElement;if(h.contains(y)&&/^(INPUT|TEXTAREA)$/.test(y.tagName)&&y.type!=='file'&&y.value)return;
-  h.innerHTML='';const no=E('p','fvmsg'+(canSave?' hide':''),l.fvNoSave);no.id='fvNo';h.append(no);
-  const m=E('div','fvmsg');m.id='fvM';m.setAttribute('role','status');if(MSG){m.append(E('span','',MSG.t()));if(MSG.undo)m.append(B('rlk',l.fvUndo,MSG.undo))}h.append(m);
+function cards(l){const h=E('div');h.id='fvCards';
   const all=Object.entries(D.fav).sort((p,q)=>q[1].t-p[1].t),end=all.filter(([,r])=>R.isEnded(r,W,now())),live=all.filter(([,r])=>!R.isEnded(r,W,now()));
   const u=E('div','aul');u.id='fvL';if(live.length)live.forEach(([k,r])=>u.append(favCard(k,r,l,false)));h.append(live.length?u:E('p','note',l.fvEmpty));
   if(end.length){const e=E('div','aul');e.id='fvE';end.forEach(([k,r])=>e.append(favCard(k,r,l,true)));h.append(E('h3','',l.fvEndH),E('p','note',l.fvEndL),e)}
+  return h}
+function drawFav(){
+  const h=$('fvIn'),l=L(),y=document.activeElement;if(h.contains(y)&&/^(INPUT|TEXTAREA)$/.test(y.tagName)&&y.type!=='file'&&y.value)return;
+  h.innerHTML='';const no=E('p','fvmsg'+(canSave?' hide':''),l.fvNoSave);no.id='fvNo';h.append(no);
+  const m=E('div','fvmsg');m.id='fvM';m.setAttribute('role','status');if(MSG){m.append(E('span','',MSG.t()));if(MSG.undo)m.append(B('rlk',l.fvUndo,MSG.undo))}h.append(m,cards(l));
   const det=(id,t,note)=>{const d=E('details','how');d.id=id;d.open=!!fvOpen[id];d.addEventListener('toggle',()=>{if(d.isConnected)fvOpen[id]=d.open});d.append(E('summary','',t),E('p','note',note));h.append(d);return d};
   drawMech(det('mcBox',l.mcT,l.mcL),l);
   const b=det('bkBox',l.fvBk,l.fvBkL),row=E('div','row'),fl=E('label','btn ghost rfile',l.fvIm),fi=E('input');fi.type='file';fi.id='fvFi';fi.accept='.json,application/json';fi.addEventListener('change',async()=>{const f=fi.files[0];fi.value='';if(!f)return;const o=f.size<5e6?R.importInto(D,await f.text().catch(()=>'')):null;MSG=o?{t:()=>L().fvImOk.replace('{a}',o.add).replace('{u}',o.upd).replace('{s}',o.same).replace('{m}',o.mech)}:{t:()=>L().fvImBad};if(o){sync();store()}drawFav();if(o){drawCalc();aucRender()}});fl.append(fi);
