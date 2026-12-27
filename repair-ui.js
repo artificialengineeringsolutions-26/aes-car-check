@@ -8,7 +8,10 @@ if(first.bad)MSG={t:()=>L().fvBadSt};
 const E=zEl,ar=()=>S.lang==='ar',nm=x=>ar()?x.ar||x.en:x.en||x.ar,car=a=>a.y+' '+a.mk+' '+a.md+(a.b?' '+a.b:'');
 const B=(cl,tx,fn)=>{const b=E('button',cl,tx);b.type='button';b.addEventListener('click',fn);return b};
 const A=(cl,tx,h)=>{const a=E('a',cl,tx);a.href=h;a.target='_blank';a.rel='noopener noreferrer';return a};
-const store=()=>{canSave=R.save(D);const n=$('fvNo');if(n)n.classList.toggle('hide',canSave);const m=$('rcNo');if(m)m.classList.toggle('hide',canSave)};
+/* Before anything is saved, what another tab saved since is brought in, so that neither tab writes over the other. */
+let LAST=null,PEND=false;try{LAST=localStorage.getItem(R.KEY)}catch(_){}
+function absorb(){let raw=null;try{raw=localStorage.getItem(R.KEY)}catch(_){return false}if(!raw||raw===LAST)return false;const read=s=>{try{return R.clean(JSON.parse(s))}catch(_){return null}},t=read(raw);if(!t)return false;R.join(D,read(LAST||'{}'),t);LAST=raw;return true}
+const store=()=>{if(absorb()&&OPEN){PEND=true;tellTab()}canSave=R.save(D);if(canSave)LAST=R.pack(D);const n=$('fvNo');if(n)n.classList.toggle('hide',canSave);const m=$('rcNo');if(m)m.classList.toggle('hide',canSave)};
 const touch=r=>{r.t=now();store()};
 const bne=(ms,o)=>new Date(ms).toLocaleString(ar()?'ar-EG':'en-AU',{timeZone:'Australia/Brisbane',...o}),dayT=ms=>bne(ms,{weekday:'short',day:'numeric',month:'short',year:'numeric'}),timeT=ms=>dayT(ms)+(ar()?'، ':', ')+bne(ms,{hour:'numeric',minute:'2-digit'});
 /* in Arabic the figures keep their own left-to-right order */
@@ -68,6 +71,7 @@ const rec=()=>D.fav[OPEN]||null;
 function open(k){OPEN=k;CALM='';FINE=[];drawCalc();drawFav();const h=$('rcH');if(h){h.focus({preventScroll:true});$('rcBox').scrollIntoView({block:'start',behavior:'smooth'})}}
 const sums=r=>({nw:R.total(r.lines,D.own,r.a,r.rate,'nw'),wr:R.total(r.lines,D.own,r.a,r.rate,'wr')});
 const pair=(a,b,l,n)=>{const d=E('div','rsum'+(n||''));[[l.rcNew,a],[l.rcWr,b]].forEach(([t,x])=>{const c=E('div');c.append(E('span','',t),E('b',x?'':'no',x?range(x,l):l.rcNoWr));d.append(c)});return d};
+const tellTab=()=>{const m=$('rcM');if(m)m.textContent=L().fvOther};
 let refresh=[];const update=()=>{const r=rec();if(!r)return;touch(r);refresh.forEach(f=>f());favSoon()};
 /* after typing in the calculator only the cards are drawn again, never the forms below them: a redraw there could swallow a tap */
 let favT=0;const favSoon=()=>{clearTimeout(favT);favT=setTimeout(()=>{const o=$('fvCards');if(o)o.replaceWith(cards(L()))},250)};
@@ -106,7 +110,7 @@ async function loadFile(f,ta,msg,r){
 /* in English: it goes to the mechanic */
 function askMech(r){const a=r.a,g=a.g==='M'?'manual':'automatic',fu={P:'petrol',D:'diesel',H:'hybrid',E:'electric'}[a.f];
   return'Hello, could you please give me a price for this work?\n\nCar: '+car(a)+', '+fu+', '+g+', '+fmt(a.km)+' km\n\nWork:\n'+(r.lines.length?r.lines.map((x,i)=>{const f=look(x.f),p=R.partsOf(x,f).filter(z=>z.q>0&&(z.en||z.ar));return(i+1)+'. '+(f?f.en:x.txt[0]||x.f)+(R.cnt(x)>1&&f&&f.per?' x '+R.cnt(x):'')+(x.txt.length?'\n   The report says: "'+x.txt.join('; ')+'"':'')+(p.length?'\n   Parts I expect: '+p.map(z=>(z.en||z.ar)+(z.q!==1?' x '+z.q:'')).join(', '):'')+(R.isVague(x,f)?'\n   The report is not clear about this. What would you charge to look at it first?':'')}).join('\n'):'(no work listed yet)')+'\n\nFor each job, please tell me:\n- your price for the work, or the hours and your hourly rate\n- the price if you supply the parts\n- whether you will fit new or used parts that I bring\n\nThank you.'}
-function drawCalc(){
+function drawCalc(){PEND=false;
   const h=$('rcBox'),r=rec(),l=L();refresh=[];h.classList.toggle('hide',!r);h.innerHTML='';if(!r)return;const a=r.a;
   const top=E('div','rch'),t=E('h2','',l.rcT+': '+car(a));t.id='rcH';t.tabIndex=-1;top.append(t,B('btn ghost',l.rcClose,()=>{const k=OPEN;OPEN='';drawCalc();$('fvBox').scrollIntoView({block:'start'});const b=[...document.querySelectorAll('#fvIn [data-open]')].find(x=>x.dataset.open===k);if(b)b.focus()}));h.append(top);
   h.append(E('p','sub',fmt(a.km)+' '+l.kmU+' \u00b7 '+AUHN[a.src]+' \u00b7 '+whenLine(a,l,r)[0]),E('p','rqg',l.rqGuide),E('p','note',l.rcLead));const no=E('p','fvmsg'+(canSave?' hide':''),l.fvNoSave);no.id='rcNo';h.append(no);
@@ -173,10 +177,13 @@ function drawMech(d,l){
 
 function render(){pricedLeft();drawCalc();drawFav()}
 /* another tab changed the list; or a minute has passed and an auction may have ended */
-/* while a box here is in use, the open car stays as it is on this page, so nothing closes under the user's fingers */
-addEventListener('storage',e=>{if(e.key!==R.KEY)return;const mine=OPEN&&D.fav[OPEN],busy=mine&&$('rcBox').contains(document.activeElement)&&/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);D=R.load().d;
-  if(busy){const o=D.fav[OPEN];if(o&&JSON.stringify(o)!==JSON.stringify(mine)){const m=$('rcM');if(m)m.textContent=L().fvOther}D.fav[OPEN]=mine;const c=$('fvCards');if(c)c.replaceWith(cards(L()));return aucRender()}
-  if(OPEN&&!D.fav[OPEN])OPEN='';render();aucRender()});
+/* another tab saved something: it is added here. While a box is in use nothing is drawn again under the user's fingers; that waits until the box is left. */
+const inUse=()=>OPEN&&$('rcBox').contains(document.activeElement)&&/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);
+addEventListener('storage',e=>{if(e.key!==R.KEY)return;const was=OPEN?JSON.stringify(D.fav[OPEN]):'';if(!e.newValue){D=R.load().d;LAST=null;if(OPEN&&!D.fav[OPEN])OPEN=''}else if(!absorb())return;
+  if(OPEN&&!D.fav[OPEN]){OPEN='';drawCalc()}
+  if(inUse()){if(JSON.stringify(D.fav[OPEN])!==was){PEND=true;refresh.forEach(f=>f());tellTab()}const c=$('fvCards');if(c)c.replaceWith(cards(L()));return aucRender()}
+  render();if(OPEN&&JSON.stringify(D.fav[OPEN])!==was)tellTab();aucRender()});
+$('rcBox').addEventListener('focusout',()=>setTimeout(()=>{if(PEND&&OPEN&&!inUse()){PEND=false;const y=scrollY;drawCalc();scrollTo({top:y,behavior:'instant'});tellTab()}},200));
 let last='';const sign=()=>endedN()+'|'+Object.values(D.fav).map(r=>+R.isEnded(r,W,now())).join('');
 function tick(){sync();const s=sign();if(s===last)return;last=s;pricedLeft();drawFav();aucRender()}
 $('auOp').addEventListener('change',()=>{AU.n=24;aucRender()});$('auPr').addEventListener('change',()=>{autoPr=false;aucRender()});

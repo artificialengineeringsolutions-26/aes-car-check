@@ -1,7 +1,7 @@
 // The repair calculator without a browser: report reader, sums, saving, export and import, ended auctions. Run: node --test
 // Every report here is invented, written in the style of a condition report. No real person, business or car.
 import test from "node:test"; import assert from "node:assert/strict"; import fs from "node:fs"; import path from "node:path"; import vm from "node:vm"; import { fileURLToPath } from "node:url";
-import { NAMED, MORE } from "./report-lines.mjs";
+import { NAMED, MORE } from "./report-lines.mjs"; import { noLists, AFTER, HEADS } from "./no-lists.mjs";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), ".."), text = f => fs.readFileSync(path.join(root, f), "utf8");
 function boot(keep = {}) {
   const localStorage = { getItem: k => k in keep ? keep[k] : null, setItem: (k, v) => { keep[k] = String(v); } };
@@ -54,6 +54,19 @@ test("a fault the user adds is found in the next report", () => { const own = [{
 const where = (t, k) => { const o = R.read(t), h = [...o.hits].map(x => x.f); return k === "safe" ? !h.length : ["fine", "done", "left"].includes(k) ? !h.length && o[k].length > 0 : h.includes(k); };
 for (const [t, k] of NAMED) test(`line from the review: ${JSON.stringify(t)} is ${k}`, () => assert.ok(where(t, k), JSON.stringify(R.read(t))));
 test(`${MORE.length} more invented lines, sentences and forms, English and Arabic`, () => { assert.ok(MORE.length > 150); assert.deepEqual(MORE.filter(([t, k]) => !where(t, k)).map(([t, k]) => [t, k, JSON.stringify(R.read(t))]), []); });
+test("one no covers a whole list: no fault in any generated list, and what is unclear is handed over whole", () => {
+  const all = noLists(), wrong = [], cut = []; assert.ok(all.length > 40000, String(all.length)); let left = 0;
+  for (const t of all) { const o = R.read(t); if (o.hits.length || !(o.left.length + o.fine.length) || o.done.length) wrong.push(t); if (o.left.length) { left++; if (o.left.length > 1 || o.left[0] !== t) cut.push(t); } }
+  assert.deepEqual(wrong.slice(0, 10), [], wrong.length + " wrong"); assert.deepEqual(cut.slice(0, 5), []); assert.ok(left < all.length * .05, left + " of " + all.length + " left to the user");
+});
+test("a real fault after a no list is found, and nothing else on the line", () => { for (const h of HEADS) for (const [a, f] of AFTER) for (const s of [", ", " but ", ". ", "; ", " and "]) assert.equal([...R.read(h + s + a).hits].map(x => x.f).join(), f, h + s + a); });
+test("place by hand carries the whole line", () => { for (const t of ["No rust except rear arches", "No leaks other than rocker cover", "No rust, engine noise", "Front guard, roof racks absent, some odd thing", "Tyres good, tow hook absent", "Rust, hail: none", "No oil leaks and engine noise", "لا يوجد صدأ إلا في الأبواب", "Second key: no"]) assert.deepEqual(J(R.read(t).left), [t]); });
+test("two tabs: what each one changed is kept", () => {
+  const A = J(favOf()), b = J(A), t = J(A); A.lines[0].parts[0].nw = 1115; t.note = "from the other tab"; t.lines.push({ ...J(A.lines[0]), id: "l2", f: "bat" }); const line = A.lines[0]; R.join(A, b, t);
+  assert.deepEqual([A.lines[0].parts[0].nw, A.note, A.lines.length, A.lines[0] === line], [1115, "from the other tab", 2, true]);
+  const d = { fav: { x: J(b), y: J(b) }, mech: [] }, was = J(d), other = J(d); delete other.fav.x; other.mech.push({ id: "m1", name: "S" }); d.fav.y.note = "mine"; R.join(d, was, other); assert.deepEqual([Object.keys(d.fav).join(), d.fav.y.note, d.mech.length], ["y", "mine", 1]);
+  const e = { fav: { x: J(b) } }, w2 = J(e), o2 = J(e); e.fav.x.note = "typed here"; delete o2.fav.x; R.join(e, w2, o2); assert.equal(e.fav.x.note, "typed here", "a car removed in one tab but changed in the other stays");
+});
 test("a clean form gives no fault and no price, in both languages", () => {
   for (const t of ["Hail: no\nRust: none\nStructural damage: nil\nAccident damage: no\nSmoke: none\nOil leaks: nil\nWarning lights: none\nEngine noise: no", "برد: لا\nالصدأ: لا يوجد\nحادث: لا\nدخان: لا\nتسريب زيت: لا يوجد\nصوت في المحرك: لا", "Hail\tNo\nRust\tNo\nSmoke\tNo", "Hail | No | Rust | None | Smoke | N/A", "Hail\nNo\nRust\nNone"]) { const o = R.read(t); assert.equal(o.hits.length, 0, JSON.stringify(o)); assert.equal(o.left.length, 0, JSON.stringify(o.left)); }
 });

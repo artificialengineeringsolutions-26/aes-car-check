@@ -1073,6 +1073,8 @@ $('rMk').addEventListener('change',()=>{$('rMd').value='';rvOpts();rvGo()});
 ['rYf','rYt','rKm','rPr'].forEach(i=>$(i).addEventListener('input',rvGo));
 document.querySelectorAll('#rBox th[data-s] button').forEach(b=>b.addEventListener('click',()=>sortTap(SORTS[+b.parentNode.dataset.s])));
 $('rMore').addEventListener('click',()=>{RV.n+=30;rvRender()});
+/* no car in the public list has a registration result, so every choice but "Any" would list 0 cars: the filter shows only when there is one */
+if(!SEED.some(r=>r.rg))$('rRg').closest('label').classList.add('hide');
 $('rReset').addEventListener('click',()=>{RV.band='';['rYf','rYt','rKm','rPr'].forEach(i=>$(i).value='');['rGb','rFu','rSe','rSt2','rMk','rMd','rAge','rRg'].forEach(i=>$(i).value='');$('rDup').checked=false;$('rCut').checked=false;$('rVin').checked=false;$('rTy').value='all';$('rSort').value='rank';rvOpts();RV.n=30;rvRender()});
 /* Get the app: the website offers it; the Claude app version links to the website's page */
 (function(){

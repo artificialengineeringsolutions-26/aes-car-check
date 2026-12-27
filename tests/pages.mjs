@@ -166,7 +166,10 @@ await run("H07", async (size, opt) => { // filters, checked against a separate c
   const c = await newCtx(opt), p = await open(c, "/");
   if (size === "phone") await p.evaluate(() => { rFilt.open = true; });
   await p.evaluate(() => { rFilt.open = true; });
-  const set = async o => { for (const [k, v] of Object.entries(o)) { const sel = "#" + k; const tag = await p.evaluate(s => { const e = document.querySelector(s); return e.tagName + ":" + e.type; }, sel); if (tag.startsWith("SELECT")) await p.selectOption(sel, v); else if (/checkbox/.test(tag)) await p.setChecked(sel, v); else { await p.fill(sel, String(v)); await p.dispatchEvent(sel, "change"); } } await p.waitForTimeout(250); };
+  const set = async o => { for (const [k, v] of Object.entries(o)) { const sel = "#" + k; const tag = await p.evaluate(s => { const e = document.querySelector(s); return e.tagName + ":" + e.type; }, sel); if (tag.startsWith("SELECT")) await p.selectOption(sel, v); else if (/checkbox/.test(tag)) await p.setChecked(sel, v); else { await p.fill(sel, String(v)); await p.dispatchEvent(sel, "change"); } } };
+  /* the page draws the list a moment after the last change. No fixed wait: a mark is put on the drawn list, and the test goes on when a new one is there. */
+  const mark = () => p.evaluate(() => { rChips.children[0].dataset.old = "1"; }), drawn = () => p.waitForFunction(() => rChips.children[0] && !rChips.children[0].dataset.old, null, { timeout: 30000 });
+  const settle = want => p.waitForFunction(w => +rChips.children[0].textContent.match(/\(([\d,]+)\)/)[1].replace(/,/g, "") === w, want, { timeout: 30000 }).catch(() => {});
   const shown = () => p.evaluate(() => ({ all: +rChips.children[0].textContent.match(/\(([\d,]+)\)/)[1].replace(/,/g, ""), rows: rTb.rows.length }));
   const count = f => p.evaluate(f => SEED.filter(r => r.km > 0 || r.kq).filter(new Function("r", "return " + f)).length, f);
   const cases = [
@@ -183,16 +186,16 @@ await run("H07", async (size, opt) => { // filters, checked against a separate c
     [{ rDup: false, rYf: 2030 }, `r.y>=2030`],
   ];
   await set({ rYf: "", rYt: "", rKm: "", rPr: "" });
-  for (const [o, f] of cases) { await set(o); const s = await shown(), want = await count(f); check(size, "H07", `filter ${JSON.stringify(o)} lists ${want} cars`, s.all === want && s.rows === Math.min(30, want), `page shows ${s.all} (${s.rows} rows), the car list has ${want}`); }
+  for (const [o, f] of cases) { await set(o); const want = await count(f); await settle(want); const s = await shown(); check(size, "H07", `filter ${JSON.stringify(o)} lists ${want} cars`, s.all === want && s.rows === Math.min(30, want), `page shows ${s.all} (${s.rows} rows), the car list has ${want}`); }
   check(size, "H07", "no car matching says so, without an error", /0/.test(await p.evaluate(() => rSum.innerText)) && !p.errs.length, await p.evaluate(() => rSum.innerText + " | " + rCnt.textContent));
-  await p.click("#rReset"); await p.waitForTimeout(250);
+  await p.click("#rReset"); await settle(CARS);
   const d = await p.evaluate(() => ({ yf: rYf.value, yt: rYt.value, km: rKm.value, pr: rPr.value, mk: rMk.value, all: rChips.children[0].textContent }));
   check(size, "H07", "Clear filters shows every car again", d.all === `All (${CARSF})` && !d.mk, JSON.stringify(d));
   // every choice in the registration and time-online lists should find at least one car, or not be offered
   for (const id of ["rRg", "rAge", "rSt2", "rSe", "rFu", "rGb", "rTy"]) {
     const dead = [];
-    for (const v of await p.evaluate(id => [...document.getElementById(id).options].map(o => o.value).filter(v => v && v !== "all"), id)) { await p.selectOption("#" + id, v); await p.waitForTimeout(120); if ((await shown()).all === 0) dead.push(await p.evaluate(([id, v]) => [...document.getElementById(id).options].find(o => o.value === v).textContent, [id, v])); }
-    await p.selectOption("#" + id, await p.evaluate(id => document.getElementById(id).options[0].value, id));
+    for (const v of await p.evaluate(id => [...document.getElementById(id).options].map(o => o.value).filter(v => v && v !== "all"), id)) { await mark(); await p.selectOption("#" + id, v); await drawn(); if ((await shown()).all === 0) dead.push(await p.evaluate(([id, v]) => [...document.getElementById(id).options].find(o => o.value === v).textContent, [id, v])); }
+    await mark(); await p.selectOption("#" + id, await p.evaluate(id => document.getElementById(id).options[0].value, id)); await drawn();
     const vis = await p.evaluate(id => !!document.getElementById(id).offsetParent, id);
     check(size, "H07", `every choice offered in "${await p.evaluate(id => document.getElementById(id).closest("label")?.querySelector("span")?.textContent || id, id)}" finds a car`, !vis || !dead.length, `these always list 0 cars: ${dead.join(", ")}`);
   }
@@ -549,6 +552,16 @@ await run("R05", async (size, opt) => { // finished work, no answers, and cars w
     await p.locator("#auEnd .rlk").click(); await p.waitForTimeout(200); check(size, "R05", T + "one tap brings it back", await p.evaluate(() => AUC.filter(x => x.src === "gr" && BelyaRepairUI.listed(x)).length === 21 && !document.getElementById("fvE")), ""); await noSide(size, "R05", p, T + "after marking"); clean(size, "R05", p, T + "finished work and cars marked as ended"); await c.close();
   }
   const c = await newCtx(big(size, opt)); await at(c, "2026-12-27T12:00"); const p = await open(c, "/"); await p.locator("#auL .rc").first().click(); const q = await c.newPage(); await q.goto(S.base + "/"); await q.waitForTimeout(500); await p.bringToFront(); const nb = p.locator("#rcBox .grid input[inputmode=decimal]").first(); await nb.click(); await nb.type("9"); await q.evaluate(() => document.querySelectorAll("#auL .austar")[1].click()); await p.waitForTimeout(300); await nb.type("5"); check(size, "R05", "a change in another tab does not close the box in use, and both changes are kept", await nb.inputValue() === "95" && await p.evaluate(() => Object.keys(BelyaRepairUI.data.fav).length === 2 && Object.values(JSON.parse(localStorage.ccrepair).fav).some(r => r.rate === 95)), await nb.inputValue()); await c.close();
+  { // the review's case: a price typed in one tab and a note in the other, letter by letter, on the same car
+    const c = await newCtx(big(size, opt)); await at(c, "2026-12-27T12:00"); const a = await open(c, "/"); await a.locator("#auL .rc").first().click(); await a.waitForTimeout(150); await a.evaluate(() => { const r = Object.values(BelyaRepairUI.data.fav)[0]; r.lines = []; BelyaRepairUI.render(); }); await a.fill("#rcTa", "Clutch slipping"); await a.click("#rcRead"); await a.waitForTimeout(150);
+    const b = await open(c, "/"); await b.locator("#fvL [data-open]").first().click(); await b.waitForTimeout(150);
+    const price = lineOf(a, "clutch").locator("input[inputmode=decimal]").nth(4), note = b.locator("#rcBox textarea:not(#rcTa):not(#rcMsg)"); await a.bringToFront(); await price.click(); await b.evaluate(() => document.querySelector("#rcBox textarea:not(#rcTa):not(#rcMsg)").focus());
+    for (const [i, x] of [..."1115"].entries()) { await price.press(x); await note.press("abcd"[i]); } await a.waitForTimeout(400);
+    const see = p => p.evaluate(() => { const r = Object.values(BelyaRepairUI.data.fav)[0], s = Object.values(JSON.parse(localStorage.ccrepair).fav)[0]; return [r.lines[0].parts?.[0].nw, r.note, s.lines[0].parts?.[0].nw, s.note].join("|"); }), va = await see(a), vb = await see(b);
+    check(size, "R05", "a price typed in one tab and a note in the other are both kept, in both tabs and in what is saved", va === "1115|abcd|1115|abcd" && vb === va && await price.inputValue() === "1115" && await note.inputValue() === "abcd", va + " / " + vb);
+    check(size, "R05", "the page says that the other tab's changes were added", /another tab were added/.test(await a.innerText("#rcM")), await a.innerText("#rcM"));
+    await note.blur(); await b.waitForTimeout(400); check(size, "R05", "after the box is left, the other tab's price shows here too", await lineOf(b, "clutch").locator("input[inputmode=decimal]").nth(4).inputValue() === "1115", ""); await price.blur(); await a.waitForTimeout(400); check(size, "R05", "and the note shows in the first tab", await a.locator("#rcBox textarea:not(#rcTa):not(#rcMsg)").inputValue() === "abcd", "");
+    clean(size, "R05", a, "two tabs, first"); clean(size, "R05", b, "two tabs, second"); await c.close(); }
   const d = await newCtx(big(size, opt)), z = await open(d, "/", () => { if (!sessionStorage.x) { sessionStorage.x = 1; localStorage.setItem("ccrepair", "{broken"); } }); await z.locator("#auL .austar").first().click(); check(size, "R05", "a saved list that cannot be read is copied before anything is written over it", await z.evaluate(() => localStorage.ccrepair_unreadable === "{broken"), ""); await d.close();
 });
 await run("O01", async (size, opt) => { // no signal after the first visit
