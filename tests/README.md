@@ -35,6 +35,6 @@ outside it, so a check also fails if a page asks another site for anything other
 Scenarios: Z01 the accessibility points fixed on 26 Dec 2026, H01 to H15 the home page (price check, gearbox and fuel, odd input, saved checks, deal groups, filters,
 sorting, whole-list sums, search circle, Arabic, deal strip, dark mode and keyboard, auctions, deep report and compare, an odometer to be confirmed), I01 to I05 the inspection guide
 (clean car, bad car and comparison, VIN typed and sent from the price check, VIN read from a photo, example photos), A01 the app page,
-R01 to R03 the repair calculator, my auction cars and ended auctions (390 x 844 and 1440 x 900, both languages, clock set by the test), O01 and O02 no signal after a first visit.
+R01 to R05 the repair calculator, my auction cars and ended auctions (390 x 844 and 1440 x 900, both languages, clock set by the test), O01 and O02 no signal after a first visit.
 
 Results go to `tests/pages-results.json` (or to the folder in `RESULTS_DIR`); `.gitignore` keeps that file out of git.

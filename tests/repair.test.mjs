@@ -1,6 +1,7 @@
 // The repair calculator without a browser: report reader, sums, saving, export and import, ended auctions. Run: node --test
 // Every report here is invented, written in the style of a condition report. No real person, business or car.
 import test from "node:test"; import assert from "node:assert/strict"; import fs from "node:fs"; import path from "node:path"; import vm from "node:vm"; import { fileURLToPath } from "node:url";
+import { NAMED, MORE } from "./report-lines.mjs";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), ".."), text = f => fs.readFileSync(path.join(root, f), "utf8");
 function boot(keep = {}) {
   const localStorage = { getItem: k => k in keep ? keep[k] : null, setItem: (k, v) => { keep[k] = String(v); } };
@@ -22,7 +23,7 @@ const REPORTS = [
   ["6 only vague lines", "Engine noise\nMechanical fault\nWarning light on\nSuspension clunk\nGearbox requires attention", "enoise gbx other susp warn", 0],
   ["7 nothing wrong", "Tyres good. No oil leaks. No warning lights on. Runs and drives, brakes ok. No accident damage", "", 0],
   ["8 headings and mixed good and bad", "Condition report\nOdometer: 145,000 km\nTransmission: Automatic\nColour: white\nTyres good, brakes worn\nAir con not cold\nCheck engine, ABS and airbag lights on", "abs ac brakev cel srs", 0],
-  ["9 words Belya does not know", "Tow bar wiring plug bent\nRoof racks absent\nClutch slipping", "clutch", 2],
+  ["9 words Belya does not know", "Tow bar wiring plug bent\nRoof racks absent\nClutch slipping", "clutch elec", 1],
   ["10 very long", LONG, "", 0],
 ];
 for (const [name, txt, want, left] of REPORTS) test("report " + name, () => {
@@ -48,6 +49,28 @@ test("reading the same report twice does not count it twice, and typed prices st
   assert.equal(R.merge(L, R.read(t).hits), 0); assert.equal(L[0].n, 2); assert.equal(L[0].parts[0].nw, 150); R.merge(L, R.read("3 tyres bald").hits); assert.equal(L[0].n, 5);
 });
 test("a fault the user adds is found in the next report", () => { const own = [{ id: "u1", en: "Roof rack", words: ["roof rack"], parts: [], h: [1, 4], g: { open: 1 }, v: false }]; assert.equal(ids(R.read("Roof racks absent", own)), "u1"); });
+
+/* ---------- finished work and "no" answers are never a priced line ---------- */
+const where = (t, k) => { const o = R.read(t), h = [...o.hits].map(x => x.f); return k === "safe" ? !h.length : ["fine", "done", "left"].includes(k) ? !h.length && o[k].length > 0 : h.includes(k); };
+for (const [t, k] of NAMED) test(`line from the review: ${JSON.stringify(t)} is ${k}`, () => assert.ok(where(t, k), JSON.stringify(R.read(t))));
+test(`${MORE.length} more invented lines, sentences and forms, English and Arabic`, () => { assert.ok(MORE.length > 150); assert.deepEqual(MORE.filter(([t, k]) => !where(t, k)).map(([t, k]) => [t, k, JSON.stringify(R.read(t))]), []); });
+test("a clean form gives no fault and no price, in both languages", () => {
+  for (const t of ["Hail: no\nRust: none\nStructural damage: nil\nAccident damage: no\nSmoke: none\nOil leaks: nil\nWarning lights: none\nEngine noise: no", "برد: لا\nالصدأ: لا يوجد\nحادث: لا\nدخان: لا\nتسريب زيت: لا يوجد\nصوت في المحرك: لا", "Hail\tNo\nRust\tNo\nSmoke\tNo", "Hail | No | Rust | None | Smoke | N/A", "Hail\nNo\nRust\nNone"]) { const o = R.read(t); assert.equal(o.hits.length, 0, JSON.stringify(o)); assert.equal(o.left.length, 0, JSON.stringify(o.left)); }
+});
+test("in every sample report, no priced line comes from a no answer or from finished work", () => {
+  const all = [...REPORTS.map(r => r[1]), ...NAMED.map(r => r[0]), ...MORE.map(r => r[0]), NAMED.concat(MORE).map(r => r[0]).join("\n"), NAMED.concat(MORE).map(r => r[0]).filter(t => !/[:.\n\t|]/.test(t)).join(". ")];
+  const no = /[:=|\t]\s*(no|none|nil|n\/a|0|-|not applicable|clear|pass|ok|good|لا|لا يوجد)\s*$/i, done = /\b(replaced|renewed|rebuilt|reconditioned|repaired|resprayed|fixed|serviced)\b|(^|\s)تم(ت)? /i, still = /\b(needs?|to be|requires?|not|now|still|but|slips)\b|الآن|لكن/i, badNo = /working|history|key|starts/i; let priced = 0;
+  for (const t of all) for (const h of R.read(t).hits) for (const x of h.txt) { priced++; assert.ok(!(no.test(x) && !badNo.test(x)), `${h.f} priced from "${x}"`); assert.ok(!(done.test(x) && !still.test(x)), `${h.f} priced from "${x}"`); }
+  assert.ok(priced > 150, String(priced));
+});
+test("the auction list's own report texts give the faults they gave before", () => { const t = { "QLD police service sold as is no RWC fuel pump requires attention": "fuel", "WOVR - Inspected": "crash", "Check engine, ABS and airbag lights on": "abs cel srs", "Clutch requires attention. Check engine light on. Hail": "cel clutch hail" }; for (const k in t) assert.equal(ids(R.read(k)), t[k]); });
+test("very long lines are quick and do not reach the page whole", () => { for (const x of ["x".repeat(60000), "engine noise ".repeat(4500), "   a".repeat(15000), "| ".repeat(30000)]) { const t0 = performance.now(), o = R.read(x); assert.ok(performance.now() - t0 < 1500); for (const y of [...o.left, ...o.done, ...o.fine, ...o.hits.flatMap(h => h.txt)]) assert.ok(y.length <= 300); } });
+test("characters that turn text round are taken out", () => { const o = R.read("Clutch \u202eslipping\u202c"); assert.equal(o.hits[0].txt[0], "Clutch slipping"); });
+test("the rule for a box: empty means the guide figure, and zero means zero", () => {
+  const car = { mk: "Mazda", md: "CX-5", g: "A", f: "P" }, b = R.line("brakep"), h = () => J(R.hours(b, R.BY.brakep)); b.parts = [P(100)]; b.h = [null, 9]; assert.deepEqual(h(), [1, 9]); b.h = [null, null]; assert.deepEqual(h(), [1, 2.5]); b.h = [0, 0]; assert.deepEqual(h(), [0, 0]);
+  assert.deepEqual(pick(R.total([b], [], car, 100, "nw")), [100, 100, false]); b.h = null; assert.deepEqual(pick(R.total([b], [], car, 0, "nw")), [100, 100, false], "a rate of 0 is 0, not missing");
+  const t = R.line("tyre", { n: 3 }); assert.equal(R.partsOf(t, R.BY.tyre)[0].q, 3); t.nt = 2; assert.equal(R.partsOf(t, R.BY.tyre)[0].q, 2);
+});
 
 /* ---------- the sums, worked out by hand ---------- */
 const P = (nw, wr = null, q = 1) => ({ en: "p", ar: "p", q, nw, wr }), pick = t => J([t.lo, t.hi, t.open]);
@@ -76,7 +99,7 @@ test("guide prices are the ones in prices.js, and every fault is complete in bot
   assert.equal(new Set(R.F.map(f => f.id)).size, R.F.length);
   for (const f of R.F) { assert.ok(/[a-z]/i.test(f.en) && /[\u0621-\u064a]/.test(f.ar), f.id); assert.ok(f.h[0] > 0 && f.h[1] > f.h[0], f.id + " hours are a range"); for (const p of f.parts) assert.ok(p[0] && /[\u0621-\u064a]/.test(p[1]) && p[2] > 0, f.id); }
 });
-test("typed numbers: Arabic digits and commas are read, anything else is refused", () => { assert.deepEqual(["1,250", "$90", "٣٥٠", "12.5", "", "abc", "-5", "1e9", "9999999"].map(x => R.num(x)), [1250, 90, 350, 12.5, null, null, null, null, null]); });
+test("typed numbers: Arabic digits and commas are read, anything else is refused", () => { assert.deepEqual(["1,250", "$90", "٣٥٠", "12.5", "1.200,50", "12,5", "5 to 10", "2h", "", "abc", "-5", "1e9", "9999999"].map(x => R.num(x)), [1250, 90, 350, 12.5, null, null, null, null, null, null, null, null, null]); });
 test("every auction car opens in the calculator with sound figures", () => {
   let withFaults = 0; for (const r of AUC.rows) { const a = R.cleanCar({ src: r[0], id: r[1], y: r[2], mk: r[3], md: r[4], b: r[5], km: r[6], g: r[7], cvt: r[8], f: r[9], p: r[10], fee: r[11], gr: r[12], st: r[13], com: r[14], ty: r[15], loc: r[16] || "", fx: r[17] || null }); assert.ok(a, r[1]); const L = R.seed(a, []); if (L.length) withFaults++; const t = R.total(L, [], a, 100, "nw"); assert.ok(Number.isFinite(t.lo) && t.hi >= t.lo, r[1]); }
   assert.ok(withFaults > 100, String(withFaults));

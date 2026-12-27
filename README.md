@@ -52,6 +52,8 @@ Every check opens a deep report: price against kilometres, what to offer, first-
 - `repair-text.js`: the words, English and Arabic. `repair-ui.js`: draws it on the home page. Without these three files the rest still works.
 - `prices.js`: the repair price guide, shared with `inspect.html`. `reader.js`: loads the text reader in `ocr/`, shared too.
 - **Every built-in figure is a rough guide.** Prices: from `prices.js` (its sources are in the file) and the body prices in the Manheim condition guide. Part lists and hours: Belya's own, with no published source and not checked by a mechanic.
+- The reader puts every piece of a report in one of four places: a fault (priced), work already done, no fault, or "place by hand". Anything unsure goes to the last, never to a price. `tests/report-lines.mjs` holds the lines it must get right: add to it first when a real report goes wrong.
+- An empty or unreadable box counts as not typed: the guide figure comes back, or the box says "not typed".
 - What the visitor types stays in the browser (`ccrepair`). The page fetches nothing from any other site: part searches and the map are links the visitor taps.
 - **When the auction list is replaced**, change `read` and `when` at the start of `#aucseed` too (Brisbane time), and the words `auE`, `auS`, `auQ`, `auGa`, `auGb`. A test checks that they agree. `end` = closing time, `live` = a live sale on that day, `start` = only the opening is known. Only the first two make a car leave the list.
 - A PDF cannot be read here: that needs a library that is not in the repository.
