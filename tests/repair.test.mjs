@@ -1,7 +1,7 @@
 // The repair calculator without a browser: report reader, sums, saving, export and import, ended auctions. Run: node --test
 // Every report here is invented, written in the style of a condition report. No real person, business or car.
 import test from "node:test"; import assert from "node:assert/strict"; import fs from "node:fs"; import path from "node:path"; import vm from "node:vm"; import { fileURLToPath } from "node:url";
-import { REPORTS10, LATER } from "./reports.mjs"; import { NAMED, MORE } from "./report-lines.mjs"; import { GOODNEWS, LIMITS, HIDDEN, CLASS_GOOD, COST_LINES } from "./good-news.mjs"; import { labelled, measure } from "./labelled.mjs"; import { noLists, AFTER, HEADS } from "./no-lists.mjs";
+import { REPORTS10, LATER } from "./reports.mjs"; import { NAMED, MORE } from "./report-lines.mjs"; import { GOODNEWS, LIMITS, HIDDEN, CLASS_GOOD, COST_LINES, TINT, TROUBLED } from "./good-news.mjs"; import { labelled, measure } from "./labelled.mjs"; import { noLists, AFTER, HEADS } from "./no-lists.mjs";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), ".."), text = f => fs.readFileSync(path.join(root, f), "utf8");
 function boot(keep = {}) {
   const localStorage = { getItem: k => k in keep ? keep[k] : null, setItem: (k, v) => { keep[k] = String(v); } };
@@ -87,6 +87,11 @@ test("harmless names by class are never a fault, and lines that cost money never
   for (const t of CLASS_GOOD) assert.equal(R.read(t).hits.length, 0, t);
   for (const t of COST_LINES) { const o = R.read(t); assert.ok(o.hits.length || o.left.length, t); assert.equal(o.info.length + o.fine.length, 0, t); }
   for (const [t, f] of [["Lane departure warning light on", "warn"], ["Smoke from exhaust, grey", "smoke"], ["Limited slip diff noisy", "gbx"], ["Immobiliser fault, does not start", "nostart"], ["Kerbed wheels", "sm"], ["صوت المحرك عالي", "enoise"]]) assert.ok([...R.read(t).hits].some(h => h.f === f) || R.read(t).left.length, t);
+});
+test("smoke as a tint is no fault; trouble the reader cannot price is marked, so it is never set aside with others", () => {
+  for (const t of TINT) assert.equal(R.read(t).hits.length, 0, t);
+  for (const t of TROUBLED) { const o = R.read(t); assert.ok(o.hits.length || o.left.length, t); if (!o.hits.length) assert.ok(R.sign(t), "no mark: " + t); }
+  for (const t of ["Smoke from headlights", "Smoke in cabin", "Smoke tinted headlights cracked"]) assert.ok(R.read(t).hits.length, t);
 });
 test("lines that are not about condition have a group of their own, and no fault gets into it", () => {
   for (const t of ["One owner from new", "No money owing", "Registered until March 2027", "Keys: 2", "Full service history with receipts", "Selling as we are moving overseas", "Odometer: 145,000 km", "دفتر الصيانة موجود"]) { const o = R.read(t); assert.deepEqual([J(o.info), o.left.length, o.hits.length], [[t], 0, 0], t); }

@@ -3,7 +3,7 @@
 //   none   nothing is wrong, or the work was done. Any fault listed is an error.
 //   fault  there is a real fault. It must be listed, or the line must be with the user. `ok` names the faults that may be listed.
 import fs from "node:fs"; import path from "node:path"; import vm from "node:vm"; import { fileURLToPath, pathToFileURL } from "node:url";
-import { GOODNEWS, LIMITS, LATE_GOOD, LATE_BAD, CLASS_GOOD, CLASS_LATE, COST_LINES } from "./good-news.mjs"; import { REPORTS10, LATER } from "./reports.mjs";
+import { GOODNEWS, LIMITS, LATE_GOOD, LATE_BAD, CLASS_GOOD, CLASS_LATE, COST_LINES, TINT, TROUBLED } from "./good-news.mjs"; import { REPORTS10, LATER } from "./reports.mjs";
 import { NAMED, MORE } from "./report-lines.mjs"; import { noLists, AFTER, HEADS } from "./no-lists.mjs";
 const none = (from, a) => a.map(t => ({ from, t, want: "none" })), bad = (from, a, ok) => a.map(t => ({ from, t, want: "fault", ok }));
 const L = s => s.trim().split("\n").map(x => x.trim()).filter(Boolean);
@@ -517,7 +517,7 @@ const CONCERN = cross(["No air con", "No battery", "No brake", "No gearbox", "No
 export function labelled() {
   const mine = NAMED.concat(MORE).filter(([t, k]) => !["left", "safe"].includes(k)).map(([t, k]) => ["fine", "done"].includes(k) ? { from: "report-lines.mjs", t, want: "none" } : { from: "report-lines.mjs", t, want: "fault" });
   return [
-    ...none("plain lines, nothing wrong or work done", GOODLINES), ...bad("plain lines, real faults", FAULTLINES), ...mine, ...none("good news", GOODNEWS.concat(LATE_GOOD)), ...none("colours, equipment, Arabic quiet", CLASS_GOOD.concat(CLASS_LATE)), ...bad("keys, papers and counts that cost money", COST_LINES), ...bad("plain faults made of words that also praise", LATE_BAD), ...bad("praise with a limit", LIMITS), ...REPORTS10.concat(LATER).flatMap(r => r.lines.map(([k, t]) => ({ from: "whole reports", t, want: k === "-" ? "fault" : "none" }))),
+    ...none("plain lines, nothing wrong or work done", GOODLINES), ...bad("plain lines, real faults", FAULTLINES), ...mine, ...none("good news", GOODNEWS.concat(LATE_GOOD)), ...none("colours, equipment, Arabic quiet", CLASS_GOOD.concat(CLASS_LATE, TINT)), ...bad("trouble the reader cannot price", TROUBLED), ...bad("keys, papers and counts that cost money", COST_LINES), ...bad("plain faults made of words that also praise", LATE_BAD), ...bad("praise with a limit", LIMITS), ...REPORTS10.concat(LATER).flatMap(r => r.lines.map(([k, t]) => ({ from: "whole reports", t, want: k === "-" ? "fault" : "none" }))),
     ...bad("written after the rule, real faults", LATE), ...none("written after the rule, nothing wrong", LATEOK),
     ...none("224 lists behind one no", LISTS224), ...none("30 forms of no x 18 defects", cross(FORMS30, DEFECTS18, (f, d) => { const t = f.replace("X", d); return t[0].toUpperCase() + t.slice(1); })), ...none("15 parts x 18 ways to say done", cross(PARTS15, DONE18, (p, d) => d[0] === ":" ? p + d : p + " " + d)),
     ...none("no-lists.mjs, generated", noLists()), ...none("no + part + kind of defect", CONCERN),
