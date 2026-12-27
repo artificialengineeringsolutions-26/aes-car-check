@@ -203,6 +203,8 @@ function judge(raw,own){
 function form(label,value,own){
   const l=calm(label),v=calm(value),pos=POS.test(l),bad=SYM.test(l)||LISTBAD.test(l)||/^(ال)?برد$/.test(l),was=DONE.test(l)&&!NEED.test(l);
   if(!v||v.length>MAXP||l.length>MAXP)return res('left');
+  /* "Tint: smoke", "Colour: rust red": a colour given on a form is read with its label */
+  if(/^(tint\w*|colou?r|paint( colou?r)?|finish|lens\w*|lights?)$/.test(l)&&/\b(smoke|smoked|smokey|smoky|rust|crash)\b/.test(v)&&!NEED.test(v))return judge(v+' '+l,own);
   /* "Accident free: yes" */
   if(NEG.test(l)&&!NOF.test(l)&&!LISTFINE.test(l)&&(NOV.test(v)||YESV.test(v)))return res(YESV.test(v)?'fine':'left');
   if(LISTFINE.test(l)||LISTDONE.test(l)){const j=judge(value,own);if(j.k==='done'||j.k==='fine')return j;if(SYM.test(v)||NEED.test(v)||NOF.test(v))return res('left');return NOV.test(v)?res('fine'):LISTDONE.test(l)?res('done'):res('fine')}
