@@ -46,6 +46,16 @@ Every check opens a deep report: price against kilometres, what to offer, first-
 - `QC` holds the Queensland fees, the RACQ inspection price and the fuel prices. Check them each July and October.
 - Car list columns 21 and 22 are a warning from the advert (`wo`, `el`, `pj`, `pm`, `hd`) and a mark for a guessed fuel type.
 
+## Repair calculator, my auction cars and ended auctions
+
+- `repair.js`: the faults Belya knows, the report reader, the sums, saving, export and import, and when an auction ends. No page code.
+- `repair-text.js`: the words, English and Arabic. `repair-ui.js`: draws it on the home page. Without these three files the rest still works.
+- `prices.js`: the repair price guide, shared with `inspect.html`. `reader.js`: loads the text reader in `ocr/`, shared too.
+- **Every built-in figure is a rough guide.** Prices: from `prices.js` (its sources are in the file) and the body prices in the Manheim condition guide. Part lists and hours: Belya's own, with no published source and not checked by a mechanic.
+- What the visitor types stays in the browser (`ccrepair`). The page fetches nothing from any other site: part searches and the map are links the visitor taps.
+- **When the auction list is replaced**, change `read` and `when` at the start of `#aucseed` too (Brisbane time), and the words `auE`, `auS`, `auQ`, `auGa`, `auGb`. A test checks that they agree. `end` = closing time, `live` = a live sale on that day, `start` = only the opening is known. Only the first two make a car leave the list.
+- A PDF cannot be read here: that needs a library that is not in the repository.
+
 ## Get the app
 
 `app.html` shows the install steps for iPhone, Android and computers. `install.js` holds the browser install box, and `sw.js` keeps the last copy for when there is no signal.

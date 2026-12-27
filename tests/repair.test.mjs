@@ -1,0 +1,127 @@
+// The repair calculator without a browser: report reader, sums, saving, export and import, ended auctions. Run: node --test
+// Every report here is invented, written in the style of a condition report. No real person, business or car.
+import test from "node:test"; import assert from "node:assert/strict"; import fs from "node:fs"; import path from "node:path"; import vm from "node:vm"; import { fileURLToPath } from "node:url";
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), ".."), text = f => fs.readFileSync(path.join(root, f), "utf8");
+function boot(keep = {}) {
+  const localStorage = { getItem: k => k in keep ? keep[k] : null, setItem: (k, v) => { keep[k] = String(v); } };
+  const box = { window: {}, localStorage }; vm.createContext(box); box.BelyaRepair = undefined;
+  vm.runInContext(text("prices.js"), box); vm.runInContext(text("repair.js"), box); box.BelyaRepair = box.window.BelyaRepair; vm.runInContext(text("repair-text.js"), box); return box.window.BelyaRepair;
+}
+const R = boot(), page = text("index.html"), AUC = JSON.parse(/id="aucseed" type="application\/json">([\s\S]*?)<\/script>/.exec(page)[1]);
+const ids = o => [...o.hits].map(h => h.f + (h.n > 1 ? "*" + h.n : "")).sort().join(" "), J = x => JSON.parse(JSON.stringify(x));
+const W = { read: AUC.read, ...AUC.when }, T = s => Date.parse(s + "+10:00");
+
+/* ---------- ten sample reports ---------- */
+const LONG = Array.from({ length: 3000 }, (_, i) => `Item ${i}: panel ${i} looks normal`).join("\n") + "\nGearbox slipping";
+const REPORTS = [
+  ["1 plain list", "Front brake pads worn\nWindscreen cracked\nBattery flat\n2 tyres worn", "bat brakep glass tyre*2", 0],
+  ["2 sentences and commas", "LF door dented, RR door dented. Front bumper cracked; oil leak from engine, coolant leak", "bumper cool oil pdr*2", 0],
+  ["3 empty", "", "", 0],
+  ["4 only spaces and signs", "  \n - \n ... \n\t", "", 0],
+  ["5 Arabic", "صوت في المحرك. تسريب زيت، ٣ إطارات تالفة\nالتكييف لا يعمل\nلا يوجد صدأ\nالزجاج الأمامي مشروخ\nمفتاح واحد", "ac enoise glass key oil tyre*3", 0],
+  ["6 only vague lines", "Engine noise\nMechanical fault\nWarning light on\nSuspension clunk\nGearbox requires attention", "enoise gbx other susp warn", 0],
+  ["7 nothing wrong", "Tyres good. No oil leaks. No warning lights on. Runs and drives, brakes ok. No accident damage", "", 0],
+  ["8 headings and mixed good and bad", "Condition report\nOdometer: 145,000 km\nTransmission: Automatic\nColour: white\nTyres good, brakes worn\nAir con not cold\nCheck engine, ABS and airbag lights on", "abs ac brakev cel srs", 0],
+  ["9 words Belya does not know", "Tow bar wiring plug bent\nRoof racks absent\nClutch slipping", "clutch", 2],
+  ["10 very long", LONG, "", 0],
+];
+for (const [name, txt, want, left] of REPORTS) test("report " + name, () => {
+  const t0 = performance.now(), o = R.read(txt); assert.ok(performance.now() - t0 < 3000, "fast enough");
+  if (name.startsWith("10")) { assert.equal(o.cut, true, "a very long report says it was cut"); return; }
+  assert.equal(ids(o), want.split(" ").sort().join(" ").trim(), JSON.stringify(o)); assert.equal(o.left.length, left, JSON.stringify(o.left)); assert.equal(o.cut, false);
+});
+test("a long report inside the limit is read to its last line", () => { const o = R.read(Array.from({ length: 900 }, (_, i) => `Panel ${i} looks normal`).join("\n") + "\nGearbox slipping"); assert.equal(o.cut, false); assert.equal(ids(o), "gbx"); });
+test("nothing in a report is lost: each piece is a fault, a line to place, or a line with no fault", () => {
+  const o = R.read("Zebra crossing paint. Tyres good. Clutch slipping. VIN: ABC"); assert.deepEqual([o.hits.length, o.left.length, o.fine.length], [1, 1, 2]);
+});
+test("odd input does not break the reader", () => { for (const x of [null, undefined, 5, {}, "<img src=x onerror=alert(1)>", "(((", "\u0000\u0001", "x".repeat(200000), "no ".repeat(15000), "a,".repeat(30000)]) { const t0 = performance.now(); R.read(x); assert.ok(performance.now() - t0 < 4000, String(x).slice(0, 10)); } });
+test("reading the same report twice does not count it twice, and typed prices stay", () => {
+  const t = "2 tyres worn. Engine noise", L = []; assert.equal(R.merge(L, R.read(t).hits), 2); L[0].parts = [{ en: "Tyre", ar: "", q: 2, nw: 150, wr: null }];
+  assert.equal(R.merge(L, R.read(t).hits), 0); assert.equal(L[0].n, 2); assert.equal(L[0].parts[0].nw, 150); R.merge(L, R.read("3 tyres bald").hits); assert.equal(L[0].n, 5);
+});
+test("a fault the user adds is found in the next report", () => { const own = [{ id: "u1", en: "Roof rack", words: ["roof rack"], parts: [], h: [1, 4], g: { open: 1 }, v: false }]; assert.equal(ids(R.read("Roof racks absent", own)), "u1"); });
+
+/* ---------- the sums, worked out by hand ---------- */
+const P = (nw, wr = null, q = 1) => ({ en: "p", ar: "p", q, nw, wr }), pick = t => J([t.lo, t.hi, t.open]);
+test("car 1 by hand: 2015 Mazda CX-5, rate $100", () => {
+  const car = { mk: "Mazda", md: "CX-5", g: "A", cvt: 0, f: "D" }, b = R.line("brakep"), t = R.line("tyre", { n: 2 }), e = R.line("enoise");
+  b.parts = [P(80), P(120, 50)]; t.parts = [P(150, 60, 2)];
+  // brakes: 200 + 1 to 2.5 h x 100 = 300 to 450; wrecker discs: 80 + 50 + 100 to 250 = 230 to 380
+  // two tyres: 300 + (0.25 to 0.5 h) x 2 x 100 = 350 to 400; wrecker: 120 + 50 to 100 = 170 to 220
+  // engine noise, no prices: guide from a drive belt ($95) to an engine ($11,886)
+  assert.deepEqual(pick(R.total([b], [], car, 100, "nw")), [300, 450, false]); assert.deepEqual(pick(R.total([b], [], car, 100, "wr")), [230, 380, false]);
+  assert.deepEqual(pick(R.total([b, t, e], [], car, 100, "nw")), [300 + 350 + 95, 450 + 400 + 11886, false]);
+  const w = R.total([b, t, e], [], car, 100, "wr"); assert.deepEqual(pick(w), [230 + 170 + 95, 380 + 220 + 11886, false]); assert.equal(w.useNew, 1); assert.equal(w.used, 2); assert.equal(w.vague, 1); assert.equal(w.typed, 2); assert.equal(w.guide, 1);
+});
+test("car 2 by hand: 2012 Toyota Corolla manual, no hourly rate", () => {
+  const car = { mk: "Toyota", md: "Corolla", g: "M", cvt: 0, f: "P" }, c = R.line("clutch"), b = R.line("bat"), k = R.line("key"); b.parts = [P(200)]; b.qt = 50;
+  // clutch guide 661 to 957; battery 200 + 50 the mechanic asks = 250; key: no price, so a plus sign
+  const t = R.total([c, b, k], [], car, null, "nw"); assert.deepEqual(pick(t), [911, 1207, true]); assert.deepEqual([t.guide, t.typed, t.none], [1, 1, 1]);
+  c.parts = [P(1500)]; assert.deepEqual(pick(R.total([c], [], car, null, "nw")), [1500, 1500, false], "a typed part dearer than the guide lifts the total");
+});
+test("a vague fault never becomes one confident figure", () => {
+  for (const f of R.F.filter(f => f.v)) for (const car of [{ mk: "Mazda", md: "CX-5", g: "A", f: "P" }, { mk: "No", md: "Such", g: "M", f: "E" }]) { const l = R.line(f.id); l.parts = []; l.qt = 100; const c = R.cost(l, f, car, 90, "nw"); assert.ok(c.hi > c.lo || c.open, f.id); assert.ok(c.vg, f.id); const g = R.cost(R.line(f.id), f, car, null, "nw"); assert.ok(g.hi > g.lo || g.open, f.id + " with nothing typed"); }
+});
+test("guide prices are the ones in prices.js, and every fault is complete in both languages", () => {
+  const car = { mk: "Mazda", md: "CX-5", g: "A", f: "P" }, g = id => { const x = R.guide(R.line(id), R.BY[id], car); return [x.lo, x.hi]; };
+  assert.deepEqual(g("brakep"), [421, 641]); assert.deepEqual(g("clutch"), [964, 1222]); assert.deepEqual(g("tyre"), [167, 365]); assert.deepEqual(g("gearrep"), [4000, 8000]);
+  assert.equal(new Set(R.F.map(f => f.id)).size, R.F.length);
+  for (const f of R.F) { assert.ok(/[a-z]/i.test(f.en) && /[\u0621-\u064a]/.test(f.ar), f.id); assert.ok(f.h[0] > 0 && f.h[1] > f.h[0], f.id + " hours are a range"); for (const p of f.parts) assert.ok(p[0] && /[\u0621-\u064a]/.test(p[1]) && p[2] > 0, f.id); }
+});
+test("typed numbers: Arabic digits and commas are read, anything else is refused", () => { assert.deepEqual(["1,250", "$90", "٣٥٠", "12.5", "", "abc", "-5", "1e9", "9999999"].map(x => R.num(x)), [1250, 90, 350, 12.5, null, null, null, null, null]); });
+test("every auction car opens in the calculator with sound figures", () => {
+  let withFaults = 0; for (const r of AUC.rows) { const a = R.cleanCar({ src: r[0], id: r[1], y: r[2], mk: r[3], md: r[4], b: r[5], km: r[6], g: r[7], cvt: r[8], f: r[9], p: r[10], fee: r[11], gr: r[12], st: r[13], com: r[14], ty: r[15], loc: r[16] || "", fx: r[17] || null }); assert.ok(a, r[1]); const L = R.seed(a, []); if (L.length) withFaults++; const t = R.total(L, [], a, 100, "nw"); assert.ok(Number.isFinite(t.lo) && t.hi >= t.lo, r[1]); }
+  assert.ok(withFaults > 100, String(withFaults));
+});
+
+/* ---------- saving ---------- */
+const favOf = (over = {}) => { const a = R.cleanCar({ src: "mh", id: "TEST-1", y: 2015, mk: "Mazda", md: "CX-5", b: "Test", km: 100000, g: "A", f: "P", p: 5000, st: "e", com: "", ty: "suv" }); const l = R.line("clutch"); l.parts = [P(400, 150)]; l.qt = 300; return { a, t: 5, st: "quote", note: "ask about <b>keys</b>", end: "", keep: false, seen: null, gone: false, rate: 95, mech: "", rep: "Clutch slipping", left: [], lines: [l], ...over }; };
+test("favourites survive a reload, and an export then an import into an empty browser", () => {
+  const disk = {}, a = boot(disk), d = a.empty(); d.fav["mh:TEST-1"] = favOf(); d.mech.push({ id: "m1", t: 1, name: "Sample Mechanic", ph: "0400 000 000", sub: "Brendale", rate: 95, stars: 4, note: "fair" }); d.own.push({ id: "u1", en: "Roof rack", ar: "Roof rack", words: ["roof rack"], v: false }); assert.equal(a.save(d), true);
+  const b = boot(disk).load(); assert.equal(b.ok, true); const r = b.d.fav["mh:TEST-1"]; assert.deepEqual([r.st, r.note, r.rate, r.lines[0].qt, r.lines[0].parts[0].wr], ["quote", "ask about <b>keys</b>", 95, 300, 150]); assert.equal(b.d.mech[0].name, "Sample Mechanic");
+  const other = boot({}), e = other.empty(), res = other.importInto(e, a.exportText(d)); assert.deepEqual(J(res), { add: 1, upd: 0, same: 0, mech: 1 }); assert.deepEqual(J(e.fav), J(b.d.fav)); assert.deepEqual(J(e.mech), J(b.d.mech)); assert.equal(e.own[0].words[0], "roof rack");
+  assert.deepEqual(J(other.importInto(e, a.exportText(d))), { add: 0, upd: 0, same: 1, mech: 0 }); // twice changes nothing
+});
+test("import keeps the newer of two copies, and refuses other files", () => {
+  const d = R.empty(); d.fav["mh:TEST-1"] = favOf({ t: 9, note: "newer" }); const old = R.empty(); old.fav["mh:TEST-1"] = favOf({ t: 5, note: "older" }); R.importInto(d, R.exportText(old)); assert.equal(d.fav["mh:TEST-1"].note, "newer");
+  old.fav["mh:TEST-1"].t = 20; assert.equal(R.importInto(d, R.exportText(old)).upd, 1); assert.equal(d.fav["mh:TEST-1"].note, "older");
+  for (const bad of ["", "{", "[]", "null", "5", '{"a":1}']) assert.equal(R.importInto(d, bad), null);
+  const nasty = { belya: "repair", fav: { __proto__: 1, x: { a: { src: "mh", id: "../../x", y: 2015, mk: "A", md: "B" } }, y: { a: { src: "evil", id: "1", y: 2015, mk: "A", md: "B" } }, z: favOf({ rate: "abc", st: "zzz", lines: [{ f: "__proto__" }, { f: "clutch", n: -4, qt: "1", h: [1], parts: [{ nw: 1e99 }] }] }) }, mech: "no", own: [{ id: "clutch", en: "x" }] };
+  const n = R.empty(); R.importInto(n, JSON.stringify(nasty)); assert.deepEqual(Object.keys(n.fav), ["mh:TEST-1"]); const f = n.fav["mh:TEST-1"]; assert.deepEqual([f.rate, f.st, f.lines.length, f.lines[0].n, f.lines[0].qt, f.lines[0].parts[0].nw, n.own.length], [null, "watch", 1, 1, null, null, 0]);
+});
+test("storage that is blocked or damaged does not stop the page", () => {
+  const box = { window: {}, localStorage: { getItem() { throw new Error("denied"); }, setItem() { throw new Error("denied"); } } }; vm.createContext(box); vm.runInContext(text("repair.js"), box); const B = box.window.BelyaRepair; assert.equal(B.load().ok, false); assert.equal(B.save(B.empty()), false);
+  assert.equal(boot({ ccrepair: "{broken" }).load().bad, true);
+});
+
+/* ---------- ended auctions ---------- */
+const st = (a, now, typed) => { const w = R.when(a, W, typed); return R.ended(w, now) ? "ended" : R.started(w, now) ? "started" : "ahead"; };
+test("an auction with a closing time: ahead one minute before, ended at that minute, in Brisbane time", () => {
+  const a = { src: "mh", st: "e" }; assert.equal(st(a, T("2026-12-27T17:59")), "ahead"); assert.equal(st(a, T("2026-12-27T18:00")), "ended"); assert.equal(st(a, Date.parse("2026-12-27T07:59:59Z")), "ahead"); assert.equal(st(a, Date.parse("2026-12-27T08:00:00Z")), "ended");
+});
+test("only an opening time: never called ended. A live sale ends with its day. No date: nothing is guessed", () => {
+  assert.equal(st({ src: "mh", st: "s" }, T("2026-12-28T16:59")), "ahead"); assert.equal(st({ src: "mh", st: "s" }, T("2027-03-01T00:00")), "started");
+  assert.equal(st({ src: "mh", st: "q" }, T("2027-01-12T15:00")), "started"); assert.equal(st({ src: "mh", st: "q" }, T("2027-01-13T00:00")), "ended");
+  assert.equal(R.when({ src: "pk", st: "" }, W).kind, "none"); assert.equal(st({ src: "pk", st: "" }, T("2030-01-01T00:00")), "ahead");
+  assert.equal(R.when({ src: "pk", st: "07/01" }, W).at, T("2027-01-07T00:00")); assert.equal(R.when({ src: "pk", st: "24/12" }, W).at, T("2026-12-24T00:00"));
+  assert.equal(st({ src: "pk", st: "" }, T("2027-01-05T12:00"), "2027-01-05T11:00"), "ended"); // the user typed the closing time
+});
+test("the times beside the list say the same as the words on the cards", () => {
+  const w = AUC.when, say = (iso, re) => { const d = new Date(T(iso)), o = { timeZone: "Australia/Brisbane" }; const day = d.toLocaleString("en-AU", { ...o, weekday: "short" }), n = d.toLocaleString("en-AU", { ...o, day: "numeric" }), m = d.toLocaleString("en-AU", { ...o, month: "short" }), h = (d.toLocaleString("en-US", { ...o, hour: "numeric", minute: "2-digit" })).toLowerCase().replace(/\s/g, " "); const s = new RegExp(re + ":'([^']+)'").exec(page)[1]; for (const x of [day, n, m, h]) assert.ok(s.toLowerCase().includes(x.toLowerCase()), `${re}: "${s}" should hold ${x}`); };
+  say(w.mh.e.end, "auE"); say(w.mh.s.start, "auS"); say(w.mh.q.live, "auQ"); say(w.gr.a.start, "auGa"); say(w.gr.b.start, "auGb"); assert.ok(page.includes("Catalogues read on 25 December 2026") && AUC.read === "2026-12-25");
+  for (const r of AUC.rows) assert.ok(r[0] === "pk" ? r[13] === "" || /^\d\d\/\d\d$/.test(r[13]) : AUC.when[r[0]][r[13]], "no time for " + r[1]);
+});
+test("an ended favourite waits seven days from the first time it is seen, unless kept or bought", () => {
+  const d = R.empty(), k = "mh:TEST-1", t = T("2026-12-27T18:30"), D = 864e5; d.fav[k] = favOf(); R.sweep(d, W, T("2026-12-27T17:00")); assert.equal(d.fav[k].seen, null); R.sweep(d, W, t); assert.equal(d.fav[k].seen, t);
+  assert.equal(R.sweep(d, W, t + 7 * D - 1).cleared.length, 0); assert.ok(d.fav[k]); assert.equal(R.sweep(d, W, t + 7 * D).cleared.length, 1); assert.ok(!d.fav[k]);
+  for (const o of [{ keep: true }, { st: "bought" }]) { d.fav[k] = favOf(o); R.sweep(d, W, t); R.sweep(d, W, t + 90 * D); assert.ok(d.fav[k], JSON.stringify(o)); }
+  d.fav[k] = favOf(); R.sweep(d, W, t + 60 * D); assert.ok(d.fav[k], "back after two months: the message is shown first"); 
+  d.fav[k] = favOf({ st: "watch" }); R.sweep(d, W, t); d.fav[k].end = "2027-02-01T10:00"; R.sweep(d, W, t + D); assert.equal(d.fav[k].seen, null, "a later closing time brings it back");
+});
+test("every new string exists in English and Arabic, with the same places for numbers, and replaces no older string", () => {
+  const { en, ar } = R.T; assert.deepEqual(Object.keys(en).sort(), Object.keys(ar).sort()); const marks = s => (s.match(/\{\w+\}/g) || []).sort().join();
+  for (const k in en) { assert.equal(marks(en[k]), marks(ar[k]), k); assert.ok(/[\u0621-\u064a]/.test(ar[k]), k + " is Arabic"); }
+  const old = /const T=\{en:[\s\S]*?\nconst BR=/.exec(page)[0]; for (const k in en) assert.ok(!new RegExp("[,{\\n]" + k + ":").test(old), k + " is already used");
+  const ui = text("repair-ui.js"); for (const [, k] of ui.matchAll(/\bl\.((?:rq|fv|rc|mc)[A-Za-z0-9_]+)/g)) if (!k.endsWith("_")) assert.ok(k in en, k + " has no words");
+});
+test("the calculator asks nothing from another site by itself", () => { for (const f of ["repair.js", "repair-ui.js", "repair-text.js", "prices.js"]) assert.ok(!/\bfetch\(|XMLHttpRequest|sendBeacon|WebSocket|\.innerHTML=[^']|innerHTML='[^']/.test(text(f)), f); });

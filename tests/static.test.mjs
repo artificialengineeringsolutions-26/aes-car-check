@@ -14,7 +14,7 @@ test("every script in every page parses", () => {
     if (/src=/.test(s.attrs)) continue;
     if (/application\/json/.test(s.attrs)) JSON.parse(s.code); else new vm.Script(s.code, { filename: p });
   }
-  for (const f of ["sw.js", "install.js"]) new vm.Script(read(f), { filename: f });
+  for (const f of ["sw.js", "install.js", "prices.js", "reader.js", "repair.js", "repair-text.js", "repair-ui.js"]) new vm.Script(read(f), { filename: f });
 });
 test("each page has a title, a phone viewport, a language and no repeated id", () => {
   for (const p of pages) {
@@ -73,7 +73,7 @@ test("the home screen icons exist at the sizes the manifest names", () => {
 test("the offline list in sw.js names files that exist, and covers what each page needs to open", () => {
   const sw = read("sw.js"), shell = JSON.parse(/const SHELL = (\[[^\]]*\])/.exec(sw)[1]);
   for (const p of shell) assert.ok(fs.existsSync(path.join(root, p === "/" ? "index.html" : p)), p);
-  for (const need of ["/", "/app.html", "/inspect.html", "/install.js", "/photos.js", "/logo.svg", "/manifest.webmanifest"]) assert.ok(shell.includes(need), need + " is not saved for offline");
+  for (const need of ["/", "/app.html", "/inspect.html", "/install.js", "/photos.js", "/prices.js", "/reader.js", "/repair.js", "/repair-text.js", "/repair-ui.js", "/logo.svg", "/manifest.webmanifest"]) assert.ok(shell.includes(need), need + " is not saved for offline");
   assert.match(sw, /const CACHE = "belya-\d+"/);
 });
 test("every local file a page names is there", () => {

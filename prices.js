@@ -1,0 +1,40 @@
+/* The repair price guide, used by the inspection guide (inspect.html) and by the repair calculator (repair.js).
+   Moved here from inspect.html on 27 December 2026 with no figure changed, so that both pages read one copy.
+   price() also takes a name from RK on its own (a starter motor, a water pump).
+   Every price is a rough guide, parts and labour together, read from public price pages on 24 December 2026. */
+window.BELYA_PRICES=(()=>{
+/* ---------- repair prices, AUD, parts and labour together, read 24 Dec 2026 ----------
+ RP rows: repairbook.com.au model pages. 0 = no price there (or one far out of line with every other model), so the middle of the other models is shown and marked. */
+const RK='bat,start,alt,hg,belt,plug,coil,vcg,rad,wp,therm,ac,brake,bear,cv,arm,strut,rack,clutch,exh,o2,rms,serv,abs,cat'.split(',');
+const RP={
+corolla:['Toyota Corolla','toyota/corolla','205/55R16','248-285 376-488 384-502 1311-1916 59-97 183-244 143-200 187-267 534-820 402-633 195-294 907-1885 325-557 187-315 390-597 332-527 314-516 621-1022 661-957 170-252 119-219 611-912 410-670 176-220 0'],
+camry:['Toyota Camry','toyota/camry','215/60R16','248-285 404-550 457-600 1334-1930 65-115 184-248 175-261 198-267 594-1133 374-575 205-313 904-1122 322-553 252-312 397-601 335-547 340-543 567-821 657-954 180-268 121-189 721-945 430-683 193-222 445-512'],
+yaris:['Toyota Yaris','toyota/yaris','185/60R15','422-485 363-472 641-718 1504-2216 82-121 185-255 145-211 213-270 527-796 442-681 230-323 1302-1641 333-525 359-415 0 412-752 317-534 0 661-957 218-274 182-280 0 477-774 192-272 0'],
+mazda2:['Mazda 2','mazda/2','185/65R15','267-307 480-678 780-862 1503-2055 75-118 185-248 173-267 229-317 598-883 414-656 204-310 0 338-570 257-313 0 491-646 330-560 607-855 665-961 162-252 173-248 644-868 480-768 235-270 0'],
+mazda3:['Mazda 3','mazda/3','205/55R16','314-361 439-943 613-1351 1387-2078 83-133 185-271 175-281 0 532-981 431-688 219-337 566-983 339-573 267-451 394-654 338-553 325-548 0 658-955 162-252 195-351 644-952 484-805 185-216 677-779'],
+cx5:['Mazda CX-5','mazda/cx-5','225/65R17','404-465 503-1079 908-2051 1661-2406 95-143 258-360 284-403 254-318 647-801 479-761 240-342 1109-1668 421-641 0 0 437-669 434-605 0 964-1222 235-300 264-539 0 589-926 204-235 0'],
+i30:['Hyundai i30','hyundai/i30','205/55R16','314-361 499-950 513-592 1491-2025 72-113 185-276 181-311 203-259 530-813 387-601 213-327 994-1143 329-549 278-516 0 345-608 318-535 0 652-948 203-259 201-362 676-900 501-842 135-181 0'],
+ix35:['Hyundai ix35','hyundai/ix35','225/60R17','332-424 520-979 802-1498 1776-2368 91-145 216-337 216-385 278-340 700-1224 482-766 241-359 1100-1685 384-646 283-348 0 349-555 418-694 0 965-1263 241-305 222-413 760-1018 548-945 206-237 0'],
+cerato:['Kia Cerato','kia/cerato','205/55R16','314-361 364-603 506-598 1485-2224 66-118 185-248 193-308 203-267 568-1069 387-601 222-309 994-1557 348-609 278-356 0 518-602 360-535 0 655-952 183-239 201-362 676-900 513-839 135-181 0'],
+sportage:['Kia Sportage','kia/sportage','225/60R17','318-424 434-883 523-1129 1598-2266 67-115 206-278 186-287 206-277 551-984 429-660 219-330 956-1323 382-640 223-337 507-603 313-483 350-567 709-983 736-1066 199-271 206-365 760-1018 495-805 145-196 449-516'],
+lancer:['Mitsubishi Lancer','mitsubishi/lancer','205/60R16','214-246 364-736 574-972 1302-1933 59-101 180-248 164-248 178-264 483-884 385-616 191-304 952-1633 330-530 228-373 418-654 338-520 312-523 600-808 0 161-247 119-219 676-922 420-701 178-217 0'],
+outlander:['Mitsubishi Outlander','mitsubishi/outlander','225/55R18','318-527 475-1009 611-1328 1519-2231 81-126 206-278 197-309 222-340 628-794 461-785 238-363 1164-1339 387-629 274-412 601-698 403-582 345-570 0 740-1141 198-293 206-365 693-989 519-867 177-274 0'],
+civic:['Honda Civic','honda/civic','205/55R16','263-302 443-531 516-593 1406-2146 61-99 177-236 154-222 191-274 486-866 402-631 198-301 829-1738 326-505 268-308 342-560 280-435 302-493 611-824 0 168-256 143-245 0 435-701 194-223 787-905'],
+crv:['Honda CR-V','honda/cr-v','225/65R17','267-307 434-499 699-804 1717-2503 84-128 207-341 183-330 239-329 621-1026 470-743 247-380 1083-1710 393-584 368-433 466-827 312-479 337-547 654-892 0 237-301 206-365 0 535-932 184-283 693-797'],
+xtrail:['Nissan X-Trail','nissan/x-trail','225/65R17','318-366 492-1054 802-1796 1629-2396 93-148 216-337 241-436 226-329 634-1185 469-793 226-343 1250-1822 407-651 402-466 483-722 375-648 425-641 0 802-1133 204-273 206-365 835-1093 487-833 223-385 616-708'],
+forester:['Subaru Forester','subaru/forester','225/60R17','318-366 447-939 616-1338 1598-2357 82-128 206-278 232-379 213-314 587-932 441-685 226-328 1103-1988 382-617 289-485 486-698 330-516 420-608 684-954 740-1070 185-268 206-365 782-1040 496-828 202-234 834-959']};
+for(const m of Object.values(RP))m[3]=Object.fromEntries(m[3].split(' ').map((v,i)=>[RK[i],v==='0'?null:v.split('-').map(Number)]));
+/* one tyre: cheapest, middle and dearest price listed */
+const TY={'185/60R15':[111,155,219],'185/65R15':[125,185,239],'195/65R15':[108,165,265],'205/55R16':[115,189,229,'JAX Tyres','https://www.jaxtyres.com.au/tyres/sizes/16-inch/205-55r16'],'205/60R16':null,'215/60R16':[122,209,285],'225/45R17':[159,229,259],'225/60R17':[179,269,445],'225/65R17':[167,245,365],'225/55R18':[174,259,379]};
+/* repairs: name, price keys (a range over the likely causes) or a fixed general price with its source */
+const GB={a:[4000,8000],t:[4000,8000],c:[4000,12000],m:[1500,3500]},GBS=['Gearbox Solutions','https://www.gearboxsolutions.com.au/how-much-does-a-gearbox-replacement-cost-in-australia/'];
+const FX={bat:['Battery'],batst:['Battery or starter motor',['bat','start']],alt:['Alternator'],altwp:['Alternator or water pump',['alt','wp']],chain:['Timing belt or chain',0,[520,3000]],hg:['Head gasket'],belt:['Drive belt'],spark:['Spark plugs or ignition coil',['plug','coil']],oil:['Oil leak: cover gasket or rear seal',['vcg','rms']],cool:['Coolant leak: radiator or water pump',['rad','wp']],rad:['Radiator'],heat:['Overheating: thermostat, water pump or radiator',['therm','wp','rad']],air:['Air con: re-gas or new compressor',['ac'],[106]],brake:['Front brake pads and discs',['brake']],bear:['Wheel bearing'],cv:['CV axle'],susp:['Suspension arm or struts',['arm','strut']],strut:['Pair of struts'],arm:['Suspension arm'],rack:['Steering rack'],clutch:['Clutch'],exh:['Exhaust manifold gasket'],o2:['Oxygen sensor'],mix:['Oxygen sensor or spark plugs',['o2','plug']],serv:['Logbook service'],abs:['ABS wheel sensor'],cat:['Catalytic converter'],therm:['Thermostat'],
+align:['Wheel alignment',0,[74,108]],bulb:['Headlight bulb',0,[45,87]],glass:['Windscreen',0,[300,1000],['AutoGuru','https://www.autoguru.com.au/repairs/windscreen-replacement-cost']],engine:['Engine replacement',0,[3316,11886],['Airtasker','https://airtasker.com/au/costs/car-engine-replacement/engine-replacement-cost']],gear:['Gearbox replacement'],tyres:['Four new tyres']};
+const mid=a=>{a=a.sort((x,y)=>x-y);return a[a.length>>1]};
+const price=(c,id)=>{const m=RP[c.model],f=FX[id]||(RK.includes(id)?[id]:null),src=m?['Repairbook','https://repairbook.com.au/cars/'+m[1]]:null;
+ if(id==='tyres'){const z=c.tyre||m?.[2],t=TY[z];return t?{n:`Four tyres, ${z}`,lo:t[0]*4,hi:t[2]*4,src:t[3]?[t[3],t[4]]:['mycar','https://www.mycar.com.au/tyres/size/'+z.replace('/','-')]}:{n:'Four new tyres'+(z?', '+z:''),q:1}}
+ if(id==='gear'){if(c.eng==='e')return{n:'Drive unit repair',q:1};const g=GB[c.gear]||GB.a;return{n:f[0],lo:g[0],hi:g[1],src:GBS}}
+ if(f[2]?.length===2)return{n:f[0],lo:f[2][0],hi:f[2][1],src:f[3]||['Repairbook','https://repairbook.com.au/cars/toyota/corolla'],gen:!f[3]};
+ let gen=!m;const v=(f[1]||[id]).map(k=>{if(m?.[3][k])return m[3][k];gen=true;const A=Object.values(RP).map(r=>r[3][k]).filter(Boolean);return[mid(A.map(x=>x[0])),mid(A.map(x=>x[1]))]});
+ return{n:f[0],lo:f[2]?.[0]??Math.min(...v.map(x=>x[0])),hi:Math.max(...v.map(x=>x[1])),gen,src:src||['Repairbook','https://repairbook.com.au/cars/toyota/corolla']}};
+return{RK,RP,TY,GB,GBS,FX,price}})();
