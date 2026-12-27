@@ -151,7 +151,7 @@ test("every auction car opens in the calculator with sound figures", () => {
 
 /* ---------- saving ---------- */
 function favOf(over = {}) { return favOf_(over); }
-const favOf_ = (over = {}) => { const a = R.cleanCar({ src: "mh", id: "TEST-1", y: 2015, mk: "Mazda", md: "CX-5", b: "Test", km: 100000, g: "A", f: "P", p: 5000, st: "e", com: "", ty: "suv" }); const l = R.line("clutch"); l.parts = [P(400, 150)]; l.qt = 300; return { a, t: 5, st: "quote", note: "ask about <b>keys</b>", end: "", keep: false, seen: null, gone: false, rate: 95, mech: "", rep: "Clutch slipping", left: [], lines: [l], ...over }; };
+const favOf_ = (over = {}) => { const a = R.cleanCar({ src: "mh", id: "TEST-1", y: 2015, mk: "Mazda", md: "CX-5", b: "Test", km: 100000, g: "A", f: "P", p: 5000, st: "e", com: "", ty: "suv" }); const l = R.line("clutch"); l.parts = [P(400, 150)]; l.qt = 300; return { a, t: 5, st: "quote", note: "ask about <b>keys</b>", end: "", keep: false, seen: null, gone: false, rate: 95, mech: "", rep: "Clutch slipping", left: [], skip: [], lines: [l], ...over }; };
 test("favourites survive a reload, and an export then an import into an empty browser", () => {
   const disk = {}, a = boot(disk), d = a.empty(); d.fav["mh:TEST-1"] = favOf(); d.mech.push({ id: "m1", t: 1, name: "Sample Mechanic", ph: "0400 000 000", sub: "Brendale", rate: 95, stars: 4, note: "fair" }); d.own.push({ id: "u1", en: "Roof rack", ar: "Roof rack", words: ["roof rack"], v: false }); assert.equal(a.save(d), true);
   const b = boot(disk).load(); assert.equal(b.ok, true); const r = b.d.fav["mh:TEST-1"]; assert.deepEqual([r.st, r.note, r.rate, r.lines[0].qt, r.lines[0].parts[0].wr], ["quote", "ask about <b>keys</b>", 95, 300, 150]); assert.equal(b.d.mech[0].name, "Sample Mechanic");
