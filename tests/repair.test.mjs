@@ -75,6 +75,8 @@ test("two tabs: a new car starred in one and removed in the other goes, whatever
 test("no word hides inside another", () => {
   const P = ["Engine", "Gearbox", "Brakes", "Bumper", "Paint", "Door", "Wheel", "Seat", "Exhaust", "Window", "Steering", "Radiator", "Tyres", "المحرك"], bad = [];
   for (const [w] of HIDDEN) for (const p of P) for (const t of [`${p} ${w}`, `${w} ${p.toLowerCase()}`, `${p}: ${w}`]) if (R.read(t).hits.length) bad.push(t); assert.deepEqual(bad.slice(0, 8), [], bad.length + " lines");
+  /* the patterns themselves, before any other rule can cover for them */
+  for (const [f, t] of [["enoise", "sticky engine"], ["enoise", "engine through"], ["enoise", "engine sticker"], ["sm", "wheel trash"], ["sm", "alloy remarkable"], ["bodyq", "door absent"], ["bodyq", "panel whole"], ["bumper", "bumper whole"], ["rp", "paint unfaded"], ["heat", "backrunning hot"], ["cool", "anticoolant"], ["exh", "inexhaustible"], ["turbo", "nonturbo"], ["lamp", "blens"]]) assert.ok(!R.BY[f].re.test(t), f + " matches inside a word: " + t);
 });
 test("good news is never a fault; praise with a limit is never no fault", () => {
   for (const t of GOODNEWS) assert.equal(R.read(t).hits.length, 0, t);
