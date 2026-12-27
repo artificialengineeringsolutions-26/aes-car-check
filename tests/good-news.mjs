@@ -1,0 +1,208 @@
+// Good news that holds a fault word inside another word, or names a part in praise. None may be listed as a fault. Invented. The first block is
+// from the independent review of 27 Dec 2026; the rest is ours.
+const L = s => s.trim().split("\n").map(x => x.trim());
+export const GOODNEWS = L(`
+Automatic transmission shifts smoothly through all gears
+Engine pulls strongly through the gears
+Engine runs smoothly throughout the test
+Brakes tested thoroughly
+Stainless steel exhaust
+Wipers sweep evenly
+Anti-corrosion treatment
+Rust proofing applied
+Split fold rear seats
+Drives through all gears
+Engine checked thoroughly
+Clutch take up is smooth throughout
+Gearbox tested throughout the drive
+Interior cleaned thoroughly
+Suspension inspected thoroughly
+Engine brought up to temperature
+Engine brought to temperature with no issues
+Transmission fluid brought up to level
+Trusted mechanic checked the engine
+Trusted workshop serviced the brakes
+Oil changed at trusted dealer
+Ignition coil tested ok
+Coil packs ok
+Boiled water flask included
+Transmission smooth
+Transmission selects every gear
+Steering light and direct
+Steering wheel leather clean
+Non slip floor mats
+Non-smoker car
+Scratch resistant glass
+Dent free doors
+Scratch free paint
+Leak free engine
+Noise free suspension
+Trouble free motoring
+Faultless gearbox
+Flawless paint
+Spotless interior
+Spotless engine bay
+Crack resistant dash
+Anti-lock brakes
+Anti-roll bars fitted
+Anti-theft alarm
+Alarm works
+Rust protection applied
+Paint protection applied
+Water resistant seats
+Very light on fuel
+Light on tyres
+Dash cam included
+Crash tested to five stars
+Whole car clean
+Whole body straight
+Wholesale price
+Absent minded owner lost nothing
+Bentley owner upgrading
+Remarkable condition
+Remarkably clean engine bay
+Trim marked with part numbers
+Engine sticker present
+Tickets and parking stickers removed
+Ticks all the boxes
+Never misses a beat
+Never lets you down
+No issues whatsoever
+Wide range of gears
+Trimmed seats
+Engine idles as it should
+Engine idles evenly
+Engine starts easily
+Engine starts first time
+Engine responsive
+Gearbox changes cleanly
+Gearbox engages all gears
+Clutch firm
+Clutch operates correctly
+Brakes firm
+Brakes effective
+Brakes work as they should
+Handbrake holds well
+Tyres evenly worn
+Tyres have plenty of tread
+Tread wear is even
+Air con blows cold
+Ice cold air con
+Air conditioning blows cold
+Heater works well
+Radio works
+Stereo works well
+Bluetooth works well
+Horn works
+Indicators work
+Wipers work
+Central locking works
+All windows work
+All locks work
+All electrics work
+All lights work
+Headlights bright
+Headlights work well
+Suspension quiet over bumps
+Suspension firm
+Differential quiet
+Exhaust quiet
+Exhaust secure
+Exhaust note healthy
+Battery holds charge
+Battery tested good
+Alternator charges correctly
+Oil level correct
+Coolant level correct
+Coolant clean
+Oil pressure normal
+Oil pressure good
+Compression good on all cylinders
+Cooling system holds pressure
+Radiator clean
+Hoses in good condition
+Belts in good condition
+Timing correct
+Windscreen clear
+Mirrors work
+Seats comfortable
+Seat belts work correctly
+Carpets clean
+Roof lining clean
+Dash clean
+Doors close properly
+Doors open and close easily
+Panels straight
+Paint shines
+Alloy wheels clean
+Wheels true
+Underbody clean and dry
+Chassis straight
+Sunroof operates freely
+Reverse camera works
+Cruise control works
+Turbo boosts strongly
+Turbo works well
+Hybrid battery healthy
+Hybrid system works normally
+Towbar fitted
+Goes well, stops well
+Drives beautifully
+Drives like new
+Economical diesel engine
+Strong engine
+Smooth gearbox
+Tidy inside and out
+Keyless entry works
+Spare tyre in good condition
+Well maintained engine
+Warranty on gearbox
+هذا الموديل مختلف عن غيره
+التجربة تستغرق ساعة
+السيارة مستعملة ونظيفة
+محادثة مع المالك
+المحرك يعمل بنعومة
+الفتيس ناعم
+التكييف يبرد جيدا
+الفرامل قوية`);
+// a limit: real trouble behind a word of praise. Never "no fault".
+export const LIMITS = L(`
+Gearbox works in 1st and 2nd only
+Air con works only when cold
+Works when cold
+Runs well when cold
+Engine good when cold
+Transmission: 1st and 2nd only
+Tyres good on front only
+Two of four windows working
+Heater works sometimes
+Radio works at times
+Brakes work after pumping
+Starts only with jump leads
+Gearbox fine until hot
+Gearbox ok until warm
+Air con cold at first
+Engine runs well until warm
+Windows work except rear left
+Central locking works on front doors only
+Engine idles well once warm
+Steering ok when moving
+Clutch good if driven gently
+Lights work intermittently
+Air con: works sometimes
+Gearbox: ok when cold
+Brakes: good on front only
+Battery good only when charged
+Runs well apart from third gear
+Half of the windows work
+Some lights work
+Not all windows work
+No knocks when cold
+No smoke until hot
+No noise at first
+No leaks when cold
+Selects gears when cold
+التكييف يعمل احيانا
+المحرك جيد فقط وهو بارد`);
+// [word with a fault word inside, the word inside]
+export const HIDDEN = [["through", "rough"], ["thorough", "rough"], ["throughout", "rough"], ["brought", "rough"], ["trough", "rough"], ["sweep", "weep"], ["sweeping", "weeping"], ["sustain", "stain"], ["trust", "rust"], ["trusted", "rust"], ["crust", "rust"], ["absent", "bent"], ["bentley", "bent"], ["whole", "hole"], ["wholesale", "hole"], ["incident", "dent"], ["identical", "dent"], ["president", "dent"], ["resident", "dent"], ["student", "dent"], ["accidentally", "accident"], ["coil", "oil"], ["boiled", "oil"], ["foil", "oil"], ["toilet", "oil"], ["transmission", "miss"], ["dismissed", "miss"], ["steering", "tear"], ["yearly", "ear"], ["sworn", "worn"], ["sticker", "tick"], ["ticket", "tick"], ["sticky", "tick"], ["remarkable", "mark"], ["market", "mark"], ["trim", "rim"], ["prime", "rim"], ["trash", "rash"], ["afraid", "fray"], ["scarcely", "scar"], ["replayed", "play"], ["display", "play"], ["grip", "rip"], ["trip", "rip"], ["stripe", "rip"], ["script", "rip"], ["wedding", "ding"], ["loading", "ding"], ["holding", "ding"], ["including", "ding"], ["island", "land"], ["unfailing", "fail"], ["default", "fault"], ["tissue", "issue"], ["inflated", "flat"], ["plate", "flat"], ["bubblegum", "bubble"], ["below-average fuel use", "below"], ["disappear", "ear"], ["spear", "ear"], ["alarm", "arm"], ["warm", "arm"], ["harmony", "arm"], ["block", "lock"], ["clock", "lock"], ["handled", "handle"], ["monkey", "key"], ["turkey", "key"], ["keyless", "key"], ["skilled", "kill"], ["smashing", "smash"], ["مختلف", "تلف"], ["يستغرق", "غرق"], ["عطلة", "عطل"], ["محادثة", "حادث"]];
