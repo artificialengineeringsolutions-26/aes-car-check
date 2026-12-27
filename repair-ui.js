@@ -21,11 +21,13 @@ const range0=(x,l)=>x.hi<=0&&x.open?l.rcNoTot:Math.round(x.lo)===Math.round(x.hi
 const look=id=>R.find(id,D.own),nameOf=l=>{const f=look(l.f);return f?nm(f):l.txt[0]||l.f};
 
 /* ---------- the cars kept ---------- */
-const fresh=a=>({a:R.cleanCar(a),t:now(),st:'watch',note:'',end:'',keep:false,seen:null,gone:false,rate:null,mech:'',rep:'',over:false,left:[],skips:{},done:[],lines:R.seed(a,D.own)});
+/* a new car is put through the same cleaning as a saved one, so that both have the same fields: the two-tab comparison depends on it */
+const fresh0=a=>({a:R.cleanCar(a),t:now(),st:'watch',note:'',end:'',keep:false,seen:null,gone:false,rate:null,mech:'',rep:'',over:false,left:[],skips:{},done:[],lines:R.seed(a,D.own)});
+const fresh=a=>{const o=fresh0(a);return R.clean({fav:{x:o}}).fav[keyOf(a)]||o};
 const keepCar=a=>{const k=keyOf(a);if(!D.fav[k]){D.fav[k]=fresh(a);touch(D.fav[k])}return D.fav[k]};
 function sync(){let ch=false;for(const k in D.fav){const r=D.fav[k],a=LIST.get(k);if(a){const c=R.cleanCar(a);if(JSON.stringify(c)!==JSON.stringify(r.a)){r.a=c;ch=true}}if(r.gone!==!a){r.gone=!a;ch=true}}
   const s=R.sweep(D,W,now());if(s.cleared.length){const t=s.cleared.map(r=>car(r.a)).join(', ');MSG={t:()=>L().fvCleared.replace('{c}',t)};if(OPEN&&!D.fav[OPEN])OPEN=''}if(ch||s.ch)store()}
-function drop(k){const r=D.fav[k];if(!r)return;delete D.fav[k];store();if(OPEN===k){OPEN='';drawCalc()}MSG={t:()=>L().fvRem.replace('{c}',car(r.a)),undo:()=>{D.fav[k]=r;MSG=null;store();drawFav();aucRender()}};drawFav();aucRender()}
+function drop(k){const r=D.fav[k];if(!r)return;delete D.fav[k];store();if(OPEN===k){OPEN='';drawCalc()}MSG={t:()=>L().fvRem.replace('{c}',car(r.a)),undo:()=>{/* another tab may have kept the car and gone on typing: then its copy is the newer one and stays */absorb();if(!D.fav[k]||D.fav[k].t<r.t)D.fav[k]=r;MSG=null;store();drawFav();aucRender()}};drawFav();aucRender()}
 const typedEnd=a=>{const r=D.fav[keyOf(a)];return r?r.end:''};
 const whenOf=a=>R.when(a,W,typedEnd(a));
 function whenLine(a,l,rec){const w=R.when(a,W,rec?rec.end:typedEnd(a)),n=now();
@@ -194,7 +196,9 @@ function render(){pricedLeft();drawCalc();drawFav()}
 /* another tab changed the list; or a minute has passed and an auction may have ended */
 /* another tab saved something: it is added here. While a box is in use nothing is drawn again under the user's fingers; that waits until the box is left. */
 const inUse=()=>OPEN&&$('rcBox').contains(document.activeElement)&&/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);
-addEventListener('storage',e=>{if(e.key!==R.KEY)return;const was=OPEN?JSON.stringify(D.fav[OPEN]):'';if(!e.newValue){D=R.load().d;LAST=null;if(OPEN&&!D.fav[OPEN])OPEN=''}else if(!absorb())return;
+addEventListener('storage',e=>{if(e.key!==R.KEY)return;const was=OPEN?JSON.stringify(D.fav[OPEN]):'',mine=OPEN?D.fav[OPEN]:null,busy=inUse();if(!e.newValue){D=R.load().d;LAST=null;if(OPEN&&!D.fav[OPEN])OPEN=''}else if(!absorb())return;
+  /* removed in another tab while it is being typed in here: it stays, and the page says why */
+  if(OPEN&&!D.fav[OPEN]&&busy&&mine){D.fav[OPEN]=mine;MSG={t:()=>L().fvKeptT}}
   if(OPEN&&!D.fav[OPEN]){OPEN='';drawCalc()}
   if(inUse()){if(JSON.stringify(D.fav[OPEN])!==was){PEND=true;refresh.forEach(f=>f());tellTab()}const c=$('fvCards'),m=$('fvM');if(c)c.replaceWith(cards(L()));if(m&&MSG)m.textContent=MSG.t();return aucRender()}
   render();if(OPEN&&JSON.stringify(D.fav[OPEN])!==was)tellTab();aucRender()});
