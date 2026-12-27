@@ -129,7 +129,7 @@ const WIDE=/^(engine|transmission|gearbox|body|drive|exterior|interior|mechanica
 const INFO=/repossession|(lease|fleet|council|government|rental|company) (vehicle|car)|\bqfleet|has rwc|with rwc|no rwc|sold as is|donated|statutory|\bmy\d\d\b|unregistered|auction|buyer|bidd|disclaimer|walk.?around|not (been )?(mechanically )?(tested|inspected|driven)|^(please )?(see|refer)( to)?( the)? (notes?|photos?|pictures?|images?|below|above|comments?)$/;
 /* answers on a form */
 const TAILN='(?: (?:any|visible|observed|noted|found|sighted|seen|detected|reported|evident|known|present|apparent|recorded|listed|at all|on inspection|at (?:the )?time of inspection|issues?|faults?|problems?|damage|defects?|concerns?|ظاهر|ظاهره|معروف|معروفه))*';
-const NOW='(?:no|nope|nil|nill|none|n\\.?\\/?a\\.?|not applicable|never|negative|false|0+(?:\\.0+)?%?|zero|[-\\u2013\\u2014]+|not (?:present|found|evident|visible|detected|observed|noted|sighted|seen|reported|apparent)|لا|لا يوجد|لا توجد|لايوجد|بدون|كلا|غير موجوده?|لا ينطبق|صفر|ابدا|مفيش|سلبي)';
+const NOW='(?:no|n(?!\\S)|nope|nil|nill|none|n\\.?\\/?a\\.?|not applicable|never|negative|false|0+(?:\\.0+)?%?|zero|[-\\u2013\\u2014]+|not (?:present|found|evident|visible|detected|observed|noted|sighted|seen|reported|apparent)|لا|لا يوجد|لا توجد|لايوجد|بدون|كلا|غير موجوده?|لا ينطبق|صفر|ابدا|مفيش|سلبي)';
 const NOV=new RegExp('^'+NOW+TAILN+'$'),NOEND=new RegExp('^(.{2,80}?)\\s+('+NOW+TAILN+')$');
 const OKV=/^(in |all |very |still )*(ok|okay|good|fine|pass|passed|passes|clear|clean|excellent|normal|satisfactory|serviceable|as new|like new|new|tidy|intact|functional|working|works|operational|great|perfect|straight|undamaged|healthy|roadworthy|(ال)?(سليم|جيد|ممتاز|نظيف|طبيعي|شغال|جديد)ه?|(ي|ت)عمل|تمام)( (condition|order|overall|all round|working order|جدا))*$/;
 const YESV=/^(yes|y|yep|true|present|evident|visible|noted|found|نعم|يوجد|توجد|موجوده?|ايوه)(\s|$)/,SEV=/^(very )?(minor|light|slight|moderate|medium|major|severe|heavy|some|small|extensive|a few|few|several|surface|بسيطه?|خفيفه?|متوسطه?|كبيره?|شديده?|قليله?)(\s|$)/;
@@ -165,7 +165,7 @@ function judge(raw,own){
     if(need||HALF.test(t)||nof||(ng>=0&&at(NEG,t)<dn))return res('left');
     const rest=t.slice(dn).replace(DONE,' '),lead=t.slice(0,dn).trim()==='';
     /* "Replaced cracked windscreen" is done. "Engine rebuilt smoking badly" is not clear. */
-    return SYM.test(rest)&&!(lead&&at(SYM,rest.trim())<4)?res('left'):res('done')}
+    return SYM.test(rest)&&!(lead&&at(SYM,rest.trim())<6)?res('left'):res('done')}
   if(NEWP.test(t)&&!need&&!sym&&!nof&&ng<0)return named(t,own).length?res('done'):res('left');
   if(ng>=0){
     const p=at(NEG,t),h=t.slice(0,p).trim(),tail=t.slice(p).replace(NEG,' ').trim();
