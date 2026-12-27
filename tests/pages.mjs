@@ -193,6 +193,7 @@ await run("H07", async (size, opt) => { // filters, checked against a separate c
   check(size, "H07", "Clear filters shows every car again", d.all === `All (${CARSF})` && !d.mk, JSON.stringify(d));
   // every choice in the registration and time-online lists should find at least one car, or not be offered
   for (const id of ["rRg", "rAge", "rSt2", "rSe", "rFu", "rGb", "rTy"]) {
+    const seen = await p.evaluate(id => !!document.getElementById(id).offsetParent, id), has = await p.evaluate(() => SEED.some(r => r.rg)); if (id === "rRg") check(size, "H07", "the registration filter shows only when a car has a registration result", seen === has, `shown ${seen}, results ${has}`); if (!seen) continue;
     const dead = [];
     for (const v of await p.evaluate(id => [...document.getElementById(id).options].map(o => o.value).filter(v => v && v !== "all"), id)) { await mark(); await p.selectOption("#" + id, v); await drawn(); if ((await shown()).all === 0) dead.push(await p.evaluate(([id, v]) => [...document.getElementById(id).options].find(o => o.value === v).textContent, [id, v])); }
     await mark(); await p.selectOption("#" + id, await p.evaluate(id => document.getElementById(id).options[0].value, id)); await drawn();
