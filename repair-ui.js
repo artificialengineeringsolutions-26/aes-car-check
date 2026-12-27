@@ -10,7 +10,8 @@ const B=(cl,tx,fn)=>{const b=E('button',cl,tx);b.type='button';b.addEventListene
 const A=(cl,tx,h)=>{const a=E('a',cl,tx);a.href=h;a.target='_blank';a.rel='noopener noreferrer';return a};
 /* Before anything is saved, what another tab saved since is brought in, so that neither tab writes over the other. */
 let LAST=null,PEND=false;try{LAST=localStorage.getItem(R.KEY)}catch(_){}
-function absorb(){let raw=null;try{raw=localStorage.getItem(R.KEY)}catch(_){return false}if(!raw||raw===LAST)return false;const read=s=>{try{return R.clean(JSON.parse(s))}catch(_){return null}},t=read(raw);if(!t)return false;R.join(D,read(LAST||'{}'),t);LAST=raw;return true}
+function absorb(){const had=Object.entries(D.fav);const done=pull();if(done){const off=had.filter(([k])=>!D.fav[k]).map(([,r])=>car(r.a)).join(', ');if(off)MSG={t:()=>L().fvOffTab.replace('{c}',off)}}return done}
+function pull(){let raw=null;try{raw=localStorage.getItem(R.KEY)}catch(_){return false}if(!raw||raw===LAST)return false;const read=s=>{try{return R.clean(JSON.parse(s))}catch(_){return null}},t=read(raw);if(!t)return false;R.join(D,read(LAST||'{}'),t);LAST=raw;return true}
 const store=()=>{if(absorb()&&OPEN){PEND=true;tellTab()}canSave=R.save(D);if(canSave)LAST=R.pack(D);const n=$('fvNo');if(n)n.classList.toggle('hide',canSave);const m=$('rcNo');if(m)m.classList.toggle('hide',canSave)};
 const touch=r=>{r.t=now();store()};
 const bne=(ms,o)=>new Date(ms).toLocaleString(ar()?'ar-EG':'en-AU',{timeZone:'Australia/Brisbane',...o}),dayT=ms=>bne(ms,{weekday:'short',day:'numeric',month:'short',year:'numeric'}),timeT=ms=>dayT(ms)+(ar()?'، ':', ')+bne(ms,{hour:'numeric',minute:'2-digit'});
@@ -181,7 +182,7 @@ function render(){pricedLeft();drawCalc();drawFav()}
 const inUse=()=>OPEN&&$('rcBox').contains(document.activeElement)&&/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);
 addEventListener('storage',e=>{if(e.key!==R.KEY)return;const was=OPEN?JSON.stringify(D.fav[OPEN]):'';if(!e.newValue){D=R.load().d;LAST=null;if(OPEN&&!D.fav[OPEN])OPEN=''}else if(!absorb())return;
   if(OPEN&&!D.fav[OPEN]){OPEN='';drawCalc()}
-  if(inUse()){if(JSON.stringify(D.fav[OPEN])!==was){PEND=true;refresh.forEach(f=>f());tellTab()}const c=$('fvCards');if(c)c.replaceWith(cards(L()));return aucRender()}
+  if(inUse()){if(JSON.stringify(D.fav[OPEN])!==was){PEND=true;refresh.forEach(f=>f());tellTab()}const c=$('fvCards'),m=$('fvM');if(c)c.replaceWith(cards(L()));if(m&&MSG)m.textContent=MSG.t();return aucRender()}
   render();if(OPEN&&JSON.stringify(D.fav[OPEN])!==was)tellTab();aucRender()});
 $('rcBox').addEventListener('focusout',()=>setTimeout(()=>{if(PEND&&OPEN&&!inUse()){PEND=false;const y=scrollY;drawCalc();scrollTo({top:y,behavior:'instant'});tellTab()}},200));
 let last='';const sign=()=>endedN()+'|'+Object.values(D.fav).map(r=>+R.isEnded(r,W,now())).join('');

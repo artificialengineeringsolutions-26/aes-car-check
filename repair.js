@@ -48,7 +48,7 @@ const F=[
 ['engfault','Engine fault, cause not known','عطل في المحرك، السبب غير معروف',[['Spark plugs (set)','بوجيهات (طقم)',1],['Engine','محرك',1]],[1,25],{ids:['spark','engine']},'vn',/\b(engine|motor)\b.*(attention|attn|fault|issue|problem|defect|repair|poor|mechanical)|(loss|lack) of power|\b(no|low) (power|compression)\b(?! (steer|window))|down on power/,/(عطل|مشكله|عيب|ضعف).*(محرك|موتور|مكينه)|(محرك|موتور|مكينه).*(عطل|مشكله|عيب|ضعيف|ضعف|يحتاج)/,['engrep','cel','enoise','smoke']],
 ['clutch','Clutch','كلتش (دبرياج)',[['Clutch kit','طقم كلتش',1]],[4,9],{ids:['clutch']},'b',/\bclutch\b/,/كلتش|دبرياج/],
 ['gearrep','Gearbox replacement','تغيير ناقل الحركة',[['Gearbox','ناقل حركة',1],['Gearbox oil','زيت ناقل الحركة',1]],[6,14],{ids:['gear']},'',/(gearbox|transmission) (is )?(replace|rebuild|failed|seized|gone)|(replace|new|rebuil\w+) (gearbox|transmission)/,/تغيير (ال)?(فتيس|جير|ناقل|قير)/],
-['gbx','Gearbox or driveline fault, cause not known','عطل في ناقل الحركة، السبب غير معروف',[['Gearbox oil and filter','زيت وفلتر ناقل الحركة',1],['Gearbox','ناقل حركة',1]],[1,14],{ids:['serv','gear']},'vb',/\b(gear ?box|transmission|trans|cvt|gears?|gear ?change|diff(erential)?)\b|drive ?(line|train)|transfer case/,/فتيس|(^|\s)(ال)?جير(\s|$)|ناقل (ال)?حركه|جيربوكس|قير/,['gearrep','clutch']],
+['gbx','Gearbox or driveline fault, cause not known','عطل في ناقل الحركة، السبب غير معروف',[['Gearbox oil and filter','زيت وفلتر ناقل الحركة',1],['Gearbox','ناقل حركة',1]],[1,14],{ids:['serv','gear']},'vb',/\b(gear ?box|transmission|trans|cvt|gears?|gear ?change|diff(erential)?)\b|drive ?(line|train)|transfer case|(into|selects?|find) (gear|reverse|drive)\b|\bno (reverse|drive)\b/,/فتيس|(^|\s)(ال)?جير(\s|$)|ناقل (ال)?حركه|جيربوكس|قير/,['gearrep','clutch']],
 ['bear','Wheel bearing','رولمان بلي العجل',[['Wheel bearing','رولمان بلي',1]],[1,3],{ids:['bear']},'p',/(wheel|hub) bearing|bearing nois/,/رولمان|رمان بلي|بيليه/],
 ['cv','CV joint or driveshaft','كوبلن أو عمود الإدارة',[['CV shaft','عمود كوبلن',1]],[1,3],{ids:['cv']},'',/\bcv[ -]?(joint|shaft|axle|boot)|drive ?shaft|half ?shaft/,/كوبلن|عكوس|كبالن/],
 ['strut','Shock absorbers or struts','مساعدين',[['Struts (pair)','مساعدين (زوج)',1]],[2,4],{ids:['strut']},'b',/shocks?( absorber| ?ies)?\b|struts?\b/,/مساعد|دبل/],
@@ -81,7 +81,7 @@ const F=[
 ['crash','Crash damage or write-off history','ضرر حادث أو سجل شطب',[],[2,40],{open:1},'v',/structural|chassis (damage|bent|rail)|accident|\bcrash|collision|wovr|written?[ -]?off|flood|water damage/,/حادث|شاصي|غرق|مشطوب/],
 ['int','Seat, trim or interior','مقاعد أو تجهيزات داخلية',[['Trim part','قطعة تجهيزات',1]],[.5,4],{open:1},'vb',/\b(seats?|seat ?belts?|trims?|carpets?|upholstery|roof ?lin(er|ing)|head ?lin(er|ing)|dash(board)?|interior|console|glove ?box|sun ?visor)\b(?!.*(lights?|warning))/,/مقعد|مقاعد|كرسي|فرش|تابلوه|سقف داخلي/,['alt','cel','abs','srs','warn']],
 ['odour','Bad smell inside','رائحة سيئة بالداخل',[],[1,4],{open:1},'v',/odou?r|\bsmells?\b/,/رائحه|ريحه/],
-['nostart','Does not start, cause not known','لا تشتغل، السبب غير معروف',[['Battery','بطارية',1],['Starter motor','مارش (سلف)',1]],[.5,8],{ids:['bat','start','alt'],open:1},'vn',/(does ?n.?t|does not|won.?t|will not|not|no|non|hard to|difficult to|can.?t)[ -]*(start|crank|runn|run\b)|jump[ -]?start|non[ -]?(runner|mobile|drivable|driveable)|immobil/,/لا (تعمل السياره|تشتغل|تدور|يدور|يشتغل)|مش بتدور/,['start','bat','engrep']],
+['nostart','Does not start, cause not known','لا تشتغل، السبب غير معروف',[['Battery','بطارية',1],['Starter motor','مارش (سلف)',1]],[.5,8],{ids:['bat','start','alt'],open:1},'vn',/(does ?n.?t|does not|won.?t|will not|not|no|non|hard to|difficult to|can.?t)[ -]*(start|crank|runn|run\b)|jump[ -]?start|non[ -]?(runner|mobile|drivable|driveable)|immobil/,/لا (تعمل السياره|تشتغل|تدور|يدور|يشتغل)|مش بتدور/,['engrep']],
 ['warn','Warning light or driver aid, cause not known','لمبة تحذير أو مساعد قيادة، السبب غير معروف',[['Sensor','حساس',1]],[.5,4],{open:1},'v',/warning (light|lamp|message|sign)|dash\w* (light|warning)|\baeb\b|lane (assist|keep|depart)|tpms|(tyre|tire) pressure|i-?stop|stop.?start|(radar|camera|parking|reverse) .*(fault|not|error|inop)|sensor (fault|error)/,/لمبه (ال)?(تحذير|طبلون|تابلوه)|لمبات تحذير/,['cel','abs','srs','dpf','heat']],
 ['elec','Electrical fault, cause not known','عطل كهربائي، السبب غير معروف',[['Electrical part','قطعة كهربائية',1]],[.5,8],{open:1},'vb',/electric(al|s)?\b|\bradio|stereo|infotainment|\bscreen\b|\bhorn\b|wipers?|sunroof|wiring|speedo/,/كهرباء|كهربائ|راديو|مساحات|كلاكس/,['win','glass','warn']],
 ['part','Parts to supply and fit','قطع مطلوب توريدها وتركيبها',[['Part named in the report','القطعة المذكورة في التقرير',1]],[.5,3],{open:1},'vp',null,null],
@@ -92,13 +92,19 @@ const BY=Object.fromEntries(F.map(f=>[f.id,f]));
 const FROM={pdr:'pdr',pdrq:'pdrq',rp:'rp',q:'bodyq',sm:'sm',scr:'glass',tyre:'tyre',part:'part',hail:'hail',serv:'serv',eng:'engfault',gbx:'gbx',cel:'cel',abs:'abs',brk:'brakep',clu:'clutch',sta:'start',bat:'bat'};
 const find=(id,own)=>BY[id]||(own||[]).find(f=>f.id===id)||null;
 
-/* ---------- the report reader ----------
-   Every piece of a report ends in exactly one of four places:
-     fault  a repair with a price. Only when the words name a fault AND say that it is there now.
-     done   work that was already done, by the report's own words. Shown, never priced by itself.
-     fine   the report says there is nothing wrong, or the line is a heading or a detail of the car.
-     left   anything the reader is not sure of. The user places it by hand. Never priced by itself.
-   When two rules pull in different ways, the answer is "left". */
+/* ---------- the report reader: THE RULE ----------
+   Three outcomes for every line. (Finished work is a fourth heap of its own, shown and never priced: it is not a verdict on the car.)
+     fault         the words name a fault this reader knows, and it is there now. Listed, with a price where there is one.
+     no fault      ONLY when every word of the line is accounted for: a no-word, a known defect word, a known part, a word of praise, list words
+                   and filler (known(), below). One word that is not known, and the line is not "no fault".
+     place by hand everything else, and always as the whole line.
+   Two kinds of thing follow "no". A DEFECT (no rust, no leaks) is good news. Something the car should HAVE or DO (no start, no reverse, no brakes,
+   no spare key: NOF) is a fault. "No" and a word of neither kind: place by hand.
+   A no-word reaches over the bare items of its own list and stops at the next no-word ("and no", "and not", "does not"), at "but", "except",
+   "however", at a dash, a semicolon and a full stop. What follows is read by itself.
+   A known fault outside that reach is a fault, whatever else the line says.
+   In doubt: place by hand. A line too many for the user is a small cost. A fault that disappears is not.
+   tests/labelled.mjs measures this: nothing priced in error, nothing vanished. Change the word lists freely; do not loosen known(). */
 const MAXC=60000,MAXL=1500,MAXP=300;
 const uni=(...r)=>new RegExp(r.map(x=>x.source).join('|'));
 /* characters that change the direction of text, or that nobody can see */
@@ -108,8 +114,8 @@ const SYM=uni(/\bfault|\bissues?\b|problem|defect|\berrors?\b|slip|jerk|harsh|sh
 /\bworn\b|\bbald|illegal|damag|crack|\bchip(s|ped)?\b|\bflat\b(?! (floor|tray))|punctur|below|unroadworthy|broken|fogg|\bhaz(y|ed)|\bfad(ed|ing)|peel|blister|bubbl|\binop|water in\b|smash|missing|\blost\b|\bdent|\bdings?\b|scratch|scuff|scrap(e|ed|es)\b|gouge|imperfection|\brust|corro|oxidi|\btorn\b|\btears?\b|\bripp?ed\b|\brips?\b|loose|\bdead\b|stuck|seized|\bblown\b|\bfail|\bpoor|\bbad(ly)?\b|rough|knock|\btick(s|ing)?\b|\btapp|rattl|squeal|squeak|grind|crunch|vibrat|smok(e|ey|y|ing|es)\b|perish|over ?heat|(run|runs|running) hot|temp\w* (gauge )?(is )?(high|hot)|milky|misfir|\bhail\b|odou?r|\bsmells?\b|stain|\bbent\b|\bcreas|\bkerb|\bcurb|gutter rash|\bsag|\bweak\b|warp|\bpull(s|ing)? (to )?(the )?(left|right|one)|accident|\bcrash|collision|flood|\bwovr\b|writ(e|ten)[ -]?off|structural|deployed|immobil|jump[ -]?start|non[ -]?(runner|mobile|start)|loss of|lack of|low (engine )?(oil|coolant|tread|power|compression|fluid)|(oil|coolant|fluid|tread|battery|pads?)( level)?( is| are)? (low|dirty|black)|down on power|\bsplit\b|\bholes?\b|\b(1|one|single) (x )?keys?\b(?! (issue|problem))|\bburn(s|t)?\b|hard to|difficult to|\bmechanical$/,
 /مفتاح واحد|عطل|عيب|عيوب|مشكل|مشاكل|تالف|تلف|مكسور|مشروخ|شرخ|تسرب|تسريب|تهريب|دخان|دخنه|صدا(?!م)|خدش|خدوش|خبط|طعج|بعج|صدمه|صوت|اصوات|ضعيف|ضعف|ممسوح|متاكل|مقشر|تقشير|بهتان|باهت|سخون|ارتفاع|اهتزاز|رائحه|ريحه|ناقص|مفكوك|مضروب|حادث|حوادث|غرق|مشطوب|ضرر|اضرار|(اثار|حبات) (ال)?برد|لمب(ه|ات) (ال)?(تحذير|محرك|موتور|مكينه|طبلون|تابلوه)|لمبه تشيك|تكتكه|طقطقه|زحلق|بيسحب|تحدف|يحدف|متشقق|متاخر/);
 /* "no" that IS the fault: no key, does not start, not working */
-const NOF=uni(/\bno (spare |second |other )?keys?\b(?! (issue|problem|fault|damage))/,/\bno (service|log ?book)( history| records?| books?)?(?! (due|req|need|issue|light))/,/\bno (power|compression|drive|reverse|spark|crank|start|charge|heat|heater|cooling|cold air|air ?con\w*|a\/c|oil pressure|brakes|response|\w+ gears?|gears?)\b(?! (steering|issue|problem|fault|loss|leak|nois|damage|wear|window|warning|light|smell))/,/\bno (\w+ ){0,3}(work(s|ing)?|function\w*|operat\w*)\b(?! (needed|required|done))/,
-/(\bnot|n.?t\b|\bcannot|\bcan not|unable to|fails? to)[ -]+((be|being|been|currently|even|always|quite|very|\w+ly) )?(work\w*|start\w*|run(s|ning)?\b(?! hot)|crank\w*|drive|drivable|driveable|function\w*|operat\w*|hold\w*|charg\w*|engag\w*|cool(s|ing)?|cold|clos\w*|open\w*|lock\w*|shift\w*|select\w*|turn\w*|mobile|good|ok|okay|right|great|straight|connect\w*|roadworthy|heat(s|ing)?|stop|respond\w*|idl\w*)\b/,
+const NOF=uni(/\bno (idle|clutch pedal|oil in|coolant in|battery|windscreen|rego|spare)\b(?! (issue|problem|fault|damage|leak|nois|wear|concern|light|smell|warning|needed|required))/,/\bno (spare |second |other )?keys?\b(?! (issue|problem|fault|damage))/,/\bno (service|log ?book)( history| records?| books?)?(?! (due|req|need|issue|light))/,/\bno (power|compression|drive|reverse|spark|crank|start|charge|heat|heater|cooling|cold air|air ?con\w*|a\/c|oil pressure|brakes|response|power steering|(\w+ )?gears?|gear selection|warm air|lights(?! (from|for|on|in|with|at|around))|headlights?|fuel pressure|turbo boost|boost|suction|acceleration|horn|handbrake|heating)\b(?! (steering|issue|problem|fault|loss|leak|nois|damage|wear|window|warning|light|smell|concern|movement|play|defect|repair|work|slip|vibrat|knock))/,/\bno (\w+ ){0,3}(work(s|ing)?|function\w*|operat\w*)\b(?! (needed|required|done))/,
+/(\bnot|n.?t\b|\bcannot|\bcan not|unable to|fails? to)[ -]+((be|being|been|currently|even|always|quite|very|\w+ly) )?(work\w*|start\w*|run(s|ning)?\b(?! hot)|crank\w*|drive|drivable|driveable|function\w*|operat\w*|hold\w*|charg\w*|engag\w*|cool(s|ing)?|cold|clos\w*|open\w*|lock\w*|shift\w*|select\w*|turn\w*|mobile|good|ok|okay|right|great|straight|connect\w*|roadworthy|heat(s|ing)?|stop|respond\w*|idl\w*|go|move\w*|rev\w*|accelerat\w*|fire\w*|turn over|lock\w*|wind\w*|pump\w*)\b(?! (issue|problem|fault|noise)s?)/,
 /لا (ي|ت)(عمل|شتغل|دور|برد|شحن|فتح|غلق|قفل|عشق|ستجيب)|مش (شغال|بيشتغل|بتشتغل|بتدور|بيدور|بيبرد)|(بدون|لا يوجد|لا توجد|مفيش) (ال)?(مفتاح|سجل|دفتر|فرامل)/);
 const NEG=/\b(no|nothing|nil|none|nill|without|never|neither|nor|not|zero|cannot|free (of|from)|clear of)\b|n't\b|(^|\s)و?(لا|لم|ليس|ليست|بدون|بلا|خاليه?|غير|ما|مفيش|مافي|لايوجد)(?=\s|$)/;
 /* work that is still to be done, and work that was done */
@@ -126,7 +132,7 @@ const ODD=/funny|\bodd|strange|\bbit\b|intermittent|sometimes|occasional|mostly|
 const HEAD=/^(vin|rego|registration|odometer|kilomet\w+|kms?|colou?r|make|model|year|build( date)?|engine( no| number| size| type| capacity)?|stock( no)?|lot( no)?|date|time|inspect\w+|location|sale|grade|transmission|gearbox|body( type)?|fuel( type)?|drive( type)?|doors|seats|compliance|condition report|vehicle|report|page \d+|exterior|interior|mechanical|comments?|notes?|general|summary|keys?( supplied)?|air ?bags|تقرير( الحاله)?|رقم.*|اللون|العداد|الموديل|الماركه|السنه|التاريخ|الناقل|الوقود)$/;
 /* a heading with words after it says nothing by itself, unless they are plain details such as "2.0L diesel" */
 const WIDE=/^(engine|transmission|gearbox|body|drive|exterior|interior|mechanical|comments?|notes?|general|summary|vehicle|report|condition report|air ?bags|الناقل|تقرير)$/,SPEC=/\d|auto|manual|\bcvt\b|petrol|diesel|hybrid|electric|\bcyl|sedan|hatch|wagon|\bsuv\b|\bute\b|\bvan\b|\b(fwd|awd|rwd)\b|driver|passenger|curtain|بنزين|ديزل|يدوي|عادي/;
-const INFO=/repossession|(lease|fleet|council|government|rental|company) (vehicle|car)|\bqfleet|has rwc|with rwc|no rwc|sold as is|donated|statutory|\bmy\d\d\b|unregistered|auction|buyer|bidd|disclaimer|walk.?around|not (been )?(mechanically )?(tested|inspected|driven)|^(please )?(see|refer)( to)?( the)? (notes?|photos?|pictures?|images?|below|above|comments?)$/;
+const INFO=/repossession|(lease|fleet|council|government|rental|company) (vehicle|car)|\bqfleet|has rwc|with rwc|norwc|sold as is|donated|statutory|\bmy\d\d\b|unregistered|auction|buyer|bidd|disclaimer|walk.?around|not (been )?(mechanically )?(tested|inspected|driven)|^(please )?(see|refer)( to)?( the)? (notes?|photos?|pictures?|images?|below|above|comments?)$/;
 /* answers on a form */
 const TAILN='(?: (?:any|visible|observed|noted|found|sighted|seen|detected|reported|evident|known|present|apparent|recorded|listed|at all|on inspection|at (?:the )?time of inspection|issues?|faults?|problems?|damage|defects?|concerns?|ظاهر|ظاهره|معروف|معروفه))*';
 const NOW='(?:no|n(?!\\S)|nope|nil|nill|none|n\\.?\\/?a\\.?|not applicable|never|negative|false|0+(?:\\.0+)?%?|zero|[-\\u2013\\u2014]+|not (?:present|found|evident|visible|detected|observed|noted|sighted|seen|reported|apparent|recorded|listed)|لا|لا يوجد|لا توجد|لايوجد|بدون|كلا|غير موجوده?|لا ينطبق|صفر|ابدا|مفيش|سلبي)';
@@ -135,8 +141,6 @@ const OKV=/^(in |all |very |still )*(ok|okay|good|fine|pass|passed|passes|clear|
 const YESV=/^(yes|y|yep|true|present|evident|visible|noted|found|نعم|يوجد|توجد|موجوده?|ايوه)(\s|$)/,SEV=/^(very )?(minor|light|slight|moderate|medium|major|severe|heavy|some|small|extensive|a few|few|several|surface|بسيطه?|خفيفه?|متوسطه?|كبيره?|شديده?|قليله?)(\s|$)/;
 /* a form label where "no" is the bad answer: "Air con working: no" */
 const POS=/work|operat|function|\bstarts?\b|\bruns\b|\bdriv(es|eable|able)\b|\bok\b|\bgood\b|\bpass|\bcold\b|history|log ?book|\bbooks?\b|\bkeys?\b|\bclear\b|\bfree\b|complete|serviceable|roadworth|certif|\brwc\b|charg|\bholds\b|intact|smooth|straight|مفتاح|سجل|دفتر|(ي|ت)عمل|سليم/;
-/* labels that name something a car has. "No" there may be bad news, so the user decides. */
-const FEAT=/\ba\/?c\b|air ?con|climate|heater|service|log ?book|\bbooks?\b|history|\bkeys?\b|spare|\bjack\b|\btools?\b|manuals?\b|radio|stereo|cruise|power (steering|windows?)|camera|sensors|\brwc\b|\brego\b|registration|registered|roadworth|certificate|تكييف|مكيف|مفتاح|سجل|دفتر|استبن|احتياطي|تسجيل|راديو/;
 const LISTDONE=/^((work|repairs?|items?|parts?|jobs?)( already)? (done|completed|carried out|replaced|fitted)|replaced|repaired|renewed|new parts?( fitted)?|recent (work|repairs?|maintenance)|maintenance( done)?|(ال)?(اعمال|اصلاحات) (ال)?(تمت|منجزه|سابقه)|تم (تغيير|اصلاح|تبديل|استبدال))$/,
 LISTFINE=/^(features?|options?|equipment|extras?|specs?|specifications?|includes?|fitted with|good|ok|working|pass(ed)?|no (faults?|issues?|problems?|signs? of|evidence of|visible)?( with| in| on)?|free (of|from)|without|(ال)?(مميزات|مواصفات|تجهيزات|سليم)|لا يوجد|بدون)$/,
 LISTBAD=/^((\w+ )?(faults?|issues?|problems?|defects?|damage|repairs?|work)( found| noted| needed| required| to do| list)*|needs?|requires?|to do|attention( needed| required)?|(ال)?(اعطال|عيوب|مشاكل|اضرار)|يحتاج|تحتاج)$/,LISTLAMP=/^((dash(board)? )?(warning )?lights?( on)?|لمبات (ال)?تحذير)$/;
@@ -144,7 +148,7 @@ LISTBAD=/^((\w+ )?(faults?|issues?|problems?|defects?|damage|repairs?|work)( fou
 const SELF=new Set('serv,engrep,gearrep,heat,cool,oil,cel,enoise,smoke,key,hail,pdrq,pdr,bodyq,sm,rp,scratch,rust,crash,odour,nostart,warn,other'.split(','));
 const DUAL=/(اطار|كشاف|فانوس|شباك|خبطت|خبط|خدش|باب|قفل|مرات|مرايت)(ين|ان)(\s|$)/;
 function count(t,f){if(!f.per)return 1;const m=/\bx ?(\d{1,2})\b/.exec(t)||/\b(\d{1,2}) ?x\b/.exec(t)||/(?:^|\s)(\d{1,2}) (?:\w+ ){0,2}?(?:bald|tyres?|tires?|dents?|dings?|panels?|scratch\w*|scuffs?|wheels?|rims?|windows?|bulbs?|mirrors?|chips?|اطار|خبط|خدوش)/.exec(t)||/^[^\d:]{3,40}: ?(\d{1,2})$/.exec(t);if(m){const n=+m[1];if(n>=1&&n<=30)return n}if(/\ball (four|4)\b/.test(t)&&f.id==='tyre')return 4;if(/\b(both|two|pair)\b/.test(t)||DUAL.test(t))return 2;return 1}
-const calm=s=>plain(tidy(s)).replace(/\bwear (and|&|n) tear\b/g,'wear').replace(/\bfine (scratch|crack|line)/g,'light $1').replace(/\b(wear|worn (down )?to( the)?|to( the)?) indicators?\b/g,'worn').replace(/\b(starter|window|wiper|mirror|seat|blower|electric) motor/g,'$1').replace(/\b(accident|rust|smoke|dent|fault|leak|noise|damage)[- ]free\b/g,'no $1').trim();
+const calm=s=>plain(tidy(s)).replace(/\bno rwc\b/g,'norwc').replace(/\bwear (and|&|n) tear\b/g,'wear').replace(/\bfine (scratch|crack|line)/g,'light $1').replace(/\b(wear|worn (down )?to( the)?|to( the)?) indicators?\b/g,'worn').replace(/\b(starter|window|wiper|mirror|seat|blower|electric) motor/g,'$1').replace(/\b(accident|rust|smoke|dent|fault|leak|noise|damage)[- ]free\b/g,'no $1').trim();
 /* the faults a text names. Nothing here decides whether they are there now: judge() does that. */
 function match(raw,own){
   let t=calm(raw);if(!t)return[];const out=(own||[]).filter(f=>(f.words||[]).some(w=>w&&t.includes(plain(w))));
@@ -170,29 +174,21 @@ function judge(raw,own){
     /* "Replaced cracked windscreen" is done. "Engine rebuilt smoking badly" is not clear. */
     return SYM.test(rest)&&!(lead&&at(SYM,rest.trim())<6)?res('left'):res('done')}
   if(NEWP.test(t)&&!need&&!sym&&!nof&&ng<0)return named(t,own).length?res('done'):res('left');
-  if(ng>=0){
-    const p=at(NEG,t),h=t.slice(0,p).trim(),tail=t.slice(p).replace(NEG,' ').trim();
-    if(nof)return fault(match(t.replace(NEG,m=>NOF.test(t)?m:' '),own));
-    const hs=h&&(SYM.test(h)||NEED.test(h))?match(h,own):[];if(hs.length)return/\bfree\b/.test(t.slice(p,p+8))?res('left'):fault(hs);
-    if(dn>=0||need&&!/\b(work|repairs?|attention|service|servicing|replacement)?\s*(needed|required|necessary|attention|due)\b/.test(tail))return res('left');
-    /* "No engine noise some rust" */
-    if(/^\S+ .*\b(some|minor|slight|few|several|but)\b/.test(tail))return res('left');
-    /* "no oil leaks and engine noise": the second half may be a fault */
-    const m=/\s(and|with|but|و)\s+(.*)$/.exec(tail);if(m&&!NEG.test(m[2])&&match(m[2],own).length&&SYM.test(m[2])&&m[2].split(' ').length>1)return res('left');
-    return SYM.test(tail)||need||/\blights?\b|codes?|wear|marks?|صدا|لمب|wrong/.test(tail)||NOV.test(t)?res('fine'):res('left')}
+  if(ng>=0||/\bno /.test(t)&&nof){const u=noUnit([t],own),f=u.out.filter(x=>x[1].k==='fault').flatMap(x=>x[1].hits);return f.length?res('fault',f):u.ask||!u.out.length?res('left'):u.out[0][1]}
   if(sym||need||nof){if(GOOD.test(bare)&&!/^good (deep|big)/.test(t))return res('left');return fault(match(t,own))}
   const mine=match(t,own).filter(f=>(own||[]).includes(f));if(mine.length&&!GOOD.test(t))return fault(mine);
   if(ODD.test(t))return res('left');if(GOOD.test(t)||HEAD.test(t.replace(/[:\s#-]+$/,'')))return res('fine');return res('left')}
 /* one line of a form: label and answer */
 function form(label,value,own){
-  const l=calm(label),v=calm(value),pos=POS.test(l),bad=SYM.test(l)||LISTBAD.test(l),was=DONE.test(l)&&!NEED.test(l);
+  const l=calm(label),v=calm(value),pos=POS.test(l),bad=SYM.test(l)||LISTBAD.test(l)||/^(ال)?برد$/.test(l),was=DONE.test(l)&&!NEED.test(l);
   if(!v||v.length>MAXP||l.length>MAXP)return res('left');
   /* "Accident free: yes" */
   if(NEG.test(l)&&!NOF.test(l)&&!LISTFINE.test(l)&&(NOV.test(v)||YESV.test(v)))return res(YESV.test(v)?'fine':'left');
   if(LISTFINE.test(l)||LISTDONE.test(l)){const j=judge(value,own);if(j.k==='done'||j.k==='fine')return j;if(SYM.test(v)||NEED.test(v)||NOF.test(v))return res('left');return NOV.test(v)?res('fine'):LISTDONE.test(l)?res('done'):res('fine')}
   if(NOV.test(v)){
-    if(FEAT.test(l)&&!bad&&!was&&!/work|operat|function|(ي|ت)عمل/.test(l)&&!/applic|^n\.?\/a/.test(v))return res('left');
-    if(was)return/n\/?a|applic/.test(v)?res('fine'):res('left');if(!pos||/applic|^n\.?\/?a/.test(v))return res('fine');
+    if(was)return/n\/?a|applic/.test(v)?res('fine'):res('left');
+    /* only a defect word makes "no" good news. "Brakes: no", "A/C: no", "Spare wheel: no": the user decides. */
+    if(!pos&&!bad)return res('left');if(!pos)return NEG.test(l)?res('left'):res('fine');
     if(bad)return/\b(clear|free|ok|good|works?|working)\b/.test(l)?res('left'):res('fine');
     const s=/\bstarts?\b/.test(l)?'does not start':/work|operat|function|(ي|ت)عمل/.test(l)?l.replace(/\b(in )?(work\w*|operat\w*|function\w*)\b|(ي|ت)عمل/g,' ')+' not working':'';
     return s?fault(match(s.replace(/\s+/g,' '),own)):res('left')}
@@ -205,54 +201,89 @@ function form(label,value,own){
     if(/\b(clear|free)\b/.test(l))return yes?res('fine'):res('left');
     const h=match(l+(sev?' '+v:''),own);if(bad&&h.length&&!was)return fault(h);return HEAD.test(l)&&!yes&&!sev?res('fine'):res('left')}
   if(LISTLAMP.test(l))return SYM.test(v)||NEG.test(v)?judge(value,own):fault(match(v+' warning light on',own).filter(f=>f.id!=='warn'||/warn|dash/.test(l)));
-  if(LISTBAD.test(l)&&!/^(\w+ )?damage$/.test(l)){const j=judge(value,own);return j.k==='left'&&!SYM.test(v)&&!MAYBE.test(v)&&!GOOD.test(v)?fault(named(value,own)):j}
+  if(/^(see|refer)\b/.test(v))return res('fine');
+  if(LISTBAD.test(l)&&!/^(\w+ )?damage$/.test(l)){const j=judge(value,own);return(j.k==='left'||HEAD.test(v))&&!SYM.test(v)&&!MAYBE.test(v)&&!GOOD.test(v)?fault(named(value,own)):j}
   if(/^wovr\b/.test(l))return NEG.test(v)||MAYBE.test(v)?res('left'):fault(match(l,own));
+  if(/^(see|refer)\b/.test(v))return res('fine');
   const j=judge(value,own);if(j.k==='done'||j.k==='fine'&&!bad)return j;if(bad&&j.k==='fine')return res('left');
   if(SYM.test(v)||NEED.test(v)||NOF.test(v)){const k=judge(l+' '+v,own);if(k.k==='fault')return k;return j.k==='fault'?j:res('left')}
   return HEAD.test(l)&&!ODD.test(v)&&!MAYBE.test(v)&&(!WIDE.test(l)||SPEC.test(v))?res('fine'):res('left')}
-/* ---------- one "no" for a whole list ----------
-   "No engine, gearbox or diff noise". A no covers every bare item after it, joined by commas, or, and, nor, until the end of the sentence, another
-   no, or a word like "but". An item with a verb or a state of its own ("front bumper cracked") is read by itself. When it is not clear what the
-   no covers, the answer is null: the whole line goes to the user and nothing in it gets a price. */
+/* ---------- the words this reader knows ---------- */
+const W1=(...a)=>new RegExp('^('+a.join('|')+')$');
+const DEF=W1("rust\\w*|corro\\w*|oxidi\\w*|leak\\w*|nois\\w*|damag\\w*|dent\\w*|dings?|hail|faults?|faulty|defect\\w*|issues?|problems?|concerns?|troubles?|crack\\w*|chip\\w*|scratch\\w*|scuff\\w*|scrap(e|es|ed)|smok(e|es|ed|ing|ey|y)|knock\\w*|rattl\\w*|vibrat\\w*|shudder\\w*|overheat\\w*|slip\\w*|whin(e|es|ing)|squeal\\w*|squeak\\w*|clunk\\w*|grind\\w*|tick(s|ing)?|tapp\\w*|odou?rs?|smells?|stain\\w*|tears?|torn|rips?|ripped|holes?|burns?|wear|worn|loose|broken|fad(e|ed|ing)|peel\\w*|blister\\w*|bubbl\\w*|flood\\w*|accidents?|crash\\w*|collisions?|misfir\\w*|hesitat\\w*|errors?|codes?|warnings?|drip\\w*|seep\\w*|weep\\w*|play|movement|creas\\w*|bent|split|perished|jerk\\w*|harsh\\w*|failures?|wovr|writeoff|chippings?|abnormalities|imperfections?|marks?|pull(s|ing)?|wrong","صدا|صديد|تسريب|تسرب|تهريب|ضرر|اضرار|خدوش|خدش|خبط|خبطه|خبطات|طعج|طعجات|عطل|اعطال|مشكله|مشاكل|عيب|عيوب|صوت|اصوات|دخان|حادث|حوادث|برد|اهتزاز|تكتكه|طقطقه|رائحه|ريحه|شروخ|شرخ|اثار|حبات|كسر|كسور|تلف|غرق");
+const PART=W1("engine|motor|gearbox|transmission|gears?|diffs?|differential|axles?|clutch|brakes?|pads?|discs?|rotors?|callipers?|oil|coolant|water|fuel|petrol|diesel|airbags?|srs|abs|esp|esc|vsc|tpms|aeb|suspension|shocks?|struts?|springs?|steering|rack|turbo|exhaust|muffler|battery|alternator|starter|belts?|chain|timing|radiator|hoses?|pumps?|thermostat|windscreen|windshield|glass|windows?|doors?|bonnet|boot|tailgate|roof|guards?|fenders?|bumpers?|bars?|panels?|paint|paintwork|body|bodywork|chassis|frame|underbody|undercarriage|floor|sills?|arch|arches|wheels?|rims?|alloys?|tyres?|tires?|mirrors?|seats?|trim|carpets?|dash|dashboard|interior|exterior|cabin|console|headlining|aircon|conditioning|ac|electrics?|electricals?|electronics|wiring|sensors?|cv|joints?|shafts?|driveshafts?|bearings?|bush|bushes|mounts?|gaskets?|head|cylinders?|valves?|keys?|injectors?|catalytic|converter|dpf|cooling system|drivetrain|driveline|system|mechanicals?|handbrake|spare|headlights?|taillights?|management|structure","(ال)?(محرك|موتور|مكينه|فتيس|جير|قير|ناقل|حركه|فرامل|كلتش|دبرياج|عفشه|دركسيون|دريكسيون|زيت|ماء|مياه|وقود|بنزين|بطاريه|شكمان|عادم|اطارات|اطار|كفرات|كاوتش|زجاج|باب|ابواب|كبوت|شنطه|رفرف|سقف|صدام|هيكل|شاصي|شاسيه|بويه|دهان|طلاء|مقاعد|فرش|تابلوه|تكييف|مكيف|كهرباء|دفرنس|تبريد|سائل|امامي|اماميه|خلفي|خلفيه|داخليه|خارجيه|سياره|طبلون|جنوط)");
+const PRAISE=W1("ok|okay|good|fine|excellent|works?|working|normal(ly)?|pass|passed|passes|clean|tidy|new|serviceable|roadworthy|satisfactory|undamaged|intact|operational|clear|healthy|great|perfect(ly)?|quiet|smooth(ly)?|strong(ly)?|well|nice(ly)?|straight|sound|solid|tight|even|functional|correct(ly)?|true|original|free|cold|runs?|running|drives?|driving|driven|starts?|started|shifts?|idles?|genuine","(ال)?(سليم|جيد|ممتاز|نظيف|طبيعي|شغال|جديد|اصلي)ه?|تمام|جدا|(ي|ت)عمل");
+const NOW1=W1("no|nil|nill|none|not|without|zero|never|neither|nor|nothing|n|na|n/a|not|applicable|negative|false|free|absence|doesn't|does|don't|do|isn't|hasn't|haven't|0+%?|-+","لا|لم|ليس|ليست|بدون|بلا|خالي|خاليه|من|غير|ما|مفيش|لايوجد|يوجد|توجد|موجود|موجوده|كلا|صفر|ينطبق|ابدا|اي");
+const FILL=W1("and|or|with|&|the|a|an|any|of|on|in|at|from|to|for|by|under|inside|outside|around|near|over|through|between|during|when|while|as|is|are|was|were|be|been|being|has|have|had|having|there|it|its|this|that|these|all|both|either|each|other|usual|visible|obvious|apparent|known|noticeable|evident|sign|signs|evidence|major|minor|significant|serious|previous|prior|existing|current|currently|recent|old|external|internal|front|rear|left|right|lh|rh|lf|rf|lr|rr|lhf|rhf|driver'?s?|passenger|side|upper|lower|top|centre|center|found|noted|noticed|seen|sighted|detected|reported|observed|present|recorded|listed|identified|we|i|could|can|see|inspection|inspected|time|test|road|drive|start-?up|speed|highway|idle|hot|car|vehicle|unit|condition|order|overall|very|round|still|now|so|far|status|check|checked|y|yes|please|refer|notes?|photos?|report|needed|required|necessary|due|attention|work|repairs?|surface|structural|history|type|fitted|full|half|mm|km|kms|percent|\\d[\\d.,/%]*(mm|km|kms|k|l|x|th|nd|rd|st)?|x\\d+|vin|and/or|general|[a-z]*\\d[a-z0-9-]*|light(s)?|lamps?|dash|deployed|total|only|one|two|both|three|four|five|six|gone|level","(ال)?(سياره|حاله|كامل|كله|كلها|ظاهر|ظاهره|واضح|واضحه|معروف|سابق|سابقه|حالي|حاليا|يمين|يسار|قدام|ورا)|في|على|عند|او|و|ولا|مع|كل|اي|فيها|بها|هل");
+/* details of a car that a form gives: not a verdict, and known words all the same */
+const FACT=W1("odometer|kilomet\\w+|colou?r|make|model|year|build|date|stock|lot|location|sale|grade|doors|keys?|supplied|compliance|engine|number|size|capacity|series|variant|trim|automatic|auto|manual|cvt|petrol|diesel|hybrid|electric|sedan|hatch\\w*|wagon|suv|ute|van|coupe|cab|fwd|awd|rwd|4wd|2wd|4x4|cyl\\w*|turbo|litres?|white|black|silver|grey|gray|blue|red|green|gold|yellow|orange|brown|maroon|purple|beige|bronze|pearl|metallic|seats?|curtain|cruise|control|features?|options?|equipment|extras?|bluetooth|camera|reverse|sunroof|leather|gps|navigation|alloys?|finance|repossession|lease|fleet|council|government|rental|company|qfleet|qld|nsw|vic|police|rwc|norwc|sold|donated|statutory|stat|warranty|months?|my\\d\\d|unregistered|registered|registration|rego|auction|buyer|seller|owner|owned|service|serviced|books?|logbook|log|complete|available|certificate|roadworthy|safety|inspector|location|summary|comments?|mechanical|exterior|interior|jan\\w*|feb\\w*|mar\\w*|apr\\w*|may|june?|july?|aug\\w*|sep\\w*|oct\\w*|nov\\w*|dec\\w*|brisbane|sydney|melbourne|health|battery|completed|page|toyota|mazda|honda|nissan|subaru|mitsubishi|suzuki|hyundai|kia|ford|holden|lexus|isuzu|corolla|camry","(ال)?(لون|عداد|موديل|ماركه|سنه|تاريخ|رقم|تقرير|ابيض|اسود|فضي|رمادي|ازرق|احمر|اوتوماتيك|عادي|بنزين|ديزل|مفتاح|مفاتيح|مواصفات)");
+const wordsOf=t=>calm(t).replace(/\ba\/c\b/g,'ac').replace(/\blog book/g,'logbook').replace(/\bair ?(con|bags?)\b/g,(m,x)=>x==='con'?'aircon':'airbag').replace(/\bair conditioning/g,'aircon').replace(/\btest drive\b/g,'drive').replace(/\bwrit\w+[ -]?off\b/g,'writeoff').replace(/\bover heat/g,'overheat').replace(/\blights? (is |are )?off\b/g,'light ok').split(/[\s:;=|()\[\]"\u060c,?!\u2013\u2014\u0004]+|(?:^|\s)-+|\/|\.(?=\s|$)|\*/).filter(w=>w&&!/^['+.\-]+$/.test(w));
+const bareAr=w=>/^[\u0621-\u064a]{4,}$/.test(w)?[w,w.replace(/^و/,''),w.replace(/^[وف]?[بل]?(ال|لل)/,''),w.replace(/^[وفبلك]/,'')]:[w];
+const isW=(re,w)=>bareAr(w).some(x=>re.test(x));
+const knownW=w=>[DEF,PART,PRAISE,NOW1,FILL,FACT].some(re=>isW(re,w));
+/* is every word of this text accounted for? */
+const known=t=>wordsOf(t).every(knownW);
+
+/* ---------- one no-word and its list ---------- */
 const STATE='cracked|worn|bald|broken|damaged|dented|scratched|scuffed|torn|bent|smashed|chipped|missing|loose|seized|stuck|dead|flat|faulty|noisy|leaking|leaky|slipping|knocking|whining|grinding|rusted|rusty|corroded|faded|peeling|split|perished|illuminated|inoperative|failed|failing|blown|burnt|rough|poor|low|overdue|due|fogged|hazy|misfiring|overheating|smoking|smoky|jerking|clunking|rattling|ticking|vibrating|squealing|weak|sagging|warped|stained';
-const ITSOWN=uni(/\b(is|are|has|have|was|were|needs?|requires?|requiring|needing|slips|overheats|hesitates|pulls|fails|sticks)\b/,new RegExp('\\S+ .*\\b('+STATE+'|(lights?|lamps?) on|to be \\w+)\\b( (at|on|in|when|from|to|with|badly|again|through|off|out|all|both|and|near|under|over|after|since)\\b.*| \\w+ly)?$'),/\b(1|one|single) (x )?keys?\b/,/\S+ .*(مشروخ|تالف|مكسور|ممسوح|ضعيف|متاكل|مفكوك|مضروب|مقشر|باهت|ناقص|مسدود)ه?(\s|$)|(^|\s)(ي|ت)حتاج|\S+ (فيها?|بها?) |بيسحب|بيزحلق/);
+const ITSOWN=uni(/\S+ (whines|knocks|rattles|jerks|shudders|vibrates|squeals|clunks|ticks|whirs|hangs|loses)\b/,/\b(is|are|has|have|was|were|needs?|requires?|requiring|needing|slips|overheats|hesitates|pulls|fails|sticks)\b/,new RegExp('\\S+ .*\\b('+STATE+'|(lights?|lamps?) on|to be \\w+)\\b( (at|on|in|when|from|to|with|badly|again|through|off|out|all|both|and|near|under|over|after|since)\\b.*| \\w+ly)?$'),/\b(1|one|single) (x )?keys?\b/,/\S+ .*(مشروخ|تالف|مكسور|ممسوح|ضعيف|متاكل|مفكوك|مضروب|مقشر|باهت|ناقص|مسدود)ه?(\s|$)|(^|\s)(ي|ت)حتاج|\S+ (فيها?|بها?) |بيسحب|بيزحلق/);
+/* a part, then what is said of it */
+const SHARE=new RegExp('^(.*?\\S)\\s+((?:is|are|has|have|all|both|need|needs|require|requires|requiring|to be|very|badly|'+STATE+'|nois\\w*|leaks?|issues?|faults?|problems?|damage|defects?|attention)\\b.*)$');
 const WANTED=/\b(work|repairs?|attention|service|servicing|replacement|maintenance) (is |was )?(needed|required|necessary|due)$/;
 const PLAINW=/\b(any|signs?|evidence|of|the|a|an|visible|obvious|known|apparent|major|minor|significant|surface|old|new|previous|damage|hail|accident|flood|water|structural|other|deep|small|large|or|and|been|in|it|s)\b/g;
-/* does an item name a part as well as a fault? "oil leak" does, "hail damage" and "surface rust" do not */
-const partToo=t=>SYM.test(t)&&/[a-z\u0621-\u064a]{2}/.test(t.replace(new RegExp(SYM.source,'g'),m=>/\s/.test(m)?' ':m).split(' ').filter(w=>!SYM.test(w)).join(' ').replace(PLAINW,' '));
-/* parts that are only half a name: "fuel", "oil" */
-const PARTISH=/^(the )?(fuel|oil|coolant|water|electrical|body|paint|interior|exterior|trim|tyres?|wheels?|axle|diff|motor|air ?bags?|abs|srs|dash|panel|glass|زيت|ماء|مياه)$/;
+/* what an item under a "no" says: does it hold a defect word, a part, a word that is not known? "Lights" count as a defect after a warning word. */
+const LAMP=/\b(warning|engine|abs|air ?bags?|srs|dash(board)?|fault|management|battery|oil|coolant|dpf|transmission|gearbox|steering|esp|esc|vsc|traction|tpms|system) (warning )?(lights?|lamps?)\b|\blights? (on|illuminated|showing)\b/;
+const itemOf=t=>{const w=wordsOf(t),lamp=LAMP.test(t),work=WANTED.test(t),def=w.some(x=>isW(DEF,x))||lamp||work,part=w.some(x=>isW(PART,x)&&!isW(DEF,x));return{t,def,part,lamp,odd:w.some(x=>!isW(DEF,x)&&!isW(PART,x)&&!isW(FILL,x)&&!(isW(NOW1,x)&&/^(any|اي|من)$/.test(x))&&!/^(hot|cold|running|driving|started|start|starting|shifts?|cruise|reverse)$/.test(x))||/\b(start|starting|reverse)\b/.test(t)&&!/\b(on|at|from|when|in) (cold |hot )?(start|starting|reverse)\b/.test(t)||/\blights?|lamps?\b/.test(t)&&!lamp,
+  /* a defect word that parts can share: "engine or gearbox noise", "damage to bonnet or roof" */
+  end:/\b(nois\w*|issues?|leaks?|leaking|faults?|lights?|problems?|damage|defects?|concerns?|troubles?|wear|play|movement|vibrations?|warnings?|repairs?|codes?|smells?|(needed|required|due|necessary))$/.test(t),from:/(nois\w*|issues?|leaks?|leaking|faults?|problems?|damage|defects?|concerns?|wear|play|movement|vibrations?|cracks?|dents?|scratches|rust|smells?|repairs?|codes?)( (\w+ed|found|seen|visible|evident|or \w+))? (from|in|on|to|with|at|around|under|of)\b|(صوت|اصوات|تسريب|تهريب|مشاكل|مشكله|عطل|اعطال|عيوب|ضرر|اضرار|صدا|خدوش|خبطات|شروخ) ?(في|من|على)?/.test(t)}};
 const blank=t=>t.replace(new RegExp(NOF.source,'g'),m=>'\u0004'.repeat(m.length));
-const CONJ=/\s+(or|and|nor|&|with|او|ولا)\s+|\s+(و)(?=[\u0621-\u064a]{3})|\s*\/\s*/;
-/* pieces: the parts between commas, the first one holds the no. Gives [[text,result],...] or null. */
-function noList(pieces,own){
-  const c0=calm(pieces[0]),miss=/\bno /.test(c0)&&at(NEG,blank(c0))<0,p=miss?at(NOF,c0):at(NEG,blank(c0)),all=/\b(neither|none of)\b/.test(c0);if(p<0)return null;
-  const glue=/[\u0621-\u064a]/.test(c0)?'، ':', ',whole=pieces.join(glue),head=c0.slice(0,p).trim(),out=[],items=[];
-  if(MAYBE.test(calm(whole))&&!NOF.test(c0))return null;
-  if(head&&(SYM.test(head)||NEED.test(head)||DONE.test(head))){const j=judge(head,own);if(j.k==='left')return null;out.push([whole,j])}
-  /* every item with the word that joins it to the one before */
-  pieces.forEach((x,i)=>{let t=i?calm(x):c0.slice(p).replace(NEG,' ').trim(),join=i?',':'';if(i&&/^(or|and|nor|&|او|ولا) /.test(t)){join=/^(and|&)/.test(t)?'and':'or';t=t.replace(/^\S+ /,'')}
+const CONJ=/\s+(or|and|nor|&|او|ولا)\s+|\s+(و)(?=[\u0621-\u064a]{3})|\s*\/\s*/;
+/* "No rust gearbox slipping", "No rust work needed on clutch": two statements with nothing between them */
+const twoFaults=t=>{const w=/ with (.*)$/.exec(t);if(w&&wordsOf(w[1]).some(x=>isW(DEF,x)))return true;const W0=wordsOf(t),q=W0.findIndex((x,i)=>i&&new RegExp('^('+STATE+')$').test(x)&&W0[i+1]&&isW(PART,W0[i+1]));if(q>0&&W0.slice(0,q).some(x=>isW(DEF,x)))return true;const k=wordsOf(t).map(x=>isW(DEF,x)?'d':/^(work|repairs?|attention|needed|required|due)$/.test(x)?'w':isW(PART,x)?'p':'').join('');return/d+p+[dw]/.test(k)&&!/^d+p+d$/.test(k)||/^d+p+d$/.test(k)&&!/ (from|in|on|with|at|around|under|of|to) /.test(t)||/dw|w.*d/.test(k)||/w+p/.test(k)};
+const TWICE=/\b(not|no|never|without|isn't|hasn't|none|nil)\b( \w+)? (no|not|nil|none|without|free|clear|un(damaged|marked|worn|broken))\b|\bnot (\w+ )?(free|clean|clear|tidy|new|healthy|perfect|excellent|satisfactory|serviceable|smooth|quiet|well)\b|(^|\s)(ليس|ليست|غير|لا) (\S+ )?(بدون|خاليه?|سليمه?|جيده?|نظيفه?)(\s|$)|\bno longer\b|\bnot yet\b/;
+/* pieces: the parts between commas; the first one holds the no-word, the others hold none.
+   Gives {out:[[text,result],...], ask:true when the line must go to the user}. */
+function noUnit(pieces,own,line){
+  const c0=calm(pieces[0]),out=[],glue=/[\u0621-\u064a]/.test(c0)?'، ':', ',whole=line||pieces.join(glue),ASK={out:[],ask:true};
+  const b0=blank(c0),miss=NOF.test(c0)&&at(NEG,b0)<0,p=miss?at(NOF,c0):at(NEG,b0),all=/\b(neither|none of)\b/.test(c0);if(p<0)return ASK;
+  if(MAYBE.test(calm(whole))&&!miss||TWICE.test(c0))return ASK;
+  const head=c0.slice(0,p).trim();let ask=false;
+  if(head&&(SYM.test(head)||NEED.test(head)||DONE.test(head))){const j=judge(head,own);if(j.k==='fault'||j.k==='done')out.push([j.k==='done'?head:whole,j]);else ask=true}
+  const items=[];
+  pieces.forEach((x,i)=>{let t=i?calm(x):miss?c0.slice(p):c0.slice(p).replace(NEG,' ').trim().replace(/^((يوجد|توجد|موجوده?|اي|من|any|of|have|has|been) )+/,''),join=i?',':'';if(i&&/^(or|and|nor|&|with|او|ولا) /.test(t)){join=/^(and|&|with)/.test(t)?'and':'or';t=t.replace(/^\S+ /,'')}
     if(i&&(ITSOWN.test(t.split(CONJ)[0])||GOOD.test(t)||DONE.test(t)&&!WANTED.test(t))){items.push([join,t,x,i]);return}
     let rest=t,first=join;for(;;){const m=CONJ.exec(rest);if(!m){items.push([first,rest.trim(),'',i]);break}items.push([first,rest.slice(0,m.index).trim(),'',i]);rest=rest.slice(m.index+m[0].length);const w=m[0].trim();first=/^(or|nor|او|ولا|\/)$/.test(w)?'or':'and'}});
-  const list=items.filter(x=>x[1]);if(!list.length)return null;
+  const list=items.filter(x=>x[1]);if(!list.length)return{out,ask:true};
   const mine=(x,i)=>i>0&&!WANTED.test(x[1])&&(ITSOWN.test(x[1])||GOOD.test(x[1])||DONE.test(x[1])||NEWP.test(x[1])&&!SYM.test(x[1]));
   let end=list.findIndex((x,i)=>mine(x,i));if(all||end<0)end=list.length;
-  const cov=list.slice(0,end),free=list.slice(end);
-  if(free.length&&(free[0][0]==='or'||free.some((x,i)=>!mine(x,1))||!miss&&ITSOWN.test(cov[0][1])))return null;
-  if(cov.some(x=>DONE.test(x[1])&&!WANTED.test(x[1])))return null;
+  const cov=list.slice(0,end),free=list.slice(end),n=cov.length;
+  /* "No rust or front bumper cracked", "No tyres worn, brakes worn": what the no covers is not clear */
+  if(free.length&&(free[0][0]==='or'||!miss&&ITSOWN.test(cov[0][1])))return{out,ask:true};
+  for(const x of free){const j=judge(x[2]||x[1],own);if(j.k==='fault'||j.k==='done')out.push([x[2]||x[1],j]);else if(j.k==='left')ask=true}
+  if(cov.some(x=>DONE.test(x[1])&&!WANTED.test(x[1])))return{out,ask:true};
   if(miss){
-    /* "No service history or spare key": each one is missing */
-    for(const x of cov){const t=x===cov[0]?c0.slice(p).split(CONJ)[0]:'no '+x[1];if(!NOF.test(t))return null;const h=match(t,own);if(!h.length)return null;out.push([whole,res('fault',h)])}}
-  else{
-    const said=cov.map(x=>x[1]).join(' ');if(!(SYM.test(said)||WANTED.test(cov[cov.length-1][1])||/\blights?\b|codes?|wear|marks?|wrong|\b(leak|smoke|knock|slip|overheat|rattle|vibrate|pull)\b/.test(said)))return null;
-    if(!all)for(let i=1;i<cov.length;i++){if(cov[i][1].split(' ').length>5)return null;
-      /* "No rust, minor scratches on door" */
-      if(!cov.slice(i).some(x=>x[0]==='or')&&(/^(an?|one|two|three|some|few|several|minor|small|slight|light|heavy|big|large|deep|\d+)\b|\b(on|in|at|to|under|near|around)\b|(^|\s)(في|على)(\s|$)|بسيط/.test(cov[i][1])))return null;
-      /* "No rust, engine noise" is not clear. "No engine noise, gearbox noise or rust" is, and so is "No engine, gearbox, diff noise". */
-      if(partToo(cov[i][1])&&!cov.slice(i).some(x=>x[0]==='or')&&(SYM.test(cov[i-1][1])||!named(cov[i-1][1],own).length&&!PARTISH.test(cov[i-1][1])))return null}
-    const k=free.length?free[0][3]:0;out.push([k?pieces.slice(0,k).join(glue):whole,res('fine')])}
-  for(const x of free){const t=x[2]||x[1],j=judge(t,own);if(j.k==='left')return null;out.push([t,j,1])}
-  return out}
+    /* "No battery, brake or clutch noise": is the battery missing, or quiet? */
+    if(cov.slice(1).some(x=>!NOF.test('no '+x[1])))return{out,ask:true};
+    /* "No service history or spare key": each one is missing. Words after it that are not known ("no air con movement"): the user. */
+    for(const x of cov){const t=x===cov[0]?x[1]:'no '+x[1],m=NOF.exec(t);if(!m||t.slice(m.index+m[0].length).split(/\s+/).some(w=>w&&(isW(DEF,w)||!knownW(w)||/^needed|required$/.test(w)))){ask=true;continue}
+      const h=match(t,own).filter(f=>f.id!=='other');if(h.length)out.push([whole,res('fault',h)]);else ask=true}
+    return{out,ask}}
+  const I=cov.map(x=>itemOf(x[1]));
+  if(I.some(x=>x.odd||twoFaults(x.t))||!I.some(x=>x.def))return{out,ask:true};
+  /* "No rust or worn brakes" */
+  if(!all)for(let i=1;i<n;i++)if(new RegExp('^('+STATE+') ').test(cov[i][1])&&!new RegExp('^('+STATE+')\\b').test(cov[0][1]))return{out,ask:true};
+  /* a part without a defect of its own needs one to share: at the end of the list, or before it with "from", "in", "on" */
+  const lastDef=I.reduce((a,x,i)=>x.def?i:a,-1);
+  for(let i=0;i<n;i++)if(!I[i].def){const next=I.slice(i+1).find(x=>x.def),before=I.slice(0,i).reverse().find(x=>x.def);if(!(next&&next.part&&next.end||next&&/^\S+$/.test(next.t)&&false||before&&before.part&&before.from||all))return{out,ask:true}}
+  if(!all)for(let i=1;i<n;i++){const or=cov.slice(i).some(x=>x[0]==='or');if(cov[i][1].split(' ').length>6)return{out,ask:true};
+    /* "No rust, minor scratches on door" */
+    if(!or&&(/^(an?|one|two|three|some|few|several|minor|small|slight|light|heavy|big|large|deep|\d+)\b|(^|\s)(في|على)(\s|$)|بسيط/.test(cov[i][1])||I[i].def&&/\b(on|in|at|to|under|near|around)\b/.test(cov[i][1])))return{out,ask:true};
+    /* "No rust, engine noise" is not clear. "No engine noise, gearbox noise or rust" is, and so is "No engine, gearbox, diff noise". */
+    if(I[i].def&&I[i].part&&!or&&I[i-1].def)return{out,ask:true}}
+  if(/^\S+ .*\b(some|minor|slight|few|several)\b/.test(cov[0][1])&&!/^(visible|obvious|signs?|major|evidence) /.test(cov[0][1]))return{out,ask:true};
+  const k=free.length?free[0][3]:0,said=k?pieces.slice(0,k).join(glue):free.length?'':whole;
+  if(!known(said||c0))ask=true;else if(said&&!out.some(x=>x[0]===said))out.push([said,res('fine')]);
+  return{out,ask}}
 const FORM=/^([^:=|]{2,80}?)\s*(?:[:=|]|\.{3,}|\s[-\u2013\u2014](?=\s|$))\s*(.*)$/;
 const cutForm=s=>{const m=FORM.exec(s);if(m&&!/\d$/.test(m[1])||m&&!/^\d/.test(m[2]))return[m[1].trim(),m[2].trim()];const e=NOEND.exec(calm(s));return e&&!NEG.test(e[1])&&!NOF.test(calm(s))?[e[1],e[2]]:null};
 /* text -> { hits:[{f,n,txt[]}], left:[to place by hand], done:[work already done], fine:[no fault], cut, lines } */
@@ -282,46 +313,63 @@ function read(text,own){
       if(whole.length>4000){cut=true;file(whole,res('left'));continue}
       if(unsure){file(whole,res('left'));continue}
       /* a heading: it says what the lines under it are */
-      if(/:$/.test(whole)){const h=calm(whole.slice(0,-1));if(LISTDONE.test(h))sect='done';else if(LISTFINE.test(h))sect='fine';else if(LISTBAD.test(h)||LISTLAMP.test(h))sect='bad';else sect='';file(whole,sect||HEAD.test(h)?res('fine'):res('left'));continue}
-      const parts=[],seps=[];let rest=whole;const SP=/,(?!\d{3}\b)\s*|،\s*|\s+(?:but|except(?: for)?|apart from|other than|excluding|however|although|though|now|still|لكن|ما عدا|إلا|الا|باستثناء|الان|الآن)\s+/i;
-      for(;;){const m=SP.exec(rest);if(!m){parts.push(rest);break}parts.push(rest.slice(0,m.index));seps.push(m[0]);rest=rest.slice(m.index+m[0].length)}
+      if(/:$/.test(whole)){const h=calm(whole.slice(0,-1));if(LISTDONE.test(h))sect='done';else if(LISTFINE.test(h))sect='fine';else if(LISTBAD.test(h)||LISTLAMP.test(h))sect='bad';else sect='';file(whole,(sect||HEAD.test(h))&&known(whole)?res('fine'):res('left'));continue}
+      const parts=[],seps=[];let rest=whole;const SP=/(?:\s*[,،])?\s+(?:and |yet )?(?:but|except(?: for)?|apart from|other than|excluding|however|although|though|now|still|yet|لكن|ولكن|ما عدا|إلا|الا|باستثناء|الان|الآن)[,\s]+|,(?!\d{3}\b)\s*|،\s*/i,
+        /* a dash ends a statement: "No rust or hail - worn brakes". A dash before an answer ("Rust - none") belongs to a form. */
+        DASH=/\s+[-\u2013\u2014]+\s+|\u2014/,answer=y=>{const c=calm(y);return NOV.test(c)||OKV.test(c)||YESV.test(c)||/^(on|n\/a)$/.test(c)},says=y=>{const c=calm(y);return NEG.test(c)||SYM.test(c)||GOOD.test(c)||DONE.test(c)};
+      for(;;){let m=SP.exec(rest);const d=DASH.exec(rest);if(d&&(!m||d.index<m.index)&&says(rest.slice(0,d.index))&&!answer(rest.slice(d.index+d[0].length).split(/[,،]/)[0]))m=d;if(!m){parts.push(rest);break}parts.push(rest.slice(0,m.index));seps.push(m[0]);rest=rest.slice(m.index+m[0].length)}
       let p=[],brk=[],exc=[];/* "nor" goes on with a list, it does not begin one */
       const hasNo=y=>at(NEG,blank(calm(y)).replace(/\bnor\b|(^|\s)ولا(?=\s)/g,' or '))>=0;
       parts.forEach((x,i)=>{const add=(y,b,e)=>{y=y.trim();if(y.length>1||/^\d$/.test(y)){p.push(y);brk.push(b);exc.push(e)}};const c=calm(x),b=i>0&&!/[,،]/.test(seps[i-1]),e=b&&/except|apart|other|exclud|ما عدا|إلا|الا(?!ن)|باستثناء/i.test(seps[i-1]);
         /* "Previous hail damage, repaired" */
         if(i&&!b&&p.length&&!hasNo(p[p.length-1])&&!cutForm(p[p.length-1])&&DONE.test(c)&&!c.replace(DONE,' ').replace(/\b(now|since|all|recently|fully|professionally|\d+|in|at|km|last|year)\b/g,' ').trim()){p[p.length-1]+=', '+x.trim();return}
         /* "tyres good and brakes worn", "good condition with a small dent" */
-        const two=/\s+(?:and|with|و(?=[\u0621-\u064a]))\s*/i;if(GOOD.test(c.replace(new RegExp(NOF.source,'g'),' '))&&SYM.test(c)&&two.test(x)&&!cutForm(x)&&!hasNo(x))x.split(two).forEach((y,j)=>add(y,b||j>0,e));else add(x,b,e)});
+        const two=/\s+(?:and|with|و(?=[\u0621-\u064a]))\s*/i;if(GOOD.test(c.replace(new RegExp(NOF.source,'g'),' '))&&SYM.test(c)&&two.test(x)&&!cutForm(x)&&!hasNo(x))x.split(two).forEach((y,j)=>add(y,b||j>0,e));else{
+          /* a second no-word starts a statement of its own: "No oil leaks and no reverse gear", "No engine noise and does not start" */
+          let y=x,b1=b,e1=e;for(;;){let at0=-1,len=0,from=0;for(;;){const m=/\s*(?:[,،]\s*)?\s(?:and|or|nor|with|yet|&)\s+|\s*\/\s*|\s(?=ولا (?:ي|ت)\S)|\sو(?=(?:لا|لم|ليس|بدون|غير|مفيش)\s)|\s(?:او|أو)\s+/i.exec(y.slice(from));if(!m)break;const i0=from+m.index,rest=y.slice(i0+m[0].length),nx=rest.split(/\s(?:and|or|nor|with|&|أو|او)\s|\s*\/\s*/i)[0],c1=calm(nx);if(i0>1&&(hasNo(nx)||NOF.test(c1))&&!/\b(neither|none of)\b/i.test(y.slice(0,i0))){at0=i0;len=m[0].length;break}from=i0+Math.max(1,m[0].length)}
+            if(at0<0){add(y,b1,e1);break}add(y.slice(0,at0),b1,e1);y=y.slice(at0+len);b1=false;e1=false}}});
       if(!p.length)continue;
       /* the user always gets the whole line, never a piece that has lost its "no" */
       const ask=()=>{if(once('\u0003'+whole))left.push(whole.slice(0,MAXP))};
       const first=cutForm(p[0]),lab=first?calm(first[0]):'',listLab=first&&(LISTDONE.test(lab)||LISTFINE.test(lab)||LISTBAD.test(lab)||LISTLAMP.test(lab));
-      const last=p.length-1,out=[],set=[];let unclear=false;
-      if(!(listLab&&!NOV.test(calm(first[1])))){
-        for(let i=0;i<=last&&!unclear;i++){
+      const last=p.length-1,out=[],set=[];
+      if(!(listLab&&!NOV.test(calm(first[1]))&&!hasNo(first[0]))){
+        for(let i=0;i<=last;i++){
           const f=cutForm(p[i]),pure=f&&(NOV.test(calm(f[1]))||calm(f[1])===''),c=calm(p[i]);
-          const no=!pure&&(hasNo(p[i])||/^no /.test(c)&&NOF.test(c));let e=i+1;
+          /* "No damage noted: mirror, air con" */
+          const lead=f&&!pure&&hasNo(f[0]),no=!pure&&(hasNo(p[i])||/\bno /.test(c)&&NOF.test(c));let e=i+1;
           if(no||pure&&NOV.test(calm(f[1])))while(e<=last&&!brk[e]&&!cutForm(p[e])&&!hasNo(p[e])&&!NOF.test(calm(p[e])))e++;
+          const bad=!!exc[e]&&e<=last&&(no||pure)&&!ITSOWN.test(calm(p[e]));
           if(pure&&e>i+1){ /* "Rust: no, hail" */
-            for(let j=i+1;j<e;j++){const q=calm(p[j]);if(!/^(see|refer)\b/.test(q)&&!ITSOWN.test(q)&&!GOOD.test(q)&&!DONE.test(q)&&(SYM.test(q)||named(q,own).length))unclear=true}}
-          else if(no&&(e>i+1||CONJ.test(c.slice(Math.max(0,at(NEG,blank(c)))))||/^none of|neither/.test(c))){
-            const L=noList(p.slice(i,e).map((x,j)=>j||!f?x:f[0]+' '+f[1]),own);if(L)L.forEach(z=>set.push(z));else unclear=true;for(let j=i;j<e;j++)out[j]=res('skip');i=e-1}
-          if(exc[e]&&e<=last&&(no||pure)&&!ITSOWN.test(calm(p[e])))unclear=true}}
-      if(unclear){ask();continue}
+            for(let j=i+1;j<e;j++){const q=calm(p[j]);if(!/^(see|refer)\b/.test(q)&&!ITSOWN.test(q)&&!GOOD.test(q)&&!DONE.test(q)&&(SYM.test(q)||named(q,own).length)){ask();for(let k=i;k<e;k++)out[k]=res('skip');break}}}
+          else if(no){/* "Rust: no damage": the label is what is asked, not a statement of its own */
+            const asked=f&&!lead&&at(NEG,calm(f[1]))===0;
+            const u=noUnit(p.slice(i,e).map((x,j)=>j||!f?x:asked?f[1]:lead?f[0]+' in '+f[1]:f[0]+' '+f[1]),own,i===0&&e>last?whole:asked?p.slice(i,e).join(', '):'');
+            if(u.ask||bad)ask();if(!bad)u.out.forEach(z=>set.push(z));for(let j=i;j<e;j++)out[j]=res('skip')}
+          /* "No damage except the left door": the user decides */
+          if(bad){ask();for(let j=i;j<=e;j++)out[j]=res('skip')}
+          i=Math.max(i,e-1)}}
       p.forEach((x,i)=>{if(out[i])return;out[i]=(()=>{const c=cutForm(x);if(c)return form(c[0],c[1],own);
         /* "Features: ABS, airbags" and "Faults: tyres, brakes": the label counts for every item */
         if(i&&listLab&&!brk[i])return form(first[0],x,own);
-        const j=judge(x,own);if(!sect)return j;const c0=calm(x),sg=SYM.test(c0)||NEED.test(c0)||NOF.test(c0);
+        const j=last&&HEAD.test(calm(x))?res('left'):judge(x,own);if(!sect)return j;const c0=calm(x),sg=SYM.test(c0)||NEED.test(c0)||NOF.test(c0);
         return sect==='bad'?(j.k==='left'&&!MAYBE.test(c0)?fault(named(x,own)):j):j.k==='fault'?res('left'):j.k==='left'&&!sg?res(sect):j})()});
+      /* "Engine, gearbox and diff noisy": what is said at the end is said of every part. A part that gives no fault this way: the user. */
+      {const sub=p[last].split(/\s+(?:and|&)\s+|\s(?:و(?=[\u0621-\u064a]{3}))/i),m=SHARE.exec(calm(sub[sub.length-1])),its=[...p.slice(0,last),...sub.slice(0,-1)],plainPart=x=>{const c=calm(x);return c.split(' ').length<=3&&!SYM.test(c)&&!NEED.test(c)&&!NEG.test(c)&&!GOOD.test(c)&&!DONE.test(c)&&!MAYBE.test(c)&&!NOF.test(c)&&!cutForm(x)};
+        if(m&&sub.length>1&&!cutForm(p[last])&&!brk.slice(1).some(Boolean)&&!out.some(x=>x.k==='skip')&&its.every(plainPart)&&plainPart(m[1])){const H=new Set();let miss=0;for(const x of[...its,m[1]]){let h=match(x+' '+m[2],own).filter(f=>f.id!=='other');if(h.length)h.forEach(f=>H.add(f));else miss++}
+          if(H.size){set.push([whole,res('fault',[...H])]);if(miss)ask();out.forEach((x,i)=>{out[i]=res('skip')})}}}
       const lc=cutForm(p[last]);
       /* "Rust, hail: none": does the answer cover both? The user decides. */
       if(last&&lc&&NOV.test(calm(lc[1])))for(let i=0;i<last;i++)if(out[i].k==='fault'&&!cutForm(p[i])&&!NEED.test(calm(p[i]))&&!ITSOWN.test(calm(p[i])))out[i]=res('left');
       /* "tyres, brakes and battery need replacing": what is said last counts for the parts named before it */
       for(let i=last-1;i>=0;i--)if(out[i].k==='left'&&!brk[i+1]&&!cutForm(p[i])&&p[i].split(' ').length<=3&&named(p[i],own).length&&!SYM.test(calm(p[i]))&&!NEED.test(calm(p[i]))&&!MAYBE.test(calm(p[i]))&&/\b(and|&)\b|\s&\s|\sو/.test(p[last])&&out[i+1].k!=='skip')out[i]=out[i+1].k==='fault'?fault(named(p[i],own)):res(out[i+1].k);
       /* "Engine replaced 2022, now knocking": the engine is what knocks */
-      for(let i=1;i<=last;i++){const c=calm(p[i]);if((out[i].k==='left'||out[i].k==='fault'&&out[i].hits.every(f=>f.id==='other'))&&(SYM.test(c)||NEED.test(c))&&!NEG.test(c)&&!MAYBE.test(c)&&!GOOD.test(c)&&!cutForm(p[i])&&!named(p[i],own).length&&!NEG.test(calm(p[i-1]))){const sub=calm(p[i-1]).replace(new RegExp(DONE.source,'g'),' ').replace(new RegExp(GOOD.source,'g'),' ').replace(/\b(\d[\d,.]*( ?km)?|new|last|year|recently|at|in)\b/g,' ').replace(/\s+/g,' ').trim(),h=sub?match(sub+' '+c,own).filter(f=>f.id!=='other'):[];if(h.length){out[i]=res('fault',h);p[i]=p[i-1]+', '+p[i]}}}
-      p.forEach((x,i)=>{if(out[i].k==='left')ask();else if(out[i].k!=='skip')file(x,out[i])});
-      set.forEach(([x,q])=>file(x,q))}}
+      for(let i=1;i<=last;i++){const c=calm(p[i]);if((out[i].k==='left'||out[i].k==='fault'&&out[i].hits.every(f=>f.id==='other'))&&(SYM.test(c)||NEED.test(c))&&!NEG.test(c)&&!MAYBE.test(c)&&!GOOD.test(c)&&!cutForm(p[i])&&!named(p[i],own).length&&!NEG.test(calm(p[i-1]))){const sub=calm(p[i-1]).replace(new RegExp(DONE.source,'g'),' ').replace(new RegExp(GOOD.source,'g'),' ').replace(/\b(\d[\d,.]*( ?km)?|new|last|year|recently|at|in)\b/g,' ').replace(/\s+/g,' ').trim(),h=sub?match(sub+' '+c,own).filter(f=>f.id!=='other'):[];if(h.length){out[i]=res('fault',h);p[i]=whole}}}
+      /* the gate: no line is "no fault" with a word in it that this reader does not know */
+      p.forEach((x,i)=>{if(out[i].k==='left'||out[i].k==='fine'&&!known(x))ask();else if(out[i].k!=='skip')file(x,out[i])});
+      /* two things missing in one line ("No service history or spare key") are filed together: the same words are filed once only */
+      for(let i=set.length-1;i>0;i--){const j=set.findIndex(z=>z[0]===set[i][0]&&z[1].k===set[i][1].k);if(j<i){set[j]=[set[j][0],res(set[j][1].k,[...new Set([...set[j][1].hits,...set[i][1].hits])])];set.splice(i,1)}}
+      set.forEach(([x,q])=>{if(q.k==='fine'&&!known(x))ask();else file(x,q)})}}
   return{hits:[...hits.values()],left,done,fine,cut,lines}}
 
 /* ---------- the calculator ---------- */
@@ -431,7 +479,9 @@ function importInto(d,text){
 /* ---------- two tabs ----------
    b: what this tab last read or wrote, m: what it has now, t: what another tab has saved since. A thing that only one of them changed is taken from
    that one; when both changed the same box, this tab's figure stays, because it is the one being typed. m is changed in place: the page holds on to it. */
-const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b),isObj=v=>v&&typeof v==='object'&&!Array.isArray(v),ided=v=>Array.isArray(v)&&v.every(x=>isObj(x)&&x.id);
+/* the order in which fields were written does not matter */
+const flat=v=>Array.isArray(v)?v.map(flat):v&&typeof v==='object'?Object.fromEntries(Object.keys(v).sort().map(k=>[k,flat(v[k])])):v;
+const same=(a,b)=>JSON.stringify(flat(a))===JSON.stringify(flat(b)),isObj=v=>v&&typeof v==='object'&&!Array.isArray(v),ided=v=>Array.isArray(v)&&v.every(x=>isObj(x)&&x.id);
 function join(m,b,t){b=b||{};for(const k of new Set([...Object.keys(m),...Object.keys(t)])){const x=m[k],y=b[k],z=t[k];if(same(x,z))continue;
   if(isObj(x)&&isObj(z))join(x,isObj(y)?y:{},z);
   else if(Array.isArray(x)&&Array.isArray(z)&&(x.length+z.length>0)&&ided(x)&&ided(z))joinList(x,ided(y)?y:[],z);

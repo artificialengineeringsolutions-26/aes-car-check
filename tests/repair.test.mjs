@@ -1,7 +1,7 @@
 // The repair calculator without a browser: report reader, sums, saving, export and import, ended auctions. Run: node --test
 // Every report here is invented, written in the style of a condition report. No real person, business or car.
 import test from "node:test"; import assert from "node:assert/strict"; import fs from "node:fs"; import path from "node:path"; import vm from "node:vm"; import { fileURLToPath } from "node:url";
-import { NAMED, MORE } from "./report-lines.mjs"; import { noLists, AFTER, HEADS } from "./no-lists.mjs";
+import { NAMED, MORE } from "./report-lines.mjs"; import { labelled, measure } from "./labelled.mjs"; import { noLists, AFTER, HEADS } from "./no-lists.mjs";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), ".."), text = f => fs.readFileSync(path.join(root, f), "utf8");
 function boot(keep = {}) {
   const localStorage = { getItem: k => k in keep ? keep[k] : null, setItem: (k, v) => { keep[k] = String(v); } };
@@ -33,7 +33,7 @@ for (const [name, txt, want, left] of REPORTS) test("report " + name, () => {
 });
 test("a long report inside the limit is read to its last line", () => { const o = R.read(Array.from({ length: 900 }, (_, i) => `Panel ${i} looks normal`).join("\n") + "\nGearbox slipping"); assert.equal(o.cut, false); assert.equal(ids(o), "gbx"); });
 test("nothing in a report is lost: each piece is a fault, a line to place, or a line with no fault", () => {
-  const o = R.read("Zebra crossing paint. Tyres good. Clutch slipping. VIN: ABC"); assert.deepEqual([o.hits.length, o.left.length, o.fine.length], [1, 1, 2]);
+  const o = R.read("Zebra crossing paint. Tyres good. Clutch slipping. VIN: JM0TEST00123"); assert.deepEqual([o.hits.length, o.left.length, o.fine.length], [1, 1, 2]);
 });
 test("a line that names a fault is never put aside as no fault", () => {
   for (const t of ["No reverse gear", "Works well except power steering", "No cooling from aircon", "Key: missing", "Vehicle not been tested, major problem at rear", "Gearbox ok but whining", "Body: rear corner damaged", "Good car, broken something"]) { const o = R.read(t); assert.ok(o.hits.length + o.left.length > 0, t + " " + JSON.stringify(o)); }
@@ -57,8 +57,21 @@ test(`${MORE.length} more invented lines, sentences and forms, English and Arabi
 test("one no covers a whole list: no fault in any generated list, and what is unclear is handed over whole", () => {
   const all = noLists(), wrong = [], cut = []; assert.ok(all.length > 40000, String(all.length)); let left = 0;
   for (const t of all) { const o = R.read(t); if (o.hits.length || !(o.left.length + o.fine.length) || o.done.length) wrong.push(t); if (o.left.length) { left++; if (o.left.length > 1 || o.left[0] !== t) cut.push(t); } }
-  assert.deepEqual(wrong.slice(0, 10), [], wrong.length + " wrong"); assert.deepEqual(cut.slice(0, 5), []); assert.ok(left < all.length * .05, left + " of " + all.length + " left to the user");
+  assert.deepEqual(wrong.slice(0, 10), [], wrong.length + " wrong"); assert.deepEqual(cut.slice(0, 5), []); assert.ok(left < all.length * .1, left + " of " + all.length + " left to the user");
 });
+test("the labelled set: nothing priced in error, nothing vanished", () => {
+  const m = measure(R); assert.ok(m.n > 60000, String(m.n)); assert.deepEqual(m.ex.error.slice(0, 10), [], m.all.error + " priced or listed in error"); assert.deepEqual(m.ex.vanished.slice(0, 10), [], m.all.vanished + " vanished"); assert.ok(m.all.right > m.n * .85, JSON.stringify(m.all));
+});
+test("no line is no fault with a word in it that the reader does not know", () => {
+  for (const t of ["No flurbs", "No rust or flurbs", "Rust: no flurbs", "Brakes good flurb", "Engine runs well, flurb", "No oil leaks, flurbing", "Flurb: no", "Interior: flurb", "No rust and flurb", "Gearbox shifts fine flurb", "لا يوجد فلرب"]) { const o = R.read(t); assert.deepEqual(J(o.left), [t]); assert.equal(o.hits.length, 0, t); }
+});
+test("what follows no is a defect, or something the car should have", () => {
+  for (const [t, f] of [["No oil leaks and no reverse gear", "gbx"], ["No dents and no start", "nostart"], ["No warning lights and no brakes", "brakev"], ["No leaks and not charging", "alt"], ["No rust and no spare key", "key"], ["No faults and no air con", "ac"], ["No engine noise and does not start", "nostart"], ["No rust and no compression on cylinder 3", "engfault"], ["No rust or hail - worn brakes", "brakev"], ["No rust — worn brakes", "brakev"]]) assert.equal([...R.read(t).hits].map(h => h.f).join(), f, t);
+  for (const t of ["No rust, but exhaust blowing", "No rust, but rear bumper hanging off", "No oil leaks, loses coolant", "No oil pressure", "Not free of rust", "Not without faults", "Not rust free", "Not undamaged", "Brakes: no", "No battery, brake or clutch noise", "No rust or camera", "No leaks or logbook"]) { const o = R.read(t); assert.deepEqual([o.hits.length, J(o.left)], [0, [t]], t); }
+});
+test("a part after except goes to the user with its whole line, and gets no price", () => { for (const t of ["No damage except dented door", "No rust except rear arches", "No dents apart from left guard", "No scratches except for deep scratch on bonnet", "Hail: no, except roof dents"]) { const o = R.read(t); assert.deepEqual([o.hits.length, J(o.left)], [0, [t]], t); } });
+test("lists of parts with one fault word at the end lose no part", () => { for (const [t, f] of [["Engine, gearbox and diff noisy", "enoise gbx"], ["Transmission, brakes and clutch worn", "brakev clutch gbx"], ["Seats, body and battery damaged", "bat bodyq int"]]) { const o = R.read(t); assert.ok(o.left.length || f.split(" ").every(x => [...o.hits].some(h => h.f === x)), t + " " + JSON.stringify(o)); } });
+test("two tabs: a new car starred in one and removed in the other goes, whatever the order of its fields", () => { const f = J(favOf()), back = Object.fromEntries(Object.entries(f).reverse()), d = { fav: { x: f } }, was = { fav: { x: back } }; R.join(d, was, { fav: {} }); assert.deepEqual(Object.keys(d.fav), []); });
 test("a real fault after a no list is found, and nothing else on the line", () => { for (const h of HEADS) for (const [a, f] of AFTER) for (const s of [", ", " but ", ". ", "; ", " and "]) assert.equal([...R.read(h + s + a).hits].map(x => x.f).join(), f, h + s + a); });
 test("place by hand carries the whole line", () => { for (const t of ["No rust except rear arches", "No leaks other than rocker cover", "No rust, engine noise", "Front guard, roof racks absent, some odd thing", "Tyres good, tow hook absent", "Rust, hail: none", "No oil leaks and engine noise", "لا يوجد صدأ إلا في الأبواب", "Second key: no"]) assert.deepEqual(J(R.read(t).left), [t]); });
 test("two tabs: what each one changed is kept", () => {
