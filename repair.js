@@ -49,7 +49,7 @@ const F=[
 ['engfault','Engine fault, cause not known','عطل في المحرك، السبب غير معروف',[['Spark plugs (set)','بوجيهات (طقم)',1],['Engine','محرك',1]],[1,25],{ids:['spark','engine']},'vn',/\b(engine|motor)\b.*(attention|attn|fault|issue|problem|defect|repair|poor|mechanical)|(loss|lack) of power|\b(no|low) (power|compression)\b(?! (steer|window))|down on power/,/(عطل|مشكله|عيب|ضعف).*(محرك|موتور|مكينه)|(محرك|موتور|مكينه).*(عطل|مشكله|عيب|ضعيف|ضعف|يحتاج)/,['engrep','cel','enoise','smoke']],
 ['clutch','Clutch','كلتش (دبرياج)',[['Clutch kit','طقم كلتش',1]],[4,9],{ids:['clutch']},'b',/\bclutch\b/,/كلتش|دبرياج/],
 ['gearrep','Gearbox replacement','تغيير ناقل الحركة',[['Gearbox','ناقل حركة',1],['Gearbox oil','زيت ناقل الحركة',1]],[6,14],{ids:['gear']},'',/(gearbox|transmission) (is )?(replace|rebuild|failed|seized|gone)|(replace|new|rebuil\w+) (gearbox|transmission)/,/تغيير (ال)?(فتيس|جير|ناقل|قير)/],
-['gbx','Gearbox or driveline fault, cause not known','عطل في ناقل الحركة، السبب غير معروف',[['Gearbox oil and filter','زيت وفلتر ناقل الحركة',1],['Gearbox','ناقل حركة',1]],[1,14],{ids:['serv','gear']},'vb',/\b(gear ?box|transmission|trans|cvt|gears?|gear ?change|diff(erential)?)\b|drive ?(line|train)|transfer case/,/فتيس|ناقل (ال)?حركه|جيربوكس|قير/,['gearrep','clutch']],
+['gbx','Gearbox or driveline fault, cause not known','عطل في ناقل الحركة، السبب غير معروف',[['Gearbox oil and filter','زيت وفلتر ناقل الحركة',1],['Gearbox','ناقل حركة',1]],[1,14],{ids:['serv','gear']},'vb',/\b(gear ?box|transmission|trans|cvt|gears?|gear ?change|diff(erential)?)\b|drive ?(line|train)|transfer case/,/فتيس|(^|\s)(ال)?جير(\s|$)|ناقل (ال)?حركه|جيربوكس|قير/,['gearrep','clutch']],
 ['bear','Wheel bearing','رولمان بلي العجل',[['Wheel bearing','رولمان بلي',1]],[1,3],{ids:['bear']},'p',/(wheel|hub) bearing|bearing nois/,/رولمان|رمان بلي|بيليه/],
 ['cv','CV joint or driveshaft','كوبلن أو عمود الإدارة',[['CV shaft','عمود كوبلن',1]],[1,3],{ids:['cv']},'',/\bcv[ -]?(joint|shaft|axle|boot)|drive ?shaft|half ?shaft/,/كوبلن|عكوس|كبالن/],
 ['strut','Shock absorbers or struts','مساعدين',[['Struts (pair)','مساعدين (زوج)',1]],[2,4],{ids:['strut']},'b',/shocks?( absorber| ?ies)?\b|struts?\b/,/مساعد|دبل/],
@@ -66,16 +66,16 @@ const F=[
 ['ac','Air conditioning not cooling','التكييف لا يبرد',[['Re-gas','شحن فريون',1],['Compressor','كمبروسر',1]],[1,5],{ids:['air']},'vb',/air[ -]?con\w*|\ba\/?c\b|climate control|re-?gas/,/تكييف|مكيف|فريون/],
 ['win','Power window','شباك كهربائي',[['Window motor or regulator','موتور أو رافعة شباك',1]],[1,3],{open:1},'pb',/\bwindows?\b/,/شباك|نافذه/],
 ['lock','Lock or door handle','قفل أو مقبض باب',[['Lock or handle','قفل أو مقبض',1]],[.5,2],{open:1},'pb',/central locking|door (lock|handle)|\block(s|ing)?\b/,/قفل|مقبض|سنتر ?لوك/],
-['key','Spare key','مفتاح احتياطي',[['Key, cut and coded','مفتاح مبرمج',1]],[.5,1],{open:1},'n',/\b(1|one|single|only one) (x )?key\b|no (spare )?keys?\b|(missing|spare|lost) key|key (is )?(missing|lost)/,/مفتاح (واحد|ناقص|احتياطي)|بدون مفتاح|لا يوجد مفتاح/],
+['key','Spare key','مفتاح احتياطي',[['Key, cut and coded','مفتاح مبرمج',1]],[.5,1],{open:1},'n',/\b(1|one|single|only one) (x )?key\b|no (spare )?keys?\b|(missing|spare|lost) key|keys?:? (is |are )?(missing|lost)/,/مفتاح (واحد|ناقص|احتياطي)|بدون مفتاح|لا يوجد مفتاح/],
 ['bulb','Light bulb','لمبة إضاءة',[['Bulb','لمبة',1]],[.25,.75],{ids:['bulb']},'p',/\b(bulb|globe)s?\b/,/لمبه (ال)?(كشاف|نور|فانوس)/],
 ['lamp','Headlight, tail light or lens','كشاف أو فانوس',[['Light unit','كشاف أو فانوس',1]],[.5,2],{open:1},'pb',/\b((head|tail|fog|brake|rear|front|park\w*|day\w*)[ -]?(light|lamp)|indicator|lens|lenses)s?\b/,/كشاف|فانوس/,['bulb']],
 ['mirror','Mirror','مرآة',[['Mirror','مرآة',1]],[.5,1.5],{open:1},'pb',/mirror/,/مرايه|مراه|مرايا/],
-['bumper','Bumper to repair or replace','صدام يحتاج إلى إصلاح أو تغيير',[['Bumper cover','صدام',1],['Paint','دهان',1]],[2,6],{fix:[450,850],open:1},'p',/bumper.*(crack|broken|missing|smash|split|torn|hole|replace|loose|damag)|(crack\w*|broken|missing|smashed|split|torn|loose|damaged).*bumper/,/صدام.*(مكسور|مشروخ|تالف|ناقص|مفكوك)/],
+['bumper','Bumper to repair or replace','صدام يحتاج إلى إصلاح أو تغيير',[['Bumper cover','صدام',1],['Paint','دهان',1]],[2,6],{fix:[450,850],open:1},'p',/bumper.*(crack|broken|missing|smash|split|torn|hole|replace|loose|damag)|(crack\w*|broken|missing|smashed|split|torn|loose|damaged).*(bumper|(front|rear) bar\b)/,/صدام.*(مكسور|مشروخ|تالف|ناقص|مفكوك)/],
 ['hail','Hail over the whole car','آثار برد على كامل السيارة',[],[4,30],{open:1},'v',/\bhail\b/,/(حبات|اثار|ضرر) (ال)?برد/],
 ['pdrq','Large dent, panel needs a quote','صدمة كبيرة، تحتاج إلى عرض سعر',[],[1,5],{fix:[250,250],open:1},'p',/(large|big|deep|heavy|major|severe)\w* (dent|crease)|creas(e|ed)\b/,/(خبطه|صدمه|طعجه) (كبيره|قويه|عميقه)/],
 ['pdr','Small dent','خبطة صغيرة',[],[.5,2],{fix:[95,300]},'p',/\bdent(s|ed|ing)?\b|\bdings?\b/,/خبطه|خبطات|طعجه|طعجات|بعجه/,['pdrq','hail']],
 ['bodyq','Body damage that needs a quote','ضرر في الهيكل يحتاج إلى عرض سعر',[['Panel or body part','قطعة هيكل',1]],[2,10],{fix:[550,550],open:1},'pv',/(panel|body|door|guard|fender|bonnet|boot|tailgate|quarter|roof|sill)\b.*(damag|broken|bent|smash|crack|hole|missing)|(damaged|bent|smashed|broken) (left |right |front |rear |lh |rh )*(panel|body|door|guard|fender|bonnet|boot|tailgate|quarter|roof|sill)|front end damage|rear end damage/,/ضرر .*(هيكل|باب|رفرف|كبوت|شنطه)|(هيكل|باب|رفرف|كبوت) (تالف|مكسور|مضروب)/,['bumper','lock','pdr','pdrq','hail','win']],
-['sm','Small repair: scuffs, wheels','إصلاح بسيط: احتكاك أو جنوط',[],[.5,2],{fix:[95,350]},'p',/scuff|stone chip|kerb|curb|gutter rash|(alloy|wheel|rim|mag)s?\b.*(scratch|rash|damage|mark)|hub ?cap/,/احتكاك|جنط|جنوط/],
+['sm','Small repair: scuffs, wheels','إصلاح بسيط: احتكاك أو جنوط',[],[.5,2],{fix:[95,350]},'p',/scuff|stone chip|chips (to|on|in)|kerb|curb|gutter rash|(alloy|wheel|rim|mag)s?\b.*(scratch|rash|damage|mark)|hub ?cap/,/احتكاك|جنط|جنوط/,['glass']],
 ['rp','Panel repair and paint','سمكرة ودهان',[['Paint and materials','دهان ومواد',1]],[2,6],{fix:[450,850],open:1},'p',/paint\w* .*(peel|fad|damag|crack|blister|poor|bubbl|chip)|(peel|fad|crack|blister|bubbl|chipp)\w* (paint|clear)|clear ?coat|re-?spray|repaint|panel repair|oxidi[sz]/,/(تقشير|بهتان|تلف) .*(دهان|طلاء|بويه)|(دهان|طلاء|بويه).*(مقشر|باهت|تالف|متشقق)|سمكره/],
 ['scratch','Scratches, depth not known','خدوش، العمق غير معروف',[],[.5,6],{fix:[95,850]},'pv',/scratch|scrape|imperfection|key(ed)? mark/,/خدش|خدوش/,['sm','rp','glass','int']],
 ['rust','Rust, extent not known','صدأ، المدى غير معروف',[['Metal and paint','صاج ودهان',1]],[1,20],{open:1},'v',/\brust|corro(ded|sion)/,/صدا(?!م)|صديد/],
@@ -99,8 +99,11 @@ const GOOD=/\b(ok|okay|good|fine|excellent|works|working|normal|none|nil|pass(ed
 const HEAD=/^(vin|rego|registration|odometer|kilomet\w+|kms?|colou?r|make|model|year|build( date)?|engine (no|number|size)|stock|lot|date|inspect\w+|location|sale|grade|transmission|gearbox|body|body type|fuel|drive|doors|seats|compliance|condition report|vehicle|report|page \d+|exterior|interior|mechanical|comments?|notes?|general|summary|keys?( supplied)?|تقرير|رقم|اللون|عداد|الموديل|الماركه|السنه|التاريخ)\b[^a-z\u0621-\u064a]*(:|#|-|$)|^(رقم|اللون|العداد|الموديل|الماركه|السنه|التاريخ|تقرير)/;
 const INFO=/repossession|(lease|fleet|council|government|rental|company) (vehicle|car)|^qfleet|has rwc|with rwc|no rwc|sold as is|donated|statutory|\bmy\d\d\b|unregistered|auction|buyer|bidd|disclaimer|walk.?around|not (been )?(mechanically )?(tested|inspected|driven)/;
 const NEGP=/\b(no|nil|without|free (of|from)|not)( any| visible| obvious| known| apparent)?( signs?| evidence)?( of)? (\w+ (or|and) )?(\w+ )?(leaks?|leaking|rust|damage|smoke|noises?|warning lights?|lights?|faults?|dents?|scratches|issues?|problems?|defects?|cracks?)\b(( or|,| and) \w+)*/g;
+/* a line with one of these is never put aside as "no fault": the user sees it */
+const STRONG=/fault|broken|damag|fail|leak|nois|issue|problem|attention|attn|crack|missing|seiz|bent|torn|worn|تالف|مكسور|عطل|ناقص|مشكل/,NOAR=/^(لا يوجد|لا توجد|بدون|خاليه? من) (اي )?(ال)?(صدا|تسريب|تهريب|ضرر|اضرار|خدوش|خبطات|عطل|اعطال|مشاكل|مشكله|عيوب|صوت|اصوات|دخان|حوادث)/;
+const quiet=t=>{const u=t.replace(NEGP,' ');return NOAR.test(t)||!STRONG.test(u)&&(u!==t||GOOD.test(t)&&!BAD.test(t)||HEAD.test(t)||INFO.test(t))};
 const NEGS=/^(no|nil|without|free (of|from))\b|^(لا يوجد|لا توجد|بدون|خاليه? من)/;
-function count(t,f){if(!f.per)return 1;let m=/\bx ?(\d{1,2})\b/.exec(t)||/\b(\d{1,2}) ?x\b/.exec(t)||/(?:^|\s)(\d{1,2}) (?:\w+ ){0,2}?(?:tyres?|tires?|dents?|dings?|panels?|scratch\w*|scuffs?|wheels?|rims?|windows?|bulbs?|mirrors?|chips?|اطار|خبط|خدوش)/.exec(t);if(m){const n=+m[1];if(n>=1&&n<=30)return n}if(/\ball (four|4)\b/.test(t)&&f.id==='tyre')return 4;if(/\b(both|two|pair)\b/.test(t))return 2;return 1}
+function count(t,f){if(!f.per)return 1;let m=/\bx ?(\d{1,2})\b/.exec(t)||/\b(\d{1,2}) ?x\b/.exec(t)||/(?:^|\s)(\d{1,2}) (?:\w+ ){0,2}?(?:bald|tyres?|tires?|dents?|dings?|panels?|scratch\w*|scuffs?|wheels?|rims?|windows?|bulbs?|mirrors?|chips?|اطار|خبط|خدوش)/.exec(t);if(m){const n=+m[1];if(n>=1&&n<=30)return n}if(/\ball (four|4)\b/.test(t)&&f.id==='tyre')return 4;if(/\b(both|two|pair)\b/.test(t))return 2;return 1}
 /* the faults named in one piece of text */
 function match(raw,own){
   const t0=plain(raw),out=[];if(!t0)return out;
@@ -118,7 +121,7 @@ function read(text,own){
   for(const line of s.split(/\n|[;•▪●|؛]|[.](?=\s|$)|[!?؟]/)){
     const whole=line.replace(/\s+/g,' ').replace(/^[\s\-–—*:·,]+|[\s\-–—:,]+$/g,'');if(!/[a-z\u0621-\u064a]{2}/i.test(whole))continue;
     if(++lines>MAXL){over=true;break}
-    let p=whole.split(/,(?!\d{3}\b)\s*|،\s*|\s+(?:but|لكن)\s+/i);if(GOOD.test(plain(whole)))p=p.flatMap(x=>x.split(/\s+and\s+/i));
+    let p=whole.split(/,(?!\d{3}\b)\s*|،\s*|\s+(?:but|except(?: for)?|apart from|other than|لكن|ما عدا)\s+/i);if(GOOD.test(plain(whole)))p=p.flatMap(x=>x.split(/\s+and\s+/i));
     p=p.map(x=>x.trim()).filter(x=>x.length>1);
     /* "Check engine, ABS and airbag lights on": the words belong together, so the whole line is looked at too */
     const got=p.map(x=>match(x,own)),ids=new Set(got.flat().map(f=>f.id));
@@ -126,7 +129,7 @@ function read(text,own){
     const once=x=>{const k=plain(x);if(seen.has(k))return false;seen.add(k);return true};
     if(all.length&&once('\u0000'+whole))all.forEach(f=>put(f,whole));
     p.forEach((x,i)=>{if(!once(x))return;if(got[i].length)return got[i].forEach(f=>put(f,x));
-      const t=plain(x);if(all.length)return;(GOOD.test(t)&&!BAD.test(t)||HEAD.test(t)||INFO.test(t)||NEGS.test(t)||NEGP.test(t)?fine:left).push(x.slice(0,300));NEGP.lastIndex=0})}
+      const t=plain(x);if(all.length)return;(quiet(t)?fine:left).push(x.slice(0,300))})}
   return{hits:[...hits.values()],left,fine,cut:cut||over,lines}}
 
 /* ---------- the calculator ---------- */
@@ -215,10 +218,11 @@ const pack=d=>JSON.stringify({...d,own:d.own.map(({id,en,ar,words,v})=>({id,en,a
 function load(){let raw=null;try{raw=localStorage.getItem(KEY)}catch(_){return{d:empty(),ok:false}}if(!raw)return{d:empty(),ok:true};try{return{d:clean(JSON.parse(raw)),ok:true}}catch(_){return{d:empty(),ok:true,bad:true}}}
 function save(d){try{localStorage.setItem(KEY,pack(d));return true}catch(_){return false}}
 const exportText=d=>JSON.stringify({belya:'repair',when:new Date().toISOString(),...JSON.parse(pack(d))},null,1);
-/* adds a saved file to what is here. The same car or mechanic in both: the one changed last stays. */
+/* adds a saved file to what is here. The same car or mechanic in both: the one changed last stays.
+   The seven days of an ended car start again, so an old file never comes back already cleared. */
 function importInto(d,text){
   let x;try{x=JSON.parse(text)}catch(_){return null}if(!x||typeof x!=='object'||x.belya!=='repair')return null;const c=clean(x),r={add:0,upd:0,same:0,mech:0};
-  for(const k in c.fav){if(!d.fav[k]){d.fav[k]=c.fav[k];r.add++}else if(c.fav[k].t>d.fav[k].t){d.fav[k]=c.fav[k];r.upd++}else r.same++}
+  for(const k in c.fav){if(!d.fav[k]){d.fav[k]=c.fav[k];d.fav[k].seen=null;r.add++}else if(c.fav[k].t>d.fav[k].t){d.fav[k]=c.fav[k];d.fav[k].seen=null;r.upd++}else r.same++}
   c.mech.forEach(m=>{const i=d.mech.findIndex(z=>z.id===m.id);if(i<0){d.mech.push(m);r.mech++}else if(m.t>d.mech[i].t){d.mech[i]=m;r.mech++}});c.own.forEach(f=>{if(!d.own.some(z=>z.id===f.id))d.own.push(f)});if(!d.sub)d.sub=c.sub;return r}
 /* Ended favourites. The seven days start when the page first shows the car as ended, so nothing goes before the user has seen the message.
    A car marked "bought" or "keep" is never cleared. Returns true when something changed. */

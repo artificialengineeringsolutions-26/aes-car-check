@@ -34,6 +34,14 @@ test("a long report inside the limit is read to its last line", () => { const o 
 test("nothing in a report is lost: each piece is a fault, a line to place, or a line with no fault", () => {
   const o = R.read("Zebra crossing paint. Tyres good. Clutch slipping. VIN: ABC"); assert.deepEqual([o.hits.length, o.left.length, o.fine.length], [1, 1, 2]);
 });
+test("a line that names a fault is never put aside as no fault", () => {
+  for (const t of ["No reverse gear", "Works well except power steering", "No cooling from aircon", "Key: missing", "Vehicle not been tested, major problem at rear", "Gearbox ok but whining", "Body: rear corner damaged", "Good car, broken something"]) { const o = R.read(t); assert.ok(o.hits.length + o.left.length > 0, t + " " + JSON.stringify(o)); }
+  assert.equal(ids(R.read("Tyres: 2 bald")), "tyre*2");
+});
+test("the calculator starts from the same repair figures as the auction card", () => {
+  let n = 0; for (const r of AUC.rows) { if (!r[17]) continue; const a = R.cleanCar({ src: r[0], id: r[1], y: r[2], mk: r[3], md: r[4], g: r[7], f: r[9], st: r[13], com: r[14], fx: r[17] }), t = R.total(R.seed(a, []).filter(l => l.g), [], a, null, "nw"); assert.deepEqual([t.lo, t.hi], [r[17].lo, r[17].hi], r[1]); n++; } assert.equal(n, 190);
+});
+test("an old file does not come back already cleared", () => { const o = R.empty(), t = T("2027-03-01T10:00"); o.fav["mh:TEST-1"] = favOf({ seen: T("2026-12-27T18:30") }); const d = R.empty(); R.importInto(d, R.exportText(o)); assert.equal(R.sweep(d, W, t).cleared.length, 0); assert.ok(d.fav["mh:TEST-1"]); });
 test("odd input does not break the reader", () => { for (const x of [null, undefined, 5, {}, "<img src=x onerror=alert(1)>", "(((", "\u0000\u0001", "x".repeat(200000), "no ".repeat(15000), "a,".repeat(30000)]) { const t0 = performance.now(); R.read(x); assert.ok(performance.now() - t0 < 4000, String(x).slice(0, 10)); } });
 test("reading the same report twice does not count it twice, and typed prices stay", () => {
   const t = "2 tyres worn. Engine noise", L = []; assert.equal(R.merge(L, R.read(t).hits), 2); L[0].parts = [{ en: "Tyre", ar: "", q: 2, nw: 150, wr: null }];
@@ -75,7 +83,8 @@ test("every auction car opens in the calculator with sound figures", () => {
 });
 
 /* ---------- saving ---------- */
-const favOf = (over = {}) => { const a = R.cleanCar({ src: "mh", id: "TEST-1", y: 2015, mk: "Mazda", md: "CX-5", b: "Test", km: 100000, g: "A", f: "P", p: 5000, st: "e", com: "", ty: "suv" }); const l = R.line("clutch"); l.parts = [P(400, 150)]; l.qt = 300; return { a, t: 5, st: "quote", note: "ask about <b>keys</b>", end: "", keep: false, seen: null, gone: false, rate: 95, mech: "", rep: "Clutch slipping", left: [], lines: [l], ...over }; };
+function favOf(over = {}) { return favOf_(over); }
+const favOf_ = (over = {}) => { const a = R.cleanCar({ src: "mh", id: "TEST-1", y: 2015, mk: "Mazda", md: "CX-5", b: "Test", km: 100000, g: "A", f: "P", p: 5000, st: "e", com: "", ty: "suv" }); const l = R.line("clutch"); l.parts = [P(400, 150)]; l.qt = 300; return { a, t: 5, st: "quote", note: "ask about <b>keys</b>", end: "", keep: false, seen: null, gone: false, rate: 95, mech: "", rep: "Clutch slipping", left: [], lines: [l], ...over }; };
 test("favourites survive a reload, and an export then an import into an empty browser", () => {
   const disk = {}, a = boot(disk), d = a.empty(); d.fav["mh:TEST-1"] = favOf(); d.mech.push({ id: "m1", t: 1, name: "Sample Mechanic", ph: "0400 000 000", sub: "Brendale", rate: 95, stars: 4, note: "fair" }); d.own.push({ id: "u1", en: "Roof rack", ar: "Roof rack", words: ["roof rack"], v: false }); assert.equal(a.save(d), true);
   const b = boot(disk).load(); assert.equal(b.ok, true); const r = b.d.fav["mh:TEST-1"]; assert.deepEqual([r.st, r.note, r.rate, r.lines[0].qt, r.lines[0].parts[0].wr], ["quote", "ask about <b>keys</b>", 95, 300, 150]); assert.equal(b.d.mech[0].name, "Sample Mechanic");
