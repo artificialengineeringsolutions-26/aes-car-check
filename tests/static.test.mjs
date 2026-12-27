@@ -27,14 +27,14 @@ test("each page has a title, a phone viewport, a language and no repeated id", (
 test("the car list is whole: 5,594 rows of 19 to 22 columns in the order inspect.html reads", () => {
   const seed = seedOf(read("index.html"));
   assert.equal(seed.length, 5594);
-  const thisYear = new Date().getFullYear(), bad = [];
+  const thisYear = new Date().getFullYear(), bad = [], slips = [];
   seed.forEach((r, i) => {
     const [y, mk, md, b, km, p, g, f, s, st, src, loc, url, img, fs_, ld, vin, , , , nt, fg] = r;
     if (r.length < 19 || r.length > 22) bad.push([i, "columns", r.length]);
     if (nt && !["wo", "el", "pj", "pm", "hd"].includes(nt[0])) bad.push([i, "advert warning", nt]); if (![undefined, null, 0, 1].includes(fg)) bad.push([i, "guessed fuel mark", fg]);
     if (!(Number.isInteger(y) && y >= 1980 && y <= thisYear + 1)) bad.push([i, "year", y]);
     if (typeof mk !== "string" || !mk || typeof md !== "string" || !md) bad.push([i, "make or model", mk, md]);
-    if (!(typeof km === "number" && km >= 0 && km < 1.5e6)) bad.push([i, "km", km]);
+    if (!(typeof km === "number" && km >= 0)) bad.push([i, "km", km]); else if (km >= 7e5) slips.push([i + 1, km]);
     if (!(typeof p === "number" && p > 0 && p < 1e6)) bad.push([i, "price", p]);
     if (!["A", "M"].includes(g)) bad.push([i, "gearbox", g]);
     if (!["P", "D", "H", "E"].includes(f)) bad.push([i, "fuel", f]);
@@ -46,6 +46,10 @@ test("the car list is whole: 5,594 rows of 19 to 22 columns in the order inspect
     for (const d of [fs_, ld]) if (d && isNaN(new Date(d))) bad.push([i, "date", d]);
   });
   assert.deepEqual(bad.slice(0, 10), [], `${bad.length} bad rows`);
+  // Odometers that cannot be right. The page shows them as "to be confirmed" and uses them nowhere (page test H15).
+  // A new one fails here: check it against the advert, correct it, or add it to this list and tell the person who entered it.
+  assert.deepEqual(slips, [[5330, 4200000]]);
+  const limit = Number(/const KM_MAX=([\de]+);/.exec(read("index.html"))[1]); assert.ok(slips.every(([, km]) => km >= limit) && seed.every(r => r[4] < limit || slips.some(([n]) => seed[n - 1] === r)));
   // inspect.html reads make, model, year, km, price, gearbox, fuel, seller, state and trim by column number
   assert.match(read("inspect.html"), /mk:r\[1\],md:r\[2\],y:r\[0\],km:r\[4\],p:r\[5\],g:r\[6\],f:r\[7\],s:r\[8\],st:r\[9\],b:r\[3\]/);
 });

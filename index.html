@@ -323,6 +323,7 @@ th{background:#17181c;color:#fff;border:0;padding:14px 10px}td{padding:12px 10px
 @media (max-width:760px){.zc{padding:16px 14px}}
 /* after Zara Ahmed's phone-size and accessibility check, 26 Dec 2026 */
 .foot a{color:#ff8a4c}
+#zfN a{display:inline-block;padding:8px 0}
 #rBox .tbl th button{min-height:28px}
 @media (max-width:760px){html{scroll-padding-bottom:90px}.lang button{min-height:44px}}
 </style>
@@ -540,7 +541,10 @@ th{background:#17181c;color:#fff;border:0;padding:14px 10px}td{padding:12px 10px
 <script src="photos.js"></script>
 <script>
 const $=id=>document.getElementById(id);
-const SEED=JSON.parse($('seed').textContent).map(r=>({y:r[0],mk:r[1],md:r[2],b:r[3],km:r[4],p:r[5],g:r[6],f:r[7],s:r[8],st:r[9],src:r[10],loc:r[11]||'',url:r[12]||'',img:r[13]||'',fs:r[14]||'',ld:r[15]||'',vin:r[16]||'',gp:r[17]||0,ph:r[18]||null,rg:r[19]||null,nt:r[20]||null,fg:r[21]||0}));
+/* An odometer of a million km or more in an advert is taken as a slip, not a fact. The car stays in the list, the figure is shown
+   as "to be confirmed", and km is NaN so that no price comparison, score or average can use it. Nobody guesses the right figure. */
+const KM_MAX=1e6;
+const SEED=JSON.parse($('seed').textContent).map(r=>({kq:r[4]>=KM_MAX,y:r[0],mk:r[1],md:r[2],b:r[3],km:r[4]>=KM_MAX?NaN:r[4],p:r[5],g:r[6],f:r[7],s:r[8],st:r[9],src:r[10],loc:r[11]||'',url:r[12]||'',img:r[13]||'',fs:r[14]||'',ld:r[15]||'',vin:r[16]||'',gp:r[17]||0,ph:r[18]||null,rg:r[19]||null,nt:r[20]||null,fg:r[21]||0}));
 const GRP={};SEED.forEach(r=>{if(r.gp)(GRP[r.gp]=GRP[r.gp]||[]).push(r)});
 const SRCN={cs:'carsales',fb:'Marketplace',gt:'Gumtree',c24:'Cars24',web:'web',mh:'Manheim'};
 function daysOn(r){const t=Date.now();if(r.ld){const d=new Date(r.ld);if(!isNaN(d))return{n:Math.max(0,Math.floor((t-d)/864e5)),exact:true}}if(r.fs){const d=new Date(r.fs);if(!isNaN(d))return{n:Math.max(0,Math.floor((t-d)/864e5)),exact:false}}return null}
@@ -556,7 +560,7 @@ f1:'1. The car',f1l:'Fill in what the advert says. Make and model are matched to
 dbInfo:'{n} cars in the database, {m} models.',
 below:'below similar cars',above:'above similar cars',
 vVery:'Very cheap: find out why',vSus:'Suspicious: too cheap',vGreat:'Great deal',vBid:'Auction: starting bid',greatT:'Great deal: under 120,000 km and priced below similar cars. Still do the PPSR check and an inspection.',vNoData:'Not enough data',susT:'35% or more below similar cars. Prices this low often mean a write-off, finance owing, a stolen car, a scam or a serious fault. Treat it as suspect until the PPSR and an inspection prove otherwise.',dl:'Deal',dAll:'All',vGood:'Good price',vFair:'Fair price',vHigh:'A bit high: negotiate',vOver:'Overpriced',vNone:'Not enough similar cars',
-vNoneT:'Fewer than 3 similar cars in the database for this make and model. Use the web search below to add more.',
+kmQ:'km to be confirmed',kmQT:'The odometer figure in this advert cannot be right, so we do not compare or score this car. Ask the seller for a photo of the odometer, then type the figure in the form.',vNoneT:'Fewer than 3 similar cars in the database for this make and model. Use the web search below to add more.',
 vT:'{car} at {price} is {pct} {dir}. Similar cars sit around {med} (middle half {lo} to {hi}).',
 fMed:'Typical price',fRange:'Middle half',fN:'Similar cars',fConf:'Confidence',fPriv:'Private / dealer',fMp:'Facebook Marketplace, South-East Queensland',mpT:'{med} middle price across {n} adverts, {y1} to {y2} (adverts show no km)',low:'Low',med:'Medium',high:'High',
 gap:'Cheap by {d}. A gap this big usually has a reason: write-off history, finance owing, hail, ex-rental or a known fault. Do the PPSR check and an inspection before an offer.',
@@ -586,7 +590,7 @@ f1:'1. السيارة',f1l:'أدخل ما يذكره الإعلان. المار�
 dbInfo:'{n} سيارة في قاعدة البيانات، {m} موديل.',
 below:'أقل من السيارات المشابهة',above:'أعلى من السيارات المشابهة',
 vVery:'رخيصة جداً: اعرف السبب',vSus:'مشبوهة: رخيصة أكثر من اللازم',vGreat:'صفقة ممتازة',vBid:'مزاد: سعر البداية',greatT:'صفقة ممتازة: أقل من 120,000 كم وسعرها أقل من السيارات المشابهة. مع ذلك افحص PPSR وافحص السيارة.',vNoData:'بيانات غير كافية',susT:'أقل بـ 35% أو أكثر من السيارات المشابهة. سعر بهذا الانخفاض يعني غالباً سيارة مشطوبة أو عليها تمويل أو مسروقة أو احتيالاً أو عطلاً كبيراً. اعتبرها مشبوهة حتى يثبت PPSR والفحص العكس.',dl:'الصفقة',dAll:'الكل',vGood:'سعر جيد',vFair:'سعر معقول',vHigh:'مرتفع قليلاً: فاوض',vOver:'سعر مبالغ فيه',vNone:'لا توجد سيارات مشابهة كافية',
-vNoneT:'أقل من 3 سيارات مشابهة في قاعدة البيانات لهذه الماركة والموديل. استخدم البحث على الإنترنت بالأسفل لإضافة المزيد.',
+kmQ:'الكيلومترات بحاجة إلى تأكيد',kmQT:'رقم العداد في هذا الإعلان لا يمكن أن يكون صحيحًا، لذلك لا نقارن هذه السيارة ولا نقيّمها. اطلب من البائع صورة للعداد ثم اكتب الرقم في النموذج.',vNoneT:'أقل من 3 سيارات مشابهة في قاعدة البيانات لهذه الماركة والموديل. استخدم البحث على الإنترنت بالأسفل لإضافة المزيد.',
 vT:'{car} بسعر {price} هي {pct} {dir}. السيارات المشابهة حول {med} (النصف الأوسط من {lo} إلى {hi}).',
 fMed:'السعر المعتاد',fRange:'النصف الأوسط',fN:'سيارات مشابهة',fConf:'درجة الثقة',fPriv:'خاص / تاجر',fMp:'فيسبوك ماركت بليس، جنوب شرق كوينزلاند',mpT:'{med} السعر الأوسط من {n} إعلان، {y1} إلى {y2} (الإعلانات بلا كيلومترات)',low:'منخفضة',med:'متوسطة',high:'عالية',
 gap:'أرخص بـ {d}. فرق بهذا الحجم له سبب عادةً: سجل شطب، تمويل قائم، ضرر بَرَد، سيارة تأجير سابقة أو عطل معروف. افحص PPSR وافحص السيارة قبل تقديم عرض.',
@@ -656,7 +660,7 @@ function render(){
   ['vBox','cBox','oBox','kBox'].forEach(i=>$(i).classList.remove('hide'));
   const car=c.y+' '+c.mk+' '+c.md+(c.b?' '+c.b:'');
   const v=$('vBox');v.className='box verdict';
-  if(!r.ok){$('vTitle').textContent=l.vNone;$('vPct').textContent='';$('vText').textContent=l.vNoneT;$('vFacts').innerHTML='';$('bar').classList.add('hide');$('barl').classList.add('hide');}
+  if(!r.ok){$('vTitle').textContent=l.vNone;$('vPct').textContent='';$('vText').textContent=SRCROW&&SRCROW.kq&&!(c.km>0)?l.kmQT:l.vNoneT;$('vFacts').innerHTML='';$('bar').classList.add('hide');$('barl').classList.add('hide');}
   else{
     const p=r.pct,ap=Math.abs(p*100).toFixed(0)+'%';
     const bd=c.s==='a'?'bid':band(p,c.km),t=l[BANDS[bd].k],cls=BANDS[bd].c;
@@ -895,7 +899,7 @@ function phRender(l){const h=$('phBox');if(!h)return;h.innerHTML='';const r=SRCR
 function ageFacts(r,l){const out=[];const a=daysOn(r);if(a)out.push([l.fOnline,a.exact?l.onExact.replace('{n}',fmt(a.n)).replace('{d}',new Date(r.ld).toLocaleDateString(S.lang==='ar'?'ar-EG':'en-AU',{day:'numeric',month:'short',year:'numeric'})).replace('{s}',SRCN[r.src]||r.src):l.onMin.replace('{n}',fmt(a.n)).replace('{d}',new Date(r.fs).toLocaleDateString(S.lang==='ar'?'ar-EG':'en-AU',{day:'numeric',month:'short'}))]);
   {const ri=regoInfo(r);if(ri){out.push([l.fRego,regoTxt(ri,l)]);if(ri.desc)out.push([l.fRegD,ri.desc+(ri.chk?' ('+l.rgChk.replace('{d}',ri.chk)+')':'')])}}
   if(r.vin){out.push(['VIN',r.vin]);const vi=vinInfo(r.vin,r.mk);if(vi)out.push([l.fVinD,vinTxt(vi,l)])}
-  others(r).forEach(x=>{const d=daysOn(x);out.push([l.fAlso+' '+(SRCN[x.src]||x.src),money(x.p)+' \u00b7 '+fmt(x.km)+' km'+(d?' \u00b7 '+ageTxt(x,l):'')+(x.loc?' \u00b7 '+x.loc:'')])});return out}
+  others(r).forEach(x=>{const d=daysOn(x);out.push([l.fAlso+' '+(SRCN[x.src]||x.src),money(x.p)+' \u00b7 '+(x.kq?L().kmQ:fmt(x.km)+' km')+(d?' \u00b7 '+ageTxt(x,l):'')+(x.loc?' \u00b7 '+x.loc:'')])});return out}
 /* the Claude app blocks pictures from other sites, so linked photos show only on the website */
 const IN_APP=!!(window.claude&&window.claude.use);
 const INSP=(IN_APP?'https://aes-car-check.vercel.app/':'')+'inspect.html';if(IN_APP)document.querySelectorAll('[data-insp],#inspGo').forEach(a=>{a.href=INSP;a.target='_blank';a.rel='noopener'});
@@ -988,9 +992,9 @@ function rankBox(l){
 }
 function rvRows(){
   const ty=$('rTy').value,mk=$('rMk').value,md=$('rMd').value,yf=+$('rYf').value||0,yt=+$('rYt').value||9999,km=+$('rKm').value||1e9,pr=+$('rPr').value||1e9,g=$('rGb').value,f=$('rFu').value,s=$('rSe').value,st=$('rSt2').value;
-  const rgv=$('rRg').value,rgOk=r=>{if(!rgv)return true;const ri=regoInfo(r);if(!ri)return false;if(rgv==='chk')return true;if(rgv==='nf')return !!ri.nf;if(rgv==='cur')return !ri.nf&&ri.st==='CURRENT';return !ri.nf&&ri.st!=='CURRENT'};const op=$('rPic').checked,dup=$('rDup').checked,cut=$('rCut').checked,hv=$('rVin').checked,ag=$('rAge').value;const agOk=r=>{if(!ag)return true;const a=daysOn(r);if(!a)return false;return ag==='new'?(a.exact&&a.n<7):a.n>=+ag};return ALL().filter(r=>r.km>0&&(!op||(AD_PHOTOS?hasPic(r):!!r.img))&&(!dup||others(r).length)&&(!cut||wasP(r))&&(!hv||r.vin)&&rgOk(r)&&agOk(r)&&inCircle(r)&&(ty==='all'||typeOf(r.md)===ty)&&(!mk||r.mk===mk)&&(!md||r.md===md)&&r.y>=yf&&r.y<=yt&&r.km<=km&&r.p<=pr&&(!g||r.g===g)&&(!f||r.f===f)&&(!s||r.s===s)&&(!st||r.st===st));
+  const rgv=$('rRg').value,rgOk=r=>{if(!rgv)return true;const ri=regoInfo(r);if(!ri)return false;if(rgv==='chk')return true;if(rgv==='nf')return !!ri.nf;if(rgv==='cur')return !ri.nf&&ri.st==='CURRENT';return !ri.nf&&ri.st!=='CURRENT'};const op=$('rPic').checked,dup=$('rDup').checked,cut=$('rCut').checked,hv=$('rVin').checked,ag=$('rAge').value;const agOk=r=>{if(!ag)return true;const a=daysOn(r);if(!a)return false;return ag==='new'?(a.exact&&a.n<7):a.n>=+ag};return ALL().filter(r=>(r.km>0||r.kq)&&(!op||(AD_PHOTOS?hasPic(r):!!r.img))&&(!dup||others(r).length)&&(!cut||wasP(r))&&(!hv||r.vin)&&rgOk(r)&&agOk(r)&&inCircle(r)&&(ty==='all'||typeOf(r.md)===ty)&&(!mk||r.mk===mk)&&(!md||r.md===md)&&r.y>=yf&&r.y<=yt&&(r.kq?km===1e9:r.km<=km)&&r.p<=pr&&(!g||r.g===g)&&(!f||r.f===f)&&(!s||r.s===s)&&(!st||r.st===st));
 }
-function openCar(r){rankAll();CUR=null;SRCROW=r;$('ty').value='all';lists({mk:r.mk,md:r.md});$('tr').value=r.b||'';$('yr').value=r.y;$('km').value=r.km;$('pr').value=r.p;$('gb').value=r.g||'A';$('fu').value=r.f||'P';$('se').value=r.s||'p';$('vin').value='';$('rego').value='';CK={};['rFin','rWo','rSt'].forEach(i=>$(i).value='');LAST=compare({mk:r.mk,md:r.md,b:r.b||'',y:r.y,km:r.km,p:r.p,g:r.g,f:r.f,s:r.s,vin:'',rego:''});render();$('vBox').scrollIntoView({behavior:'smooth',block:'start'})}
+function openCar(r){rankAll();CUR=null;SRCROW=r;$('ty').value='all';lists({mk:r.mk,md:r.md});$('tr').value=r.b||'';$('yr').value=r.y;$('km').value=r.kq?'':r.km;$('pr').value=r.p;$('gb').value=r.g||'A';$('fu').value=r.f||'P';$('se').value=r.s||'p';$('vin').value='';$('rego').value='';CK={};['rFin','rWo','rSt'].forEach(i=>$(i).value='');LAST=compare({mk:r.mk,md:r.md,b:r.b||'',y:r.y,km:r.km,p:r.p,g:r.g,f:r.f,s:r.s,vin:'',rego:''});render();$('vBox').scrollIntoView({behavior:'smooth',block:'start'})}
 function dealStrip(l){const seen={},out=[];ALL().filter(r=>r.img&&!r.nt&&r.km>0&&r.s!=='a'&&r.km>=(2026-r.y)*3000&&inCircle(r)).map(r=>[rvPct(r),r]).filter(x=>band(x[0],x[1].km)==='great').sort((a,b)=>rkCmp(a[1],b[1])).forEach(([p,r])=>{const k=r.mk+r.md;if(seen[k]||out.length>7)return;seen[k]=1;out.push([p,r])});
   const h=$('dlB');h.innerHTML='';$('dBox').classList.toggle('hide',!out.length);
   out.forEach(([p,r])=>{const b=document.createElement('button');b.type='button';b.className='dc';const e=document.createElement('em');e.textContent='\u2212'+Math.abs(Math.round(p*100))+'%';const d=document.createElement('div');d.className='dt';[['b',money(r.p)],['strong',r.y+' '+r.mk+' '+r.md],['small',fmt(r.km)+' '+l.kmU+' \u00b7 '+(l[r.s]||r.s)+(r.loc?' \u00b7 '+r.loc:'')]].forEach(([n,x])=>{const q=document.createElement(n);q.textContent=x;d.append(q)});b.append(carPic(r,false),e,d);b.addEventListener('click',()=>openCar(r));h.append(b)})}
@@ -1011,17 +1015,17 @@ function rvRender(){
   const ch=$('rChips');ch.innerHTML='';[''].concat(BORDER).forEach(b=>{if(b&&!cnt[b])return;const bt=document.createElement('button');bt.type='button';bt.setAttribute('aria-pressed',String(RV.band===b));if(b){const d=document.createElement('span');d.className='dot d-'+b;bt.append(d)}bt.append(document.createTextNode((b?l[BANDS[b].k]:l.dAll)+' ('+fmt(b?cnt[b]:a.length)+')'));bt.addEventListener('click',()=>{RV.band=b;RV.n=30;rvRender()});ch.append(bt)});
   if(RV.band)a=a.filter(r=>band(r._pct,r.km)===RV.band);
   if(so==='rank')a.sort(rkCmp);else if(so==='deal'){a.sort((x,y)=>(typeof x._pct!=='number'?9:x._pct)-(typeof y._pct!=='number'?9:y._pct));}
-  else if(so==='pa')a.sort((x,y)=>x.p-y.p);else if(so==='pd')a.sort((x,y)=>y.p-x.p);else if(so==='km')a.sort((x,y)=>x.km-y.km);else if(so==='kd')a.sort((x,y)=>y.km-x.km);
+  else if(so==='pa')a.sort((x,y)=>x.p-y.p);else if(so==='pd')a.sort((x,y)=>y.p-x.p);else if(so==='km')a.sort((x,y)=>x.kq-y.kq||x.km-y.km);else if(so==='kd')a.sort((x,y)=>x.kq-y.kq||y.km-x.km);
   else if(so==='fresh'||so==='old'){/* adverts with a known listing date come first */const k=new Map(a.map(r=>[r,daysOn(r)])),g=r=>{const d=k.get(r);return d?d.exact?0:1:2};a.sort((x,y)=>g(x)-g(y)||(g(x)===2?0:(k.get(x).n-k.get(y).n)*(so==='old'?-1:1)))}
   else if(so==='yo')a.sort((x,y)=>x.y-y.y||x.p-y.p);else a.sort((x,y)=>y.y-x.y||x.p-y.p);
   sortUI(l,so);
   const sum=$('rSum');sum.innerHTML='';
-  const facts=[[l.rMatch,fmt(a.length)]];if(a.length){facts.push([l.rMed,money(q(a.map(r=>r.p),.5))]);facts.push([l.rKmM,fmt(q(a.map(r=>r.km),.5))+' km'])}
+  const facts=[[l.rMatch,fmt(a.length)]];if(a.length){facts.push([l.rMed,money(q(a.map(r=>r.p),.5))]);facts.push([l.rKmM,fmt(q(a.filter(r=>!r.kq).map(r=>r.km),.5))+' km'])}
   
   facts.forEach(([k,v])=>{const d=document.createElement('div');const dt=document.createElement('dt');dt.textContent=k;const dd=document.createElement('dd');dd.className='num';dd.textContent=v;d.append(dt,dd);sum.append(d)});
   const tb=$('rTb');tb.innerHTML='';const show=a.slice(0,RV.n);
   show.forEach(r=>{const pc=rvPct(r);const tr=document.createElement('tr');tr.tabIndex=0;
-    const cells=[r.y+' '+r.mk+' '+r.md+(r.b?' '+r.b:'')+(r.g==='M'?' \u00b7 '+l.manual:'')+(r.f==='D'?' \u00b7 '+l.diesel:r.f==='H'?' \u00b7 '+l.hybrid:''),fmt(r.km),money(r.p),pc===null?'\u2014':(pc<0?'\u2212':'+')+Math.abs(Math.round(pc*100))+'%','@@BAND',l[r.s]||r.s,ageTxt(r,l)+(others(r).length?' \u00b7 '+l.alsoN.replace('{n}',others(r).length):''),(r.loc?r.loc+', ':'')+(r.st||'')+(AREA.d?(()=>{const x=rowKm(r);return x?' \u00b7 '+(x.exact?'':'~')+Math.round(x.k)+' '+l.kmU:''})():'')+' \u00b7 '+(SRCN[r.src]||r.src)];
+    const cells=[r.y+' '+r.mk+' '+r.md+(r.b?' '+r.b:'')+(r.g==='M'?' \u00b7 '+l.manual:'')+(r.f==='D'?' \u00b7 '+l.diesel:r.f==='H'?' \u00b7 '+l.hybrid:''),r.kq?l.kmQ:fmt(r.km),money(r.p),pc===null?'\u2014':(pc<0?'\u2212':'+')+Math.abs(Math.round(pc*100))+'%','@@BAND',l[r.s]||r.s,ageTxt(r,l)+(others(r).length?' \u00b7 '+l.alsoN.replace('{n}',others(r).length):''),(r.loc?r.loc+', ':'')+(r.st||'')+(AREA.d?(()=>{const x=rowKm(r);return x?' \u00b7 '+(x.exact?'':'~')+Math.round(x.k)+' '+l.kmU:''})():'')+' \u00b7 '+(SRCN[r.src]||r.src)];
     cells.push('@@AD');cells.forEach((v,i)=>{const td=document.createElement('td');if(v==='@@AD'){const u=adUrl(r);if(u){const a=document.createElement('a');a.href=u;a.target='_blank';a.rel='noopener';a.textContent=l.openAd;a.addEventListener('click',e=>e.stopPropagation());td.append(a)}tr.append(td);return}if(i===0){const pi=carPic(r,false),k=rankOf(r);if(k){const g=document.createElement('span');g.className='rkb '+rkCls(k.s);g.textContent=k.s;g.title=l.rkT+' '+k.s+'/100';g.setAttribute('role','img');g.setAttribute('aria-label',g.title);pi.append(g)}td.append(pi);const sp=document.createElement('span');sp.textContent=v;td.append(sp);td.style.whiteSpace='normal';tr.append(td);return}if(v==='@@BAND'){const bb=band(r.s==='a'?'bid':pc,r.km);const d=document.createElement('span');d.className='dot d-'+bb;d.style.cssText='display:inline-block;width:9px;height:9px;border-radius:50%;margin-inline-end:6px';td.append(d,document.createTextNode(l[BANDS[bb].k].split(':')[0]+(RKP.has(r)?' \u00b7 '+l.rkNo1.replace('{n}',fmt(RKP.get(r))):'')));tr.append(td);return}td.textContent=v;if(i>0&&i<4)td.className='num';if(i===2){const w=wasP(r);if(w){const ws=document.createElement('span');ws.className='was';ws.textContent=money(w);td.append(ws)}}if(i===0)td.style.whiteSpace='normal';if(i===3){const q=document.createElement('span');q.textContent=v;td.textContent='';td.append(q)}if(i===3&&pc!==null)td.className='num '+(pc<=-.35?'vs-b':pc<=-.15?'vs-w':pc<=-.05?'vs-g':pc>=.15?'vs-b':'');tr.append(td)});
     const go=()=>openCar(r);
     [...tr.children].forEach((td,i)=>{td.classList.add('c'+i)});tr.children[1]&&tr.children[1].setAttribute('data-l',l.tK);tr.children[5]&&tr.children[5].setAttribute('data-l',l.tS);tr.children[6]&&tr.children[6].setAttribute('data-l',l.tOn);
@@ -1126,7 +1130,7 @@ function laterOf(c,med,n,ky){return Math.max(0,med*Math.pow(1.08,-n)*(1-.02*ky*n
 function noteFlag(r,l){const n=r&&r.nt;if(!n)return null;return[n[0]==='hd'?'':'bad',({wo:l.adWo,el:l.adEl,pj:l.adPj,hd:l.adHd,pm:l.adPm}[n[0]]||'').replace('{a}',money(r.p)).replace('{b}',money(n[1]||0))]}
 function fuelName(c,l){return({D:l.diesel,H:l.hybrid,E:l.auEv})[fuelOf(c)]||l.petrol}
 function deepRender(l){
-  const r=LAST,c=r.c;$('zBox').classList.remove('hide');
+  const r=LAST,c=r.c;if(Number.isNaN(c.km)){$('zBox').classList.add('hide');cmRender();return}$('zBox').classList.remove('hide');
   const key=[c.mk,c.md,c.y,c.km,c.p].join();if(Z.key!==key){Object.assign(Z,{key,cy:'',lp:'',fp:'',fix:0,rg:c.s==='a'});$('zoI').value=''}
   zChart(l);zFaults(l);zOffer(l);zCost(l);zLater(l);$('zqA').value=askText();$('zqM').textContent='';cmBtn(l);cmRender()}
 function zChart(l){

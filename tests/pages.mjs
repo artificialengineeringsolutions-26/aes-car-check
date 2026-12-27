@@ -168,7 +168,7 @@ await run("H07", async (size, opt) => { // filters, checked against a separate c
   await p.evaluate(() => { rFilt.open = true; });
   const set = async o => { for (const [k, v] of Object.entries(o)) { const sel = "#" + k; const tag = await p.evaluate(s => { const e = document.querySelector(s); return e.tagName + ":" + e.type; }, sel); if (tag.startsWith("SELECT")) await p.selectOption(sel, v); else if (/checkbox/.test(tag)) await p.setChecked(sel, v); else { await p.fill(sel, String(v)); await p.dispatchEvent(sel, "change"); } } await p.waitForTimeout(250); };
   const shown = () => p.evaluate(() => ({ all: +rChips.children[0].textContent.match(/\(([\d,]+)\)/)[1].replace(/,/g, ""), rows: rTb.rows.length }));
-  const count = f => p.evaluate(f => SEED.filter(r => r.km > 0).filter(new Function("r", "return " + f)).length, f);
+  const count = f => p.evaluate(f => SEED.filter(r => r.km > 0 || r.kq).filter(new Function("r", "return " + f)).length, f);
   const cases = [
     [{ rMk: "Toyota" }, `r.mk==="Toyota"`],
     [{ rMk: "Toyota", rMd: "Corolla" }, `r.mk==="Toyota"&&r.md==="Corolla"`],
@@ -379,6 +379,21 @@ await run("H14", async (size, opt) => { // auctions, deep report and compare (ad
   const m = await p.evaluate(() => ({ shown: !!mBox.offsetParent, heads: mTb.querySelectorAll("tr:first-child th").length, text: mBox.innerText })); check(size, "H14", "two cars can be compared side by side", m.shown && /CX-5/.test(m.text) && /Corolla/.test(m.text) && !/\bNaN\b|undefined/.test(m.text), JSON.stringify(m).slice(0, 300));
   await p.reload(); await p.waitForTimeout(600); check(size, "H14", "the compared cars are still there after a reload", await p.evaluate(() => /CX-5/.test(mBox.innerText) && /Corolla/.test(mBox.innerText)), "");
   await noSide(size, "H14", p, "auctions, deep report and compare"); clean(size, "H14", p, "auctions, deep report and compare"); await c.close();
+});
+await run("H15", async (size, opt) => { // an odometer that cannot be right: the car stays, the figure is used nowhere
+  const c = await newCtx(opt), p = await open(c, "/");
+  const s = await p.evaluate(() => { const r = SEED.filter(x => x.kq); rankAll(); let used = 0, oks = 0; for (let y = 2001; y <= 2008; y++) for (let km = 0; km <= 5e6; km += 50000) { const x = compare({ mk: r[0].mk, md: r[0].md, b: "", y, km, p: 15000, g: "A", f: "D", s: "p" }); if (x.ok) oks++; if (x.use.includes(r[0])) used++; } return { n: r.length, km: String(r[0].km), y: r[0].y, mk: r[0].mk, md: r[0].md, pct: rvPct(r[0]), rank: rankOf(r[0]), used, oks }; });
+  check(size, "H15", "one car has its odometer to be confirmed, with no price comparison and no score, and no other car is compared with it", s.n === 1 && s.km === "NaN" && s.pct === null && s.rank === null && s.oks > 0 && s.used === 0, JSON.stringify(s));
+  await p.evaluate(() => { rFilt.open = true; }); await p.selectOption("#rMk", s.mk); await p.selectOption("#rMd", s.md); await p.fill("#rYt", String(s.y)); await p.dispatchEvent("#rYt", "change"); await p.waitForTimeout(250);
+  for (const so of ["km", "kd", "rank", "pa"]) { await setSort(p, so); await p.waitForTimeout(200);
+    const t = await p.evaluate(() => { while (rTb.rows.length < 3000 && !rMore.closest(".hide") && rMore.offsetParent) { const n = rTb.rows.length; rMore.click(); if (rTb.rows.length === n) break; } const all = [...rTb.rows].map(x => x.innerText); return { n: all.filter(x => /km to be confirmed/.test(x)).length, last: /km to be confirmed/.test(all.at(-1) || ""), bad: all.filter(x => /NaN|4,200,000/.test(x)).length, sum: rSum.innerText }; });
+    check(size, "H15", `the list shows it once as "km to be confirmed", sorted by ${so}`, t.n === 1 && !t.bad && !/NaN/.test(t.sum) && (!/^k/.test(so) || t.last), JSON.stringify(t)); }
+  await p.fill("#rKm", "300000"); await p.dispatchEvent("#rKm", "change"); await p.waitForTimeout(250); check(size, "H15", "a kilometre filter leaves it out", !/to be confirmed/.test(await p.evaluate(() => rTb.innerText)), "");
+  await p.evaluate(() => openCar(SEED.find(r => r.kq))); await p.waitForTimeout(400);
+  const v = await p.evaluate(() => ({ text: vBox.innerText, km: document.querySelector("#km").value, deep: !!zBox.offsetParent, ad: adRow.querySelectorAll("a").length, all: document.body.innerText })); check(size, "H15", "opened, it says why there is no comparison and links to the advert", /cannot be right/.test(v.text) && v.km === "" && !v.deep && v.ad >= 1 && !/NaN|4,200,000/.test(v.all), v.text.slice(0, 250));
+  await p.evaluate(() => { document.querySelector("#km").value = "250000"; }); await p.click("#f button[type=submit], #f button:not([type])"); await p.waitForTimeout(400); const w = await verdict(p); check(size, "H15", "with a figure typed in, the car is checked like any other", w.last.c.km === 250000 && !/cannot be right/.test(w.text), JSON.stringify(w).slice(0, 200));
+  await p.click("#lang-ar"); await p.waitForTimeout(300); await p.evaluate(() => openCar(SEED.find(r => r.kq))); await p.waitForTimeout(300); check(size, "H15", "the same in Arabic", await p.evaluate(() => /العداد/.test(vText.textContent) && !/NaN/.test(document.body.innerText)), "");
+  clean(size, "H15", p, "an odometer to be confirmed"); await noSide(size, "H15", p, "an odometer to be confirmed"); await c.close();
 });
 await run("I05", async (size, opt) => { // the guide's own example photos (Wikimedia Commons), on or off
   const c = await newCtx(opt), p = await open(c, "/inspect.html");
