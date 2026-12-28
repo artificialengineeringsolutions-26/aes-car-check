@@ -98,6 +98,10 @@ test("every real fault that waits for the user carries the mark, so it can never
   const seen = new Set(), um = []; for (const x of labelled()) { if (x.want !== "fault" || seen.has(x.t)) continue; seen.add(x.t); const o = R.read(x.t); if (!o.hits.length && o.left.length && !R.sign(x.t)) um.push(x.t); }
   assert.deepEqual(um, []); assert.ok(seen.size > 4000);
 });
+test("the reviewer's line \"Blue haze on start\" is smoke, with a price", () => { const o = R.read("Blue haze on start"); assert.deepEqual([...o.hits].map(h => h.f), ["smoke"]); });
+test("the reviewer's line \"Wipers smear\" waits for the user with the mark", () => { const o = R.read("Wipers smear"); assert.deepEqual(J(o.left), ["Wipers smear"]); assert.ok(R.sign("Wipers smear")); });
+test("the reviewer's line \"Aerial snapped\" waits for the user with the mark", () => { const o = R.read("Aerial snapped"); assert.deepEqual(J(o.left), ["Aerial snapped"]); assert.ok(R.sign("Aerial snapped")); });
+test("the reviewer's line \"Uneven ride height\" waits for the user with the mark", () => { const o = R.read("Uneven ride height"); assert.deepEqual(J(o.left), ["Uneven ride height"]); assert.ok(R.sign("Uneven ride height")); });
 test("lines that are not about condition have a group of their own, and no fault gets into it", () => {
   for (const t of ["One owner from new", "No money owing", "Registered until March 2027", "Keys: 2", "Full service history with receipts", "Selling as we are moving overseas", "Odometer: 145,000 km", "دفتر الصيانة موجود"]) { const o = R.read(t); assert.deepEqual([J(o.info), o.left.length, o.hits.length], [[t], 0, 0], t); }
   for (const t of ["No spare key", "Selling because gearbox slips", "One owner, brakes worn", "Owner says engine knocks", "Spare key missing", "Car does not start", "Registered but engine noisy", "Second key: no", "No books", "Keys: 2, clutch heavy", "Keys: 0", "Keys: 1", "Key x1", "Spare wheel gone", "Finance owing", "Money owing", "Encumbered", "Unregistered", "Rego expired", "No RWC", "Smokers car"]) { const o = R.read(t); assert.ok(o.hits.length || o.left.length, t); }
