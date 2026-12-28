@@ -93,6 +93,10 @@ test("smoke as a tint is no fault; trouble the reader cannot price is marked, so
   for (const t of TROUBLED) { const o = R.read(t); assert.ok(o.hits.length || o.left.length, t); if (!o.hits.length) assert.ok(R.sign(t), "no mark: " + t); }
   for (const t of ["Smoke from headlights", "Smoke in cabin", "Smoke tinted headlights cracked"]) assert.ok(R.read(t).hits.length, t);
 });
+test("every real fault that waits for the user carries the mark, so it can never be set aside with others", () => {
+  const seen = new Set(), um = []; for (const x of labelled()) { if (x.want !== "fault" || seen.has(x.t)) continue; seen.add(x.t); const o = R.read(x.t); if (!o.hits.length && o.left.length && !R.sign(x.t)) um.push(x.t); }
+  assert.deepEqual(um, []); assert.ok(seen.size > 4000);
+});
 test("lines that are not about condition have a group of their own, and no fault gets into it", () => {
   for (const t of ["One owner from new", "No money owing", "Registered until March 2027", "Keys: 2", "Full service history with receipts", "Selling as we are moving overseas", "Odometer: 145,000 km", "دفتر الصيانة موجود"]) { const o = R.read(t); assert.deepEqual([J(o.info), o.left.length, o.hits.length], [[t], 0, 0], t); }
   for (const t of ["No spare key", "Selling because gearbox slips", "One owner, brakes worn", "Owner says engine knocks", "Spare key missing", "Car does not start", "Registered but engine noisy", "Second key: no", "No books", "Keys: 2, clutch heavy", "Keys: 0", "Keys: 1", "Key x1", "Spare wheel gone", "Finance owing", "Money owing", "Encumbered", "Unregistered", "Rego expired", "No RWC", "Smokers car"]) { const o = R.read(t); assert.ok(o.hits.length || o.left.length, t); }
