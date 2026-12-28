@@ -91,7 +91,8 @@ test("harmless names by class are never a fault, and lines that cost money never
 test("smoke as a tint is no fault; trouble the reader cannot price is marked, so it is never set aside with others", () => {
   for (const t of TINT) assert.equal(R.read(t).hits.length, 0, t);
   for (const t of TROUBLED) { const o = R.read(t); assert.ok(o.hits.length || o.left.length, t); if (!o.hits.length) assert.ok(R.sign(t), "no mark: " + t); }
-  for (const t of ["Smoke from headlights", "Smoke in cabin", "Smoke tinted headlights cracked"]) assert.ok(R.read(t).hits.length, t);
+  for (const t of ["Smoke from headlights", "Smoke in cabin", "Smoke tinted headlights cracked", "Blue haze on start", "White haze from exhaust"]) assert.ok(R.read(t).hits.length, t);
+  for (const t of ["Wipers smear", "Aerial snapped", "Uneven ride height"]) { const o = R.read(t); assert.ok(o.hits.length || o.left.length && R.sign(t), "the reviewer's line: " + t); }
 });
 test("every real fault that waits for the user carries the mark, so it can never be set aside with others", () => {
   const seen = new Set(), um = []; for (const x of labelled()) { if (x.want !== "fault" || seen.has(x.t)) continue; seen.add(x.t); const o = R.read(x.t); if (!o.hits.length && o.left.length && !R.sign(x.t)) um.push(x.t); }
