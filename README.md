@@ -24,6 +24,10 @@ Static website, no build step. Host on Vercel (free Hobby plan).
 ## Update the car list
 Replace `index.html` in the repository. Once the repository is imported into Vercel, Vercel puts the new version live within a minute.
 
+## Update the auction list
+
+`#aucseed` in `index.html` holds the auction cars, read by hand from the Manheim, Pickles (Brendale and Eagle Farm) and Grays catalogues. When it is replaced, change `read` and `when` at its start (Brisbane time) and the words `auE`, `auS`, `auGa`, `auGb`, `auQ` and `auPkE` in both languages. A car leaves the page when its sale closes; a Pickles car with only a sale day leaves at the end of that day; one with no date stays. Cars with no kilometres or gearbox in the catalogue are left out.
+
 ## Ranking
 
 Each car scores out of 100: price in range 40, time online 25, kilometres 15, age 10, how sure we are 10. Warning signs (too cheap, impossible kilometres, very old advert, cheaper elsewhere, too few similar cars) put a ceiling on the score. See `rankCalc` in `index.html`.
