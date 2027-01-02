@@ -32,7 +32,7 @@
  "shortcuts": [
   {
    "name": "Check a car",
-   "url": "/#f"
+   "url": "/#check"
   },
   {
    "name": "Inspect a car",
@@ -40,7 +40,7 @@
   },
   {
    "name": "Ranked cars",
-   "url": "/#rBox"
+   "url": "/#deals"
   }
  ]
 }

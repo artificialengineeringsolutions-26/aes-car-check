@@ -21,6 +21,10 @@ Static website, no build step. Host on Vercel (free Hobby plan).
 2. On vercel.com, choose **Add New → Project** and import the repository. Framework preset: **Other**. No build command.
 3. Choose **Deploy**. The address will be `https://<project-name>.vercel.app`.
 
+## Pages
+
+`index.html` holds five pages and shows one at a time: home, `#check`, `#deals`, `#auctions` and `#saved`. Each section has `data-pg` with its page name. They share one file because a car tapped in Deals or Auctions opens in Check. `see(id)` opens the page that holds a section. Old links (`#f`, `#rBox`, `#auBox`, `#sBox`) still work.
+
 ## Update the car list
 Replace `index.html` in the repository. Once the repository is imported into Vercel, Vercel puts the new version live within a minute.
 
